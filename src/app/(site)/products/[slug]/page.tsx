@@ -6,7 +6,6 @@ import { ProductLogo } from "@/components/cards/product-card";
 import { Reveal } from "@/components/motion/reveal";
 import { ScreenshotGallery } from "@/components/sections/screenshot-gallery";
 import { ClosingCta } from "@/components/sections/shared-sections";
-import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { StageBadge } from "@/components/ui/badges";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink, TextLink } from "@/components/ui/button";
@@ -16,6 +15,7 @@ import { Eyebrow } from "@/components/ui/section";
 import { getCompany, getProduct, getProducts, productSlugs } from "@/lib/content/public";
 import { PLATFORM_LABELS, PRICING_LABELS } from "@/lib/labels";
 import { productJsonLd } from "@/lib/seo/json-ld";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
 import { formatDate, indexLabel } from "@/lib/utils";
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!product) return { title: "Product not found", robots: { index: false } };
   return pageMetadata({
     title: product.seoTitle ?? product.name,
-    description: clampDescription(product.seoDescription ?? `${product.name} — ${product.summary}`),
+    description: clampDescription(product.seoDescription ?? product.summary),
     path: `/products/${product.slug}`,
     imageAlt: product.name,
   });
@@ -298,7 +298,13 @@ export default async function ProductPage({ params }: { params: Params }) {
       ) : null}
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
-      <JsonLdScript data={productJsonLd(product, company.name)} />
+      <PageJsonLd
+        path={`/products/${product.slug}`}
+        name={product.seoTitle ?? product.name}
+        description={clampDescription(product.seoDescription ?? product.summary)}
+        breadcrumbs={[{ name: "Products", path: "/products" }, { name: product.name, path: `/products/${product.slug}` }]}
+        nodes={[productJsonLd(product)]}
+      />
     </>
   );
 }

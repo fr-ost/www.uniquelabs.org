@@ -68,4 +68,5 @@ export type SocialPlatform =
   | "MEDIUM"
   | "PRODUCT_HUNT"
   | "CHROME_WEB_STORE"
+  | "CRUNCHBASE"
   | "OTHER";

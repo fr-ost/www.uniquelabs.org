@@ -19,7 +19,7 @@ export const departments: DepartmentInput[] = [];
  *   leadership: true,
  *   shortBio: "One or two sentences.",
  *   bio: "Longer **Markdown** biography.",
- *   expertise: ["Product design"],
+ *   focusAreas: ["Product design"],
  *   photo: { src: "/images/team/jane-doe.jpg", alt: "Jane Doe" },
  *   links: { telegram: "https://t.me/…", linkedin: "https://…", x: "https://x.com/…", github: "https://github.com/…" },
  *   joined: "2024",

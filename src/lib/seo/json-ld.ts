@@ -1,5 +1,5 @@
-import { absoluteUrl } from "@/lib/seo/metadata";
-import type { CapabilityDTO, CompanyDTO, ProductDetailDTO, ServicePageDTO, SocialLinkDTO, TeamMemberDTO } from "@/lib/content/types";
+import { absoluteUrl, ogImagePath } from "@/lib/seo/metadata";
+import type { CompanyFactsDTO, ProductDetailDTO, ServicePageDTO, TeamMemberDTO } from "@/lib/content/types";
 import { PLATFORM_LABELS } from "@/lib/labels";
 
 type JsonLd = Record<string, unknown>;
@@ -8,69 +8,146 @@ type JsonLd = Record<string, unknown>;
 const COUNTRY_CODES: Record<string, string> = { bangladesh: "BD" };
 const countryCode = (country: string) => COUNTRY_CODES[country.trim().toLowerCase()] ?? country;
 
+const ORG_ID = () => absoluteUrl("/#organization");
+const WEBSITE_ID = () => absoluteUrl("/#website");
+
+/** Search engines prefer two-letter country codes (ISO 3166-1) in addresses. */
+function postalAddress(facts: CompanyFactsDTO): JsonLd | null {
+  const a = facts.address;
+  if (!a) return null;
+  return {
+    "@type": "PostalAddress",
+    streetAddress: [a.line1, a.line2].filter(Boolean).join(", "),
+    ...(a.city ? { addressLocality: a.city } : {}),
+    ...(a.region ? { addressRegion: a.region } : {}),
+    ...(a.postalCode ? { postalCode: a.postalCode } : {}),
+    ...(a.country ? { addressCountry: countryCode(a.country) } : {}),
+  };
+}
+
 /**
- * The company. One node with a stable @id that every other block points to.
- * `founders` are the team members whose position names them as a founder.
+ * The company. `full` on / and /about; `compact` elsewhere, so references to
+ * the organization @id resolve on every page.
  */
-export function organizationJsonLd(company: CompanyDTO, socials: SocialLinkDTO[], team: TeamMemberDTO[] = [], services: CapabilityDTO[] = []): JsonLd {
-  const email = company.contact.contactEmail ?? company.contact.generalEmail;
-  const founders = team.filter((m) => /founder/i.test(m.position));
-  const address = company.contact.address;
-  const country = address?.country ?? company.contact.country;
+export function organizationNode(facts: CompanyFactsDTO, mode: "full" | "compact" = "compact"): JsonLd {
+  const type = facts.address?.line1 && facts.address.city ? ["Organization", "ProfessionalService"] : "Organization";
+  const sameAs = facts.social.map((s) => s.url);
+  const compact = {
+    "@type": type,
+    "@id": ORG_ID(),
+    name: facts.name,
+    url: absoluteUrl("/"),
+    logo: { "@type": "ImageObject", url: facts.logoUrl, width: 512, height: 512 },
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+  if (mode === "compact") return compact;
+  const address = postalAddress(facts);
+  return {
+    ...compact,
+    ...(facts.alternateName ? { alternateName: facts.alternateName } : {}),
+    description: facts.description,
+    disambiguatingDescription: facts.disambiguatingDescription,
+    image: facts.logoUrl,
+    ...(facts.email ? { email: facts.email } : {}),
+    ...(facts.foundingYear ? { foundingDate: facts.foundingYear } : {}),
+    ...(facts.founders.length > 0
+      ? { founder: facts.founders.map((m) => ({ "@type": "Person", "@id": absoluteUrl(`/team/${m.slug}#person`), name: m.name, jobTitle: m.position })) }
+      : {}),
+    ...(facts.leadership.length > 0 ? { numberOfEmployees: { "@type": "QuantitativeValue", minValue: facts.leadership.length } } : {}),
+    ...(address ? { address } : {}),
+    ...(facts.location ? { location: { "@type": "Place", name: facts.location, ...(address ? { address } : {}) } } : {}),
+    areaServed: "Worldwide",
+    ...(facts.email
+      ? { contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email: facts.email, availableLanguage: ["English"] }] }
+      : {}),
+    knowsAbout: facts.services.map((s) => s.name),
+  };
+}
+
+export function websiteNode(facts: CompanyFactsDTO): JsonLd {
+  return {
+    "@type": "WebSite",
+    "@id": WEBSITE_ID(),
+    name: facts.name,
+    url: absoluteUrl("/"),
+    inLanguage: "en",
+    publisher: { "@id": ORG_ID() },
+  };
+}
+
+export type WebPageType = "WebPage" | "AboutPage" | "ContactPage" | "CollectionPage" | "ProfilePage";
+
+export interface PageGraphInput {
+  path: string;
+  name: string;
+  description: string;
+  type?: WebPageType;
+  /** Breadcrumb trail after "Home" (omit on /). */
+  breadcrumbs?: Array<{ name: string; path: string }>;
+  /** The page's own nodes (Service, FAQPage, SoftwareApplication, Person, ItemList, Article…). */
+  nodes?: JsonLd[];
+  organization?: "full" | "compact";
+  /** @id of the page's main entity (e.g. the Person on a profile page). */
+  mainEntity?: string;
+  /** A real content date (YYYY-MM-DD); never the build time. */
+  dateModified?: string | null;
+  datePublished?: string | null;
+}
+
+/** Drops "@context" from a node so it can sit inside the shared @graph. */
+function inGraph(node: JsonLd): JsonLd {
+  const rest = { ...node };
+  delete rest["@context"];
+  return rest;
+}
+
+/** One JSON-LD document per page: organization, website, web page, breadcrumbs and the page's own nodes. */
+export function pageGraph(facts: CompanyFactsDTO, input: PageGraphInput): JsonLd {
+  const url = absoluteUrl(input.path === "/" ? "/" : input.path);
+  const pageId = `${url}#webpage`;
+  const crumbs = input.path === "/" ? [] : [{ name: "Home", path: "/" }, ...(input.breadcrumbs ?? [])];
+  const breadcrumb =
+    crumbs.length > 1
+      ? {
+          "@type": "BreadcrumbList",
+          "@id": `${url}#breadcrumb`,
+          itemListElement: crumbs.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: absoluteUrl(item.path) })),
+        }
+      : null;
+  const webPage = {
+    "@type": input.type ?? "WebPage",
+    "@id": pageId,
+    url,
+    name: input.name,
+    description: input.description,
+    isPartOf: { "@id": WEBSITE_ID() },
+    publisher: { "@id": ORG_ID() },
+    about: input.path === "/" || input.path === "/about" ? { "@id": ORG_ID() } : undefined,
+    inLanguage: "en",
+    ...(breadcrumb ? { breadcrumb: { "@id": breadcrumb["@id"] } } : {}),
+    primaryImageOfPage: { "@type": "ImageObject", url: absoluteUrl(ogImagePath(input.path)) },
+    ...(input.mainEntity ? { mainEntity: { "@id": input.mainEntity } } : {}),
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+  };
   return {
     "@context": "https://schema.org",
-    // With a full street address the company is also a ProfessionalService (a local business with an office).
-    "@type": address?.line1 && address.city ? ["Organization", "ProfessionalService"] : "Organization",
-    "@id": absoluteUrl("/#organization"),
-    name: company.name,
-    ...(company.legalName ? { legalName: company.legalName } : {}),
-    url: absoluteUrl("/"),
-    logo: { "@type": "ImageObject", url: company.logo ? absoluteUrl(company.logo.url) : absoluteUrl("/brand/logo-512.png"), width: 512, height: 512 },
-    image: absoluteUrl("/brand/logo-512.png"),
-    description: company.shortDescription,
-    slogan: company.tagline ?? undefined,
-    ...(email ? { email } : {}),
-    ...(company.founded
-      ? {
-          foundingDate: company.founded.date.slice(
-            0,
-            company.founded.precision === "YEAR" ? 4 : company.founded.precision === "MONTH" ? 7 : 10,
-          ),
-        }
-      : {}),
-    ...(founders.length > 0
-      ? { founder: founders.map((m) => ({ "@type": "Person", "@id": absoluteUrl(`/team/${m.slug}#person`), name: m.name, jobTitle: m.position })) }
-      : {}),
-    ...(team.length > 0 ? { numberOfEmployees: { "@type": "QuantitativeValue", minValue: team.length } } : {}),
-    ...(socials.length > 0 ? { sameAs: socials.map((s) => s.url) } : {}),
-    ...(address
-      ? {
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: [address.line1, address.line2].filter(Boolean).join(", "),
-            addressLocality: address.city ?? undefined,
-            addressRegion: address.region ?? undefined,
-            postalCode: address.postalCode ?? undefined,
-            addressCountry: address.country ? countryCode(address.country) : undefined,
-          },
-        }
-      : country
-        ? { address: { "@type": "PostalAddress", addressCountry: countryCode(country) }, location: { "@type": "Place", name: country } }
-        : {}),
-    areaServed: "Worldwide",
-    ...(email
-      ? { contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", email, availableLanguage: ["English"] }] }
-      : {}),
-    ...(services.length > 0 ? { knowsAbout: services.map((c) => c.title) } : {}),
+    "@graph": [
+      organizationNode(facts, input.organization ?? "compact"),
+      websiteNode(facts),
+      webPage,
+      ...(breadcrumb ? [breadcrumb] : []),
+      ...(input.nodes ?? []).map(inGraph),
+    ],
   };
 }
 
 /** The services as a list of Service items offered by the company (for /services). */
-export function servicesJsonLd(pages: ServicePageDTO[], companyName: string): JsonLd {
+export function servicesJsonLd(pages: ServicePageDTO[]): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Services by ${companyName}`,
+    name: "Services",
     itemListElement: pages.map((page, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -105,10 +182,11 @@ export function servicePageJsonLd(page: ServicePageDTO): JsonLd {
 }
 
 /** Questions answered on the page. Only use for questions visible on that page. */
-export function faqJsonLd(faqs: Array<{ question: string; answer: string }>): JsonLd {
+export function faqJsonLd(faqs: Array<{ question: string; answer: string }>, path: string): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${absoluteUrl(path)}#faq`,
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -133,29 +211,7 @@ export function productListJsonLd(products: Array<{ slug: string; name: string }
   };
 }
 
-export function websiteJsonLd(company: CompanyDTO): JsonLd {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": absoluteUrl("/#website"),
-    name: company.name,
-    url: absoluteUrl("/"),
-    publisher: { "@id": absoluteUrl("/#organization") },
-  };
-}
 
-export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>): JsonLd {
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: absoluteUrl(item.path),
-    })),
-  };
-}
 
 const CATEGORY_BY_PLATFORM: Partial<Record<string, string>> = {
   CHROME_EXTENSION: "BrowserApplication",
@@ -167,7 +223,7 @@ const CATEGORY_BY_PLATFORM: Partial<Record<string, string>> = {
 };
 
 /** SoftwareApplication structured data. Offers are only emitted when pricing is known. */
-export function productJsonLd(product: ProductDetailDTO, companyName: string): JsonLd {
+export function productJsonLd(product: ProductDetailDTO): JsonLd {
   const primary = product.platforms[0];
   const applicationCategory = (primary && CATEGORY_BY_PLATFORM[primary]) ?? "UtilitiesApplication";
   const url = absoluteUrl(`/products/${product.slug}`);
@@ -187,13 +243,14 @@ export function productJsonLd(product: ProductDetailDTO, companyName: string): J
     ...(product.pricing === "FREE" || product.pricing === "OPEN_SOURCE"
       ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }
       : {}),
-    publisher: { "@type": "Organization", name: companyName, "@id": absoluteUrl("/#organization") },
+    publisher: { "@id": absoluteUrl("/#organization") },
+    author: { "@id": absoluteUrl("/#organization") },
     ...(product.websiteUrl ? { sameAs: [product.websiteUrl] } : {}),
     ...(product.primaryCtaUrl ? { installUrl: product.primaryCtaUrl } : {}),
   };
 }
 
-export function personJsonLd(member: TeamMemberDTO, companyName: string): JsonLd {
+export function personJsonLd(member: TeamMemberDTO): JsonLd {
   const sameAs = [member.linkedinUrl, member.xUrl, member.telegramUrl, member.githubUrl, member.websiteUrl].filter(Boolean);
   return {
     "@context": "https://schema.org",
@@ -205,8 +262,8 @@ export function personJsonLd(member: TeamMemberDTO, companyName: string): JsonLd
     ...(member.shortBio ? { description: member.shortBio } : {}),
     ...(member.photo ? { image: absoluteUrl(member.photo.url) } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
-    ...(member.expertise.length > 0 ? { knowsAbout: member.expertise } : {}),
-    worksFor: { "@type": "Organization", name: companyName, "@id": absoluteUrl("/#organization") },
+    ...(member.focusAreas.length > 0 ? { knowsAbout: member.focusAreas } : {}),
+    worksFor: { "@id": absoluteUrl("/#organization") },
   };
 }
 

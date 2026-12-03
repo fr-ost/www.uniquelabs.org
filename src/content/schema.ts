@@ -54,8 +54,25 @@ export interface SocialLinkInput {
   label?: string;
 }
 
+/**
+ * The company's own profiles elsewhere. Fill only real, official accounts;
+ * empty ones are not shown anywhere (footer, structured data, llms.txt).
+ */
+export interface CompanySocialInput {
+  x?: string;
+  telegram?: string;
+  linkedin?: string;
+  github?: string;
+  crunchbase?: string;
+  /** The Chrome Web Store publisher (developer) page that lists all our extensions. */
+  chromeWebStore?: string;
+  productHunt?: string;
+}
+
 export interface CompanyInput {
   name: string;
+  /** Other spellings people use, e.g. "UniqueLabs". */
+  alternateName?: string;
   legalName?: string;
   tagline: string;
   shortDescription: string;
@@ -90,7 +107,8 @@ export interface CompanyInput {
     country?: string;
     address?: { line1: string; line2?: string; city?: string; region?: string; postalCode?: string; country?: string };
   };
-  socials: SocialLinkInput[];
+  /** Official profiles, one per key. Leave a key empty until the profile exists. */
+  social: CompanySocialInput;
 }
 
 export interface SiteInput {
@@ -99,8 +117,6 @@ export interface SiteInput {
     /** "%s" is replaced by the page title. */
     titleTemplate: string;
     description: string;
-    keywords: string[];
-    twitterHandle?: string;
     googleSiteVerification?: string;
     bingSiteVerification?: string;
     /** Default share image; branded images are generated when empty. */
@@ -237,6 +253,8 @@ export interface PartnerInput {
   website?: string;
   /** X/Twitter handle without "@". */
   x?: string;
+  /** A public post, announcement or campaign page that shows our work with this partner. Never invent one. */
+  proofUrl?: string;
   logo?: ImageInput;
   description?: string;
   /** Network tier on the Partnerships page: 1 (featured) or 2. Omit to list the partner without a tier. */
@@ -285,11 +303,13 @@ export interface TeamMemberInput {
   leadership?: boolean;
   /** Former team members are listed separately. */
   former?: boolean;
+  /** One or two sentences, used in cards and as the profile description. */
   shortBio?: string;
-  /** Markdown. */
+  /** Two to four short paragraphs (Markdown). Written or approved by the person. */
   bio?: string;
   responsibilities?: string[];
-  expertise?: string[];
+  /** Topics the person works on, shown as "Focus areas". */
+  focusAreas?: string[];
   photo?: ImageInput;
   links?: { linkedin?: string; x?: string; telegram?: string; github?: string; website?: string };
   joined?: DateInput;

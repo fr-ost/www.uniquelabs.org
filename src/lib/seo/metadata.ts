@@ -1,5 +1,19 @@
 import type { Metadata } from "next";
+import { company } from "@/content";
 import { siteUrl } from "@/lib/env";
+
+/** "@handle" from the company X profile URL, or null when there is none. */
+function xHandle(): string | null {
+  const url = company.social.x;
+  const handle = url ? url.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/[/?#].*$/, "") : "";
+  return handle ? `@${handle}` : null;
+}
+
+/** The share image a page uses (also its primaryImageOfPage in structured data). */
+export function ogImagePath(path: string): string {
+  const canonical = path === "/" ? "/" : path.replace(/\/+$/, "");
+  return `/og${canonical === "/" ? "/home" : canonical}`;
+}
 
 export interface PageSeoInput {
   title?: string;
@@ -17,7 +31,8 @@ export interface PageSeoInput {
 /** Page-specific metadata with canonical URL, Open Graph and X/Twitter cards. */
 export function pageMetadata(input: PageSeoInput): Metadata {
   const canonical = input.path === "/" ? "/" : input.path.replace(/\/+$/, "");
-  const image = input.image ?? `/og${canonical === "/" ? "/home" : canonical}`;
+  const image = input.image ?? ogImagePath(canonical);
+  const site = xHandle();
   const title = input.title
     ? input.absoluteTitle
       ? { absolute: input.title }
@@ -29,6 +44,8 @@ export function pageMetadata(input: PageSeoInput): Metadata {
     alternates: { canonical },
     openGraph: {
       type: input.type ?? "website",
+      siteName: company.name,
+      locale: "en_US",
       url: canonical,
       ...(input.title ? { title: input.title } : {}),
       description: input.description,
@@ -36,6 +53,7 @@ export function pageMetadata(input: PageSeoInput): Metadata {
     },
     twitter: {
       card: "summary_large_image",
+      ...(site ? { site, creator: site } : {}),
       ...(input.title ? { title: input.title } : {}),
       description: input.description,
       images: [image],

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ProjectCard } from "@/components/cards/project-card";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
@@ -7,11 +8,17 @@ import { getCompany, getProjects } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
 
+function pageSeo(name: string) {
+  return {
+    title: "Case studies and projects",
+    description: `Case studies and projects by ${name}: Web3 campaigns, launches and software we designed, built and shipped, and what came of them.`,
+  };
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const [company, projects] = await Promise.all([getCompany(), getProjects()]);
   return pageMetadata({
-    title: "Case studies and projects",
-    description: `Case studies and projects by ${company.name}: Web3 campaigns, launches and software we designed, built and shipped, and what came of them.`,
+    ...pageSeo(company.name),
     path: "/projects",
     // Kept out of search results until the first case study is published.
     noIndex: projects.length === 0,
@@ -27,6 +34,7 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Projects", path: "/projects" }]}
         eyebrow="Projects"
         title={
           <>
@@ -97,6 +105,13 @@ export default async function ProjectsPage() {
       )}
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
+      <PageJsonLd
+        path="/projects"
+        type="CollectionPage"
+        name={pageSeo(company.name).title}
+        description={pageSeo(company.name).description}
+        breadcrumbs={[{ name: "Projects", path: "/projects" }]}
+      />
     </>
   );
 }

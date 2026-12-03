@@ -6,6 +6,16 @@ import type { PartnerInput, PartnershipInput } from "./schema";
  *   logo: { src: "/images/partners/acme.svg", alt: "Acme", width: 240, height: 80 },
  *   description: "One line about the partner." },
  */
+/**
+ * When the partner list was last brought up to date (the date of the last
+ * change to this list). Shown as "as of <Month YYYY>" next to the count.
+ */
+export const partnersUpdated = "2026-11-22";
+
+/** Shown under every partner grid. */
+export const partnersNote =
+  "Names and logos belong to their owners. We list campaigns we took part in as ambassadors, KOC or KOL partners, or campaign partners.";
+
 export const partners: PartnerInput[] = [
   // ── Tier 1: most active relationships, plus IDO launchpads ──
   { slug: "lbank-exchange", name: "LBank", x: "LBank_Exchange", tier: 1, role: "Strategic Partnership", logo: { src: "/images/partners/lbank-exchange.webp", alt: "LBank logo", width: 128, height: 128 } },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
@@ -9,11 +10,17 @@ import { SocialIcon } from "@/components/visuals/social-icon";
 import { getCompany, getSocialLinks, getTeam } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
+function pageSeo(name: string) {
+  return {
+    title: "Contact Us: Web3 Marketing & KOC Enquiries",
+    description: `Contact ${name} at contact@uniquelabs.org or message our admins on Telegram about KOC campaigns, Web3 marketing or blockchain development.`,
+  };
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
   return pageMetadata({
-    title: "Contact Us: Web3 Marketing & KOC Enquiries",
-    description: `Contact ${company.name} at contact@uniquelabs.org or message our admins on Telegram about KOC campaigns, Web3 marketing or blockchain development.`,
+    ...pageSeo(company.name),
     path: "/contact",
   });
 }
@@ -40,6 +47,7 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Contact", path: "/contact" }]}
         eyebrow="Contact"
         title={
           <>
@@ -199,6 +207,13 @@ export default async function ContactPage() {
           </Link>
         </div>
       </section>
+      <PageJsonLd
+        path="/contact"
+        type="ContactPage"
+        name={pageSeo(company.name).title}
+        description={pageSeo(company.name).description}
+        breadcrumbs={[{ name: "Contact", path: "/contact" }]}
+      />
     </>
   );
 }

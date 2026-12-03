@@ -267,8 +267,29 @@ export function PartnerTile({ partner, size = "default" }: { partner: PartnerDTO
       ? "gap-2.5 rounded-xl border border-white/[0.07] p-2.5 hover:border-white/20 hover:bg-white/[0.04] sm:gap-3 sm:p-3"
       : "surface-card lift gap-4 p-5 hover:border-white/20",
   );
+  const label = `${partner.name}${partner.role ? `, ${partner.role}` : ""} (opens X in a new tab)`;
+  if (partner.proofUrl) {
+    // Two links on one card: the card itself (X profile) and the campaign proof.
+    return (
+      <div className={cn(className, "relative")}>
+        {href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="absolute inset-0 rounded-[inherit]" aria-label={label} />
+        ) : null}
+        {body}
+        <a
+          href={partner.proofUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative shrink-0 self-end text-xs text-signal-300 underline decoration-signal-500/40 underline-offset-4 hover:text-signal-200"
+        >
+          View campaign
+          <span className="sr-only"> with {partner.name} (opens in a new tab)</span>
+        </a>
+      </div>
+    );
+  }
   return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={className} aria-label={`${partner.name}${partner.role ? `, ${partner.role}` : ""} (opens X in a new tab)`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className} aria-label={label}>
       {body}
     </a>
   ) : (

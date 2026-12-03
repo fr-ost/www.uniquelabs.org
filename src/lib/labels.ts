@@ -98,6 +98,7 @@ export const SOCIAL_PLATFORM_LABELS: Record<SocialPlatform, string> = {
   MEDIUM: "Medium",
   PRODUCT_HUNT: "Product Hunt",
   CHROME_WEB_STORE: "Chrome Web Store",
+  CRUNCHBASE: "Crunchbase",
   OTHER: "Website",
 };
 

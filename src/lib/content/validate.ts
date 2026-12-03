@@ -74,7 +74,7 @@ export function validateContent(c: ContentModule): string[] {
   for (const [key, email] of Object.entries(c.company.contact.emails)) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) add(`company.contact.emails.${key}`, `"${email}" is not an email address`);
   }
-  for (const social of c.company.socials) checkUrl(`company.socials (${social.platform})`, social.url);
+  for (const [key, url] of Object.entries(c.company.social)) if (url) checkUrl(`company.social.${key}`, url);
   checkDate("site.legal.privacyUpdated", c.site.legal.privacyUpdated);
   checkDate("site.legal.termsUpdated", c.site.legal.termsUpdated);
 
@@ -142,6 +142,9 @@ export function validateContent(c: ContentModule): string[] {
   }
 
   for (const cap of c.capabilities) refs(`capability "${cap.title}"`, "product", cap.products, productSlugs);
+
+  for (const p of c.partners) checkUrl(`partner "${p.slug}" proofUrl`, p.proofUrl);
+  checkDate("partnersUpdated", c.partnersUpdated);
 
   const servicePageSlugs = checkSlugs("service page", c.servicePages);
   for (const cap of c.capabilities) {

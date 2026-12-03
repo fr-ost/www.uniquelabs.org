@@ -7,6 +7,7 @@ import type {
   CollaborationCardDTO,
   CollaborationDetailDTO,
   CompanyDTO,
+  CompanyFactsDTO,
   DatedValue,
   DepartmentDTO,
   MediaDTO,
@@ -24,6 +25,7 @@ import type {
   TeamMemberDTO,
 } from "@/lib/content/types";
 import { validateContent } from "@/lib/content/validate";
+import { siteUrl } from "@/lib/env";
 import { LINK_KIND_LABELS, SOCIAL_PLATFORM_LABELS } from "@/lib/labels";
 import { slugify } from "@/lib/utils";
 
@@ -149,8 +151,6 @@ const settingsDto: SettingsDTO = {
   seoTitleDefault: content.site.seo.title,
   seoTitleTemplate: content.site.seo.titleTemplate,
   seoDescription: content.site.seo.description,
-  seoKeywords: content.site.seo.keywords,
-  twitterHandle: content.site.seo.twitterHandle ?? null,
   allowIndexing: true,
   googleSiteVerification: content.site.seo.googleSiteVerification ?? null,
   bingSiteVerification: content.site.seo.bingSiteVerification ?? null,
@@ -181,12 +181,20 @@ const capabilityDtos: CapabilityDTO[] = content.capabilities.map((c) => {
   };
 });
 
-const socialDtos: SocialLinkDTO[] = content.company.socials.map((s, i) => ({
-  id: `social-${i}`,
-  platform: s.platform,
-  label: s.label ?? SOCIAL_PLATFORM_LABELS[s.platform],
-  url: s.url,
-}));
+/** Company profiles, in a fixed order; empty keys are left out. */
+const SOCIAL_KEYS: Array<[keyof typeof content.company.social, SocialLinkDTO["platform"]]> = [
+  ["x", "X"],
+  ["linkedin", "LINKEDIN"],
+  ["telegram", "TELEGRAM"],
+  ["github", "GITHUB"],
+  ["chromeWebStore", "CHROME_WEB_STORE"],
+  ["productHunt", "PRODUCT_HUNT"],
+  ["crunchbase", "CRUNCHBASE"],
+];
+const socialDtos: SocialLinkDTO[] = SOCIAL_KEYS.flatMap(([key, platform]) => {
+  const url = content.company.social[key];
+  return url ? [{ id: `social-${key}`, platform, label: SOCIAL_PLATFORM_LABELS[platform], url }] : [];
+});
 
 // ---------------------------------------------------------------------------
 // Products
@@ -228,6 +236,7 @@ const partnerDtos = new Map<string, PartnerDTO>(
       description: p.description ?? null,
       tier: p.tier ?? null,
       role: p.role ?? null,
+      proofUrl: p.proofUrl ?? null,
     },
   ]),
 );
@@ -283,7 +292,7 @@ const memberDtos: TeamMemberDTO[] = content.team.map((m) => {
     shortBio: m.shortBio ?? null,
     bio: m.bio ?? null,
     responsibilities: m.responsibilities ?? [],
-    expertise: m.expertise ?? [],
+    focusAreas: m.focusAreas ?? [],
     photo: media(m.photo, m.name),
     linkedinUrl: m.links?.linkedin ?? null,
     xUrl: m.links?.x ?? null,
@@ -562,4 +571,62 @@ export async function getServicePages(): Promise<ServicePageDTO[]> {
 
 export async function getServicePage(slug: string): Promise<ServicePageDTO | null> {
   return servicePageDtos.find((page) => page.slug === slug) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Company facts: the single source for pages, structured data, llms.txt and /press
+// ---------------------------------------------------------------------------
+
+const factsDto: CompanyFactsDTO = (() => {
+  const c = content.company;
+  const address = companyDto.contact.address;
+  const location = [address?.city, address?.country ?? companyDto.contact.country].filter(Boolean).join(", ") || null;
+  const addressLine = address
+    ? [address.line1, address.line2, [address.city, address.postalCode].filter(Boolean).join(" "), address.country].filter(Boolean).join(", ")
+    : null;
+  const year = companyDto.founded ? companyDto.founded.date.slice(0, 4) : null;
+  const current = memberDtos.filter((m) => m.memberType === "CURRENT");
+  const person = (m: TeamMemberDTO) => ({ name: m.name, position: m.position, slug: m.slug });
+  const publicProducts = productCards.filter((p) => p.stage !== "PRIVATE");
+  const productNames = publicProducts.map((p) => p.name);
+  const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : (items[0] ?? ""));
+  const boilerplate = [
+    `${c.name} is a Web3 growth and software company${location ? ` based in ${location}` : ""}${year ? `, founded in ${year}` : ""} by a group of friends who started out hunting airdrops.`,
+    "We offer KOC and KOL campaigns, consultancy, digital marketing and blockchain development, helping brands and Web3 projects build, launch and grow.",
+    productNames.length > 0 ? `We also build our own Chrome extensions, including ${list(productNames)}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return {
+    name: c.name,
+    alternateName: c.alternateName ?? null,
+    url: siteUrl(),
+    logoUrl: `${siteUrl()}/brand/logo-512.png`,
+    description: c.shortDescription,
+    disambiguatingDescription: `Web3 growth agency and Chrome extension studio${location ? ` based in ${location}` : ""}${year ? `, founded in ${year}` : ""}.`,
+    boilerplate,
+    foundingYear: year,
+    email: companyDto.contact.contactEmail,
+    address,
+    location,
+    addressLine,
+    founders: current.filter((m) => /founder/i.test(m.position)).map(person),
+    leadership: current.filter((m) => m.isLeadership).map(person),
+    social: socialDtos,
+    counts: {
+      partners: partnerDtos.size,
+      tier1Partners: [...partnerDtos.values()].filter((p) => p.tier === 1).length,
+      products: productCards.length,
+      services: content.servicePages.length,
+    },
+    partnersUpdated: content.partnersUpdated,
+    partnersNote: content.partnersNote,
+    services: content.servicePages.map((p) => ({ slug: p.slug, name: p.name, summary: p.summary })),
+    products: productCards.map((p) => ({ slug: p.slug, name: p.name, tagline: p.tagline })),
+    privateProducts: productCards.filter((p) => p.stage === "PRIVATE").map((p) => p.slug),
+  };
+})();
+
+export async function getCompanyFacts(): Promise<CompanyFactsDTO> {
+  return factsDto;
 }

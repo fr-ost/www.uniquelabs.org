@@ -1,4 +1,3 @@
-import { JsonLdScript } from "@/components/seo/json-ld-script";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -12,16 +11,20 @@ import { CapabilityIconView } from "@/components/visuals/capability-icon";
 import { CapabilityIllustration } from "@/components/visuals/capability-illustration";
 import { getCapabilities, getCompany, getFeaturedProducts, getServicePages } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, servicesJsonLd } from "@/lib/seo/json-ld";
+import { servicesJsonLd } from "@/lib/seo/json-ld";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { cn, indexLabel } from "@/lib/utils";
+
+function servicesSeo(name: string) {
+  return {
+    title: "Web3 Marketing, KOC & Blockchain Services",
+    description: `${name} services: crypto KOC and KOL campaigns, Web3 consultancy, digital marketing, blockchain development and Chrome extension builds.`,
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
-  return pageMetadata({
-    title: "Web3 Marketing, KOC & Blockchain Services",
-    description: `${company.name} services: crypto KOC and KOL campaigns, Web3 consultancy, digital marketing, blockchain development and Chrome extension builds.`,
-    path: "/services",
-  });
+  return pageMetadata({ ...servicesSeo(company.name), path: "/services" });
 }
 
 export default async function ServicesPage() {
@@ -35,6 +38,7 @@ export default async function ServicesPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Services", path: "/services" }]}
         eyebrow="Services"
         title={
           <>
@@ -183,7 +187,14 @@ export default async function ServicesPage() {
       ) : null}
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
-      <JsonLdScript data={[servicesJsonLd(servicePages, company.name), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }])]} />
+      <PageJsonLd
+        path="/services"
+        type="CollectionPage"
+        name={servicesSeo(company.name).title}
+        description={servicesSeo(company.name).description}
+        breadcrumbs={[{ name: "Services", path: "/services" }]}
+        nodes={[servicesJsonLd(servicePages)]}
+      />
     </>
   );
 }

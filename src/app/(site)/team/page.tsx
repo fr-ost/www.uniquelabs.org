@@ -1,30 +1,47 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import Link from "next/link";
 import { TeamCard } from "@/components/cards/content-cards";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
 import { StructureSection } from "@/components/sections/structure-section";
 import { Eyebrow, PageHero } from "@/components/ui/section";
-import { getCompany, getDepartments, getTeam } from "@/lib/content/public";
+import { getCompany, getCompanyFacts, getDepartments, getTeam } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { pluralize } from "@/lib/utils";
+
+function pageSeo(name: string) {
+  return {
+    title: "Our Team: Web3 Growth & Marketing Leaders",
+    description: `Meet the ${name} leadership team: the founders and heads of growth, partnerships and marketing behind our Web3 campaigns and products.`,
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
   return pageMetadata({
-    title: "Our Team: Web3 Growth & Marketing Leaders",
-    description: `Meet the ${company.name} leadership team: the founders and heads of growth, partnerships and marketing behind our Web3 campaigns and products.`,
+    ...pageSeo(company.name),
     path: "/team",
   });
 }
 
 export default async function TeamPage() {
-  const [team, company, departments] = await Promise.all([getTeam(), getCompany(), getDepartments()]);
+  const [team, company, departments, facts] = await Promise.all([getTeam(), getCompany(), getDepartments(), getCompanyFacts()]);
+  // Built only from facts already on the site.
+  const leaders = facts.leadership.map((m) => `${m.name} (${m.position})`);
+  const teamIntro = [
+    `${facts.name} was started${facts.foundingYear ? ` in ${facts.foundingYear}` : ""} by a group of friends who hunted crypto airdrops together.`,
+    facts.location ? `Today the company is based in ${facts.location}.` : "",
+    leaders.length > 0 ? `The leadership team is ${leaders.length > 1 ? `${leaders.slice(0, -1).join(", ")} and ${leaders.at(-1)}` : leaders[0]}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const total = team.leadership.length + team.groups.reduce((sum, g) => sum + g.members.length, 0);
 
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Team", path: "/team" }]}
         eyebrow="Our team"
         title={
           <>
@@ -32,7 +49,7 @@ export default async function TeamPage() {
             <span className="text-signal-500">.</span>
           </>
         }
-        description="The people behind our services and products."
+        description={teamIntro}
       />
 
       <StructureSection departments={departments} intro={company.structureIntro} />
@@ -122,6 +139,13 @@ export default async function TeamPage() {
         body="Tell us what you're building, launching or growing."
         primary={{ href: "/contact", label: "Get in touch" }}
         secondary={{ href: "/about", label: `About ${company.name}` }}
+      />
+      <PageJsonLd
+        path="/team"
+        type="AboutPage"
+        name={pageSeo(company.name).title}
+        description={pageSeo(company.name).description}
+        breadcrumbs={[{ name: "Team", path: "/team" }]}
       />
     </>
   );

@@ -12,7 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: settings.seoTitleDefault, template: settings.seoTitleTemplate },
     description: settings.seoDescription,
-    keywords: settings.seoKeywords,
     authors: [{ name: company.name, url: siteUrl() }],
     creator: company.name,
     publisher: company.name,
@@ -28,10 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
           : { url: "/og/home", width: 1200, height: 630, alt: company.name },
       ],
     },
-    twitter: {
-      card: "summary_large_image",
-      ...(settings.twitterHandle ? { site: settings.twitterHandle, creator: settings.twitterHandle } : {}),
-    },
+    twitter: { card: "summary_large_image" },
     robots: indexable
       ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } }
       : { index: false, follow: false },

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { TextLink } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
 import { MediaImage } from "@/components/ui/media-image";
 import { SocialIcon } from "@/components/visuals/social-icon";
 import { getCompany, getTeamMember, teamProfileSlugs } from "@/lib/content/public";
+import { absoluteUrl } from "@/lib/seo/metadata";
 import { personJsonLd } from "@/lib/seo/json-ld";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
 import { displayHost, formatDate } from "@/lib/utils";
 
@@ -21,17 +22,25 @@ export function generateStaticParams() {
   return teamProfileSlugs().map((slug) => ({ slug }));
 }
 
+function memberSeo(member: { name: string; position: string; shortBio: string | null }, name: string) {
+  return {
+    title: `${member.name}, ${member.position} of ${name}`,
+    description: clampDescription(
+      member.shortBio ??
+        `${member.name} is ${member.position} at ${name}, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.`,
+    ),
+  };
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const [member, company] = await Promise.all([getTeamMember(slug), getCompany()]);
   if (!member) return { title: "Team member not found", robots: { index: false } };
+  const seo = memberSeo(member, company.name);
   return pageMetadata({
-    title: `${member.name}, ${member.position} of ${company.name}`,
+    title: seo.title,
     absoluteTitle: true,
-    description: clampDescription(
-      member.shortBio ??
-        `${member.name} is ${member.position} at ${company.name}, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.`,
-    ),
+    description: seo.description,
     path: `/team/${member.slug}`,
     type: "profile",
   });
@@ -113,11 +122,11 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
                     <dd className="mt-2 text-ink-100">{formatDate(member.joined.date, member.joined.precision)}</dd>
                   </div>
                 ) : null}
-                {member.expertise.length > 0 ? (
+                {member.focusAreas.length > 0 ? (
                   <div className="sm:col-span-2">
-                    <dt className="text-eyebrow text-ink-500">Areas of expertise</dt>
+                    <dt className="text-eyebrow text-ink-500">Focus areas</dt>
                     <dd className="mt-3 flex flex-wrap gap-2">
-                      {member.expertise.map((item) => (
+                      {member.focusAreas.map((item) => (
                         <span key={item} className="rounded-full border border-white/10 px-3 py-1 text-sm text-ink-200">
                           {item}
                         </span>
@@ -150,7 +159,15 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
           </div>
         </div>
       </section>
-      <JsonLdScript data={personJsonLd(member, company.name)} />
+      <PageJsonLd
+        path={`/team/${member.slug}`}
+        type="ProfilePage"
+        name={memberSeo(member, company.name).title}
+        description={memberSeo(member, company.name).description}
+        breadcrumbs={[{ name: "Team", path: "/team" }, { name: member.name, path: `/team/${member.slug}` }]}
+        mainEntity={absoluteUrl(`/team/${member.slug}#person`)}
+        nodes={[personJsonLd(member)]}
+      />
     </>
   );
 }

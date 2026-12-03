@@ -12,8 +12,6 @@ export const site: SiteInput = {
     titleTemplate: "%s — Unique Labs",
     description:
       "Unique Labs is a Web3 growth agency from Bangladesh: KOC and KOL campaigns, consultancy, digital marketing and blockchain development since 2019.",
-    keywords: ["Unique Labs", "Web3 marketing agency", "crypto KOC marketing", "KOL marketing", "Web3 consultancy", "digital marketing", "blockchain development", "Chrome extension development", "Bangladesh"],
-    // twitterHandle: "@uniquelabs",
     // googleSiteVerification: "…",
     // bingSiteVerification: "…",
   },

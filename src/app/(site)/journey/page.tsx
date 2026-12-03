@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { JourneyTimeline } from "@/components/sections/journey-timeline";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
 import { PageHero } from "@/components/ui/section";
@@ -6,11 +7,17 @@ import { getCompany, getMilestones } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { yearOf } from "@/lib/utils";
 
+function pageSeo(name: string) {
+  return {
+    title: "Our Story: From Airdrop Hunters to Web3 Agency",
+    description: `How ${name} grew from a group of friends hunting airdrops in Bangladesh in 2019 into a Web3 growth and software company, year by year.`,
+  };
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
   return pageMetadata({
-    title: "Our Story: From Airdrop Hunters to Web3 Agency",
-    description: `How ${company.name} grew from a group of friends hunting airdrops in Bangladesh in 2019 into a Web3 growth and software company, year by year.`,
+    ...pageSeo(company.name),
     path: "/journey",
   });
 }
@@ -22,6 +29,7 @@ export default async function JourneyPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Journey", path: "/journey" }]}
         eyebrow="Our journey"
         title={
           <>
@@ -63,6 +71,13 @@ export default async function JourneyPage() {
       </section>
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
+      <PageJsonLd
+        path="/journey"
+        type="AboutPage"
+        name={pageSeo(company.name).title}
+        description={pageSeo(company.name).description}
+        breadcrumbs={[{ name: "Journey", path: "/journey" }]}
+      />
     </>
   );
 }

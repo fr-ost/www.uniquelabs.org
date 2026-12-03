@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { JsonLdScript } from "@/components/seo/json-ld-script";
-import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
 
 export function Breadcrumbs({ items }: { items: Array<{ name: string; path: string }> }) {
   const all = [{ name: "Home", path: "/" }, ...items];
@@ -28,7 +26,6 @@ export function Breadcrumbs({ items }: { items: Array<{ name: string; path: stri
           })}
         </ol>
       </nav>
-      <JsonLdScript data={breadcrumbJsonLd(all)} />
     </>
   );
 }

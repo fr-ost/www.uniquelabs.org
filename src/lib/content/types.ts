@@ -75,12 +75,47 @@ export interface CompanyDTO {
   };
 }
 
+/**
+ * The company facts every page, the structured data, llms.txt and the press
+ * page read. Built in one place (getCompanyFacts) from the content files.
+ */
+export interface CompanyFactsDTO {
+  name: string;
+  alternateName: string | null;
+  url: string;
+  logoUrl: string;
+  /** One sentence: what the company does. */
+  description: string;
+  /** Tells search engines which "Unique Labs" this is. */
+  disambiguatingDescription: string;
+  /** The standard "About Unique Labs" paragraph. */
+  boilerplate: string;
+  foundingYear: string | null;
+  email: string | null;
+  address: CompanyDTO["contact"]["address"];
+  /** "Dhaka, Bangladesh" */
+  location: string | null;
+  /** One line: street, area, city, postcode, country. */
+  addressLine: string | null;
+  founders: Array<{ name: string; position: string; slug: string }>;
+  leadership: Array<{ name: string; position: string; slug: string }>;
+  /** Non-empty official profiles, in display order. */
+  social: SocialLinkDTO[];
+  counts: { partners: number; tier1Partners: number; products: number; services: number };
+  /** ISO date the partner list was last updated. */
+  partnersUpdated: string;
+  /** The ownership note shown under partner grids. */
+  partnersNote: string;
+  services: Array<{ slug: string; name: string; summary: string }>;
+  products: Array<{ slug: string; name: string; tagline: string | null }>;
+  /** Slugs of products that are private (not indexed, not promoted). */
+  privateProducts: string[];
+}
+
 export interface SettingsDTO {
   seoTitleDefault: string;
   seoTitleTemplate: string;
   seoDescription: string;
-  seoKeywords: string[];
-  twitterHandle: string | null;
   allowIndexing: boolean;
   googleSiteVerification: string | null;
   bingSiteVerification: string | null;
@@ -140,6 +175,8 @@ export interface PartnerDTO {
   description: string | null;
   tier: 1 | 2 | null;
   role: string | null;
+  /** Public proof of the campaign, when we have one. */
+  proofUrl: string | null;
 }
 
 export interface CollaborationCardDTO {
@@ -193,7 +230,7 @@ export interface TeamMemberDTO {
   shortBio: string | null;
   bio: string | null;
   responsibilities: string[];
-  expertise: string[];
+  focusAreas: string[];
   photo: MediaDTO | null;
   linkedinUrl: string | null;
   xUrl: string | null;

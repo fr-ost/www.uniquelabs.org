@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { PauseOffscreen } from "@/components/motion/pause-offscreen";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
@@ -102,12 +103,15 @@ export function PageHero({
   description,
   children,
   aside,
+  breadcrumbs,
 }: {
   eyebrow: string;
   title: ReactNode;
   description?: ReactNode;
   children?: ReactNode;
   aside?: ReactNode;
+  /** The trail after "Home", e.g. [{ name: "Contact", path: "/contact" }]. */
+  breadcrumbs?: Array<{ name: string; path: string }>;
 }) {
   return (
     <section className="relative overflow-hidden border-b border-white/[0.07] pt-[calc(var(--header-height)+3.5rem)] pb-16 md:pt-[calc(var(--header-height)+6rem)] md:pb-24">
@@ -118,6 +122,11 @@ export function PageHero({
         className="pointer-events-none absolute -top-40 right-[-10%] h-[36rem] w-[36rem] animate-glow-pulse rounded-full bg-[radial-gradient(circle,rgba(255,107,53,0.16),transparent_66%)]"
       />
       <div className="container-site relative">
+        {breadcrumbs ? (
+          <div className="mb-10">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
+        ) : null}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className={aside ? "lg:col-span-8" : "lg:col-span-10"}>
             <Eyebrow className="animate-fade-in">{eyebrow}</Eyebrow>

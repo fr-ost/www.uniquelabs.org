@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CollaborationCard, PartnerMark, PartnerTile } from "@/components/cards/content-cards";
@@ -6,19 +7,25 @@ import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
 import { Expandable } from "@/components/ui/expandable";
 import { Eyebrow, PageHero } from "@/components/ui/section";
-import { getCollaborations, getCompany, getPartners, getPartnerTiers } from "@/lib/content/public";
+import { getCollaborations, getCompany, getCompanyFacts, getPartners, getPartnerTiers } from "@/lib/content/public";
 import type { PartnerDTO } from "@/lib/content/types";
 import type { CollaborationCardDTO } from "@/lib/content/types";
 import { COLLABORATION_CATEGORY_LABELS } from "@/lib/labels";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { cn, formatDate, pluralize, yearOf } from "@/lib/utils";
 
+function pageSeo(name: string, count: number) {
+  return {
+    title: `${count} Web3 Partners: Exchanges & Launchpads — ${name}`,
+    description: `${count} exchanges, launchpads, ecosystems and Web3 projects ${name} has worked with as ambassadors, KOC and KOL partners and campaign partners.`,
+  };
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const [company, partners] = await Promise.all([getCompany(), getPartners()]);
   return pageMetadata({
-    title: `${partners.length} Web3 Partners: Exchanges & Launchpads — ${company.name}`,
+    ...pageSeo(company.name, partners.length),
     absoluteTitle: true,
-    description: `${partners.length} exchanges, launchpads, ecosystems and Web3 projects ${company.name} has worked with as ambassadors, KOC and KOL partners and campaign partners.`,
     path: "/partnerships",
   });
 }
@@ -34,7 +41,7 @@ function groupByYear(items: CollaborationCardDTO[]) {
 }
 
 export default async function PartnershipsPage() {
-  const [collaborations, tiers, company] = await Promise.all([getCollaborations(), getPartnerTiers(), getCompany()]);
+  const [collaborations, tiers, company, facts] = await Promise.all([getCollaborations(), getPartnerTiers(), getCompany(), getCompanyFacts()]);
   const partners = tiers.untiered;
   const networkSize = tiers.tier1.length + tiers.tier2.length;
   const featured = collaborations.filter((c) => c.featured).slice(0, 2);
@@ -43,6 +50,7 @@ export default async function PartnershipsPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Partnerships", path: "/partnerships" }]}
         eyebrow="Partnerships"
         title={
           <>
@@ -68,6 +76,9 @@ export default async function PartnershipsPage() {
 
       <PartnerTierSection id="tier-1" eyebrow="Tier 1" title="Tier 1 partners" description="Our most active relationships — leading exchanges, ecosystems and IDO launchpads." partners={tiers.tier1} />
       <PartnerTierSection id="tier-2" eyebrow="Tier 2" title="Tier 2 partners" description="Projects we've run KOC, KOL and promotional campaigns with." partners={tiers.tier2} compact />
+      <div className="container-site pb-16">
+        <p className="max-w-3xl text-sm text-ink-400">{facts.partnersNote}</p>
+      </div>
 
       {collaborations.length === 0 ? (
         networkSize > 0 ? null : (
@@ -193,6 +204,13 @@ export default async function PartnershipsPage() {
         body={`KOC campaigns, consultancy, digital marketing and blockchain development — talk to ${company.name}.`}
         primary={{ href: "/contact", label: "Start a conversation" }}
         secondary={{ href: "/services", label: "Explore our services" }}
+      />
+      <PageJsonLd
+        path="/partnerships"
+        type="CollectionPage"
+        name={pageSeo(company.name, networkSize + partners.length).title}
+        description={pageSeo(company.name, networkSize + partners.length).description}
+        breadcrumbs={[{ name: "Partnerships", path: "/partnerships" }]}
       />
     </>
   );

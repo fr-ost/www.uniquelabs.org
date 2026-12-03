@@ -6,6 +6,6 @@ export { capabilities } from "./capabilities";
 export { servicePages } from "./service-pages";
 export { categories, products } from "./products";
 export { projects } from "./projects";
-export { partners, partnerships } from "./partnerships";
+export { partners, partnersNote, partnersUpdated, partnerships } from "./partnerships";
 export { departments, team } from "./team";
 export { milestones } from "./milestones";

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
@@ -162,6 +163,15 @@ export default async function PartnershipPage({ params }: { params: Params }) {
       ) : null}
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
+      <PageJsonLd
+        path={`/partnerships/${collaboration.slug}`}
+        name={collaboration.title}
+        description={clampDescription(collaboration.summary)}
+        breadcrumbs={[
+          { name: "Partnerships", path: "/partnerships" },
+          { name: collaboration.title, path: `/partnerships/${collaboration.slug}` },
+        ]}
+      />
     </>
   );
 }

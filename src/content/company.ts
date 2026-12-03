@@ -6,6 +6,7 @@ import type { CompanyInput } from "./schema";
  */
 export const company: CompanyInput = {
   name: "Unique Labs",
+  alternateName: "UniqueLabs",
   tagline: "Helping brands and Web3 projects build, launch and grow.",
   shortDescription:
     "Unique Labs offers KOC and consultancy services, digital marketing and blockchain development — helping brands and Web3 projects build, launch and grow.",
@@ -73,6 +74,14 @@ whoWeAre:
     },
   },
 
-  // Social profiles, e.g. { platform: "X", url: "https://x.com/…" }
-  socials: [{ platform: "LINKEDIN", url: "https://www.linkedin.com/company/u-l" }],
+  // Official company profiles. Empty keys are not shown anywhere. See docs/seo-geo/CONTENT_TODO.md.
+  social: {
+    linkedin: "https://www.linkedin.com/company/u-l",
+    x: "",
+    telegram: "",
+    github: "",
+    crunchbase: "",
+    chromeWebStore: "",
+    productHunt: "",
+  },
 };

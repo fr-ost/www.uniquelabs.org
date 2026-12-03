@@ -6,7 +6,6 @@ import { PartnerTile } from "@/components/cards/content-cards";
 import { ProductCard } from "@/components/cards/product-card";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta } from "@/components/sections/shared-sections";
-import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink, TextLink } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
@@ -14,6 +13,7 @@ import { Eyebrow } from "@/components/ui/section";
 import { CapabilityIconView } from "@/components/visuals/capability-icon";
 import { getCompany, getPartners, getServicePage, getServicePages } from "@/lib/content/public";
 import { faqJsonLd, servicePageJsonLd } from "@/lib/seo/json-ld";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { indexLabel } from "@/lib/utils";
 
@@ -262,7 +262,13 @@ export default async function ServicePage({ params }: { params: Params }) {
         primary={{ href: "/contact", label: "Get in touch" }}
         secondary={{ href: "/services", label: "All services" }}
       />
-      <JsonLdScript data={[servicePageJsonLd(page), faqJsonLd(page.faqs)]} />
+      <PageJsonLd
+        path={`/services/${page.slug}`}
+        name={page.seoTitle}
+        description={page.seoDescription}
+        breadcrumbs={[{ name: "Services", path: "/services" }, { name: page.name, path: `/services/${page.slug}` }]}
+        nodes={[servicePageJsonLd(page), faqJsonLd(page.faqs, `/services/${page.slug}`)]}
+      />
     </>
   );
 }

@@ -1,4 +1,3 @@
-import { JsonLdScript } from "@/components/seo/json-ld-script";
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/cards/product-card";
 import { Reveal } from "@/components/motion/reveal";
@@ -8,15 +7,19 @@ import { PageHero } from "@/components/ui/section";
 import { getCompany, getProductCategories, getProductPlatforms, getProducts } from "@/lib/content/public";
 import { PLATFORM_LABELS, RELEASE_STAGE_LABELS } from "@/lib/labels";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, productListJsonLd } from "@/lib/seo/json-ld";
+import { productListJsonLd } from "@/lib/seo/json-ld";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
+
+function productsSeo(name: string) {
+  return {
+    title: "Free Chrome Extensions for X, PDF & More",
+    description: `Chrome extensions built in-house by ${name}: UnfollowX Pro, GrowX, Unique PDF, FrameShot, Twofold, Rowlio, ScoreX, XAICG and UniqueFarm.`,
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
-  return pageMetadata({
-    title: "Free Chrome Extensions for X, PDF & More",
-    description: `Chrome extensions built in-house by ${company.name}: UnfollowX Pro, GrowX, Unique PDF, FrameShot, Twofold, Rowlio, ScoreX, XAICG and UniqueFarm.`,
-    path: "/products",
-  });
+  return pageMetadata({ ...productsSeo(company.name), path: "/products" });
 }
 
 export default async function ProductsPage() {
@@ -31,6 +34,7 @@ export default async function ProductsPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "Products", path: "/products" }]}
         eyebrow="Products"
         title={
           <>
@@ -81,7 +85,14 @@ export default async function ProductsPage() {
         primary={{ href: "/contact", label: "Get in touch" }}
         secondary={{ href: "/services", label: "Our services" }}
       />
-      <JsonLdScript data={[productListJsonLd(products), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Products", path: "/products" }])]} />
+      <PageJsonLd
+        path="/products"
+        type="CollectionPage"
+        name={productsSeo(company.name).title}
+        description={productsSeo(company.name).description}
+        breadcrumbs={[{ name: "Products", path: "/products" }]}
+        nodes={[productListJsonLd(products.filter((p) => p.stage !== "PRIVATE"))]}
+      />
     </>
   );
 }

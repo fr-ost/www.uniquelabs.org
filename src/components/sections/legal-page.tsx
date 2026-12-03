@@ -10,6 +10,7 @@ export function LegalPage({
   updatedAt,
   company,
   siteUrl,
+  breadcrumbs,
 }: {
   title: string;
   eyebrow: string;
@@ -17,6 +18,7 @@ export function LegalPage({
   updatedAt: string | null;
   company: CompanyDTO;
   siteUrl: string;
+  breadcrumbs?: Array<{ name: string; path: string }>;
 }) {
   const email = company.contact.contactEmail ?? company.contact.generalEmail;
   const tokens = {
@@ -27,6 +29,7 @@ export function LegalPage({
   return (
     <>
       <PageHero
+        breadcrumbs={breadcrumbs}
         eyebrow={eyebrow}
         title={title}
         description={updatedAt ? `Last updated ${formatDate(updatedAt, "DAY")}` : undefined}

@@ -9,7 +9,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { PartnerLogo } from "@/components/ui/partner-logo";
 import { HomeHero } from "@/components/sections/home-hero";
 import { ClosingCta, DirectionStrip, PrinciplesSection } from "@/components/sections/shared-sections";
-import { JsonLdScript } from "@/components/seo/json-ld-script";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ButtonLink, TextLink } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section";
 import {
@@ -21,16 +21,14 @@ import {
   getPartnerTiers,
   getPartners,
   getPrinciples,
-  getProducts,
   getRecentMilestones,
   getSettings,
-  getSocialLinks,
+  getCompanyFacts,
   getTeamPreview,
 } from "@/lib/content/public";
 import type { MilestoneDTO, PartnerDTO, ProductCardDTO } from "@/lib/content/types";
 import { MILESTONE_KIND_LABELS } from "@/lib/labels";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/json-ld";
 import { cn, formatDate, indexLabel, yearOf } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -115,7 +113,7 @@ function JourneyPreview({ milestones }: { milestones: MilestoneDTO[] }) {
 }
 
 export default async function HomePage() {
-  const [company, principles, products, projects, capabilities, collaborations, partners, milestones, team, socials, partnerTiers, allProducts] = await Promise.all([
+  const [company, principles, products, projects, capabilities, collaborations, partners, milestones, team, settings, partnerTiers, facts] = await Promise.all([
     getCompany(),
     getPrinciples(),
     getFeaturedProducts(7),
@@ -125,9 +123,9 @@ export default async function HomePage() {
     getPartners(),
     getRecentMilestones(4),
     getTeamPreview(5),
-    getSocialLinks(),
+    getSettings(),
     getPartnerTiers(),
-    getProducts(),
+    getCompanyFacts(),
   ]);
 
   let counter = 0;
@@ -138,10 +136,10 @@ export default async function HomePage() {
   const partnerCount = partnerTiers.tier1.length + partnerTiers.tier2.length;
   // Every figure below is counted from the content files — nothing is typed in by hand.
   const stats = [
-    { label: "Partners worked with", value: partnerCount },
-    { label: "Tier 1 partners", value: partnerTiers.tier1.length },
-    { label: "Products built in-house", value: allProducts.length },
-    { label: "Core services", value: capabilities.length },
+    { label: "Partners worked with", value: facts.counts.partners },
+    { label: "Tier 1 partners", value: facts.counts.tier1Partners },
+    { label: "Products built in-house", value: facts.counts.products },
+    { label: "Services", value: facts.counts.services },
   ].filter((stat) => stat.value > 0);
   const partnerRows = [0, 1, 2].map((row) => partnerTiers.tier1.filter((_, index) => index % 3 === row));
 
@@ -250,6 +248,7 @@ export default async function HomePage() {
                 </ButtonLink>
               </div>
             </Reveal>
+            <p className="mt-6 max-w-3xl text-sm text-ink-400">{facts.partnersNote}</p>
           </div>
         </section>
       ) : null}
@@ -373,7 +372,7 @@ export default async function HomePage() {
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
 
-      <JsonLdScript data={[organizationJsonLd(company, socials, team, capabilities), websiteJsonLd(company)]} />
+      <PageJsonLd path="/" name={settings.seoTitleDefault} description={settings.seoDescription} organization="full" />
     </>
   );
 }

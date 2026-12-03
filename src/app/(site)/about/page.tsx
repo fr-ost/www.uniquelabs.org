@@ -1,28 +1,36 @@
-import { JsonLdScript } from "@/components/seo/json-ld-script";
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { TeamCard } from "@/components/cards/content-cards";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, DirectionStrip, PrinciplesSection } from "@/components/sections/shared-sections";
+import { KeyFacts } from "@/components/sections/key-facts";
 import { StructureSection } from "@/components/sections/structure-section";
 import { Markdown } from "@/components/ui/markdown";
 import { TextLink } from "@/components/ui/button";
 import { PageHero, SectionHeader } from "@/components/ui/section";
-import { getCapabilities, getCompany, getDepartments, getMilestones, getPartners, getPrinciples, getProducts, getSocialLinks, getTeamPreview } from "@/lib/content/public";
+import { getCompany, getCompanyFacts, getDepartments, getMilestones, getPrinciples, getTeamPreview } from "@/lib/content/public";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, organizationJsonLd } from "@/lib/seo/json-ld";
 import { cn, indexLabel, yearOf } from "@/lib/utils";
+
+function aboutSeoName(name: string) {
+  const { title, description } = aboutSeo(name);
+  return { name: title, description };
+}
+
+function aboutSeo(name: string) {
+  return {
+    title: `About ${name}: Web3 Growth Company Since 2019`,
+    description: clampDescription(
+      `${name} is a Web3 growth and software company from Bangladesh. Founded in 2019 by friends who hunted airdrops, now a partner to 240+ Web3 projects.`,
+    ),
+  };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const company = await getCompany();
-  return pageMetadata({
-    title: `About ${company.name}: Web3 Growth Company Since 2019`,
-    absoluteTitle: true,
-    description: clampDescription(
-      `${company.name} is a Web3 growth and software company from Bangladesh. Founded in 2019 by friends who hunted airdrops, now a partner to 240+ Web3 projects.`,
-    ),
-    path: "/about",
-  });
+  const { title, description } = aboutSeo(company.name);
+  return pageMetadata({ title, absoluteTitle: true, description, path: "/about" });
 }
 
 function Chapter({
@@ -53,23 +61,20 @@ function Chapter({
 }
 
 export default async function AboutPage() {
-  const [company, principles, departments, partners, products, capabilities, milestones, team, socials] = await Promise.all([
+  const [company, principles, departments, milestones, team, facts] = await Promise.all([
     getCompany(),
     getPrinciples(),
     getDepartments(),
-    getPartners(),
-    getProducts(),
-    getCapabilities(),
     getMilestones(),
     getTeamPreview(5),
-    getSocialLinks(),
+    getCompanyFacts(),
   ]);
   // Numbers come from the content files, never typed in.
   const firstYear = milestones.length > 0 ? Math.min(...milestones.map((m) => Number(yearOf(m.date)))) : null;
   const stats = [
-    { label: "Partners", value: partners.length },
-    { label: "Products", value: products.length },
-    { label: "Services", value: capabilities.length },
+    { label: "Partners", value: facts.counts.partners },
+    { label: "Products", value: facts.counts.products },
+    { label: "Services", value: facts.counts.services },
   ].filter((stat) => stat.value > 0);
 
   const chapters = [
@@ -88,6 +93,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
+        breadcrumbs={[{ name: "About", path: "/about" }]}
         eyebrow={`About ${company.name}`}
         title={
           <>
@@ -114,6 +120,18 @@ export default async function AboutPage() {
           </dl>
         }
       />
+
+      <section className="container-site pt-12 md:pt-16" aria-label={`About ${company.name}: key facts`}>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <h2 className="text-display-sm text-ink-50">About {company.name}</h2>
+            <p className="text-lede mt-5 text-ink-300">{facts.boilerplate}</p>
+          </div>
+          <div className="lg:col-span-7">
+            <KeyFacts facts={facts} />
+          </div>
+        </div>
+      </section>
 
       <div className="container-site">
         <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-12 lg:py-16">
@@ -228,7 +246,7 @@ export default async function AboutPage() {
       <StructureSection departments={departments} intro={company.structureIntro} />
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
-      <JsonLdScript data={[organizationJsonLd(company, socials, team, capabilities), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])]} />
+      <PageJsonLd path="/about" type="AboutPage" organization="full" breadcrumbs={[{ name: "About", path: "/about" }]} {...aboutSeoName(company.name)} />
     </>
   );
 }
