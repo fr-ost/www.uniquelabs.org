@@ -1,0 +1,299 @@
+# SEO check http://localhost:3000 (2026-12-03)
+sitemap.xml: 32 URLs
+
+/  [200] 341 KB, 1225 words
+  title (57): Unique Labs: Web3 Marketing, KOC & Blockchain Development
+  description (145): Unique Labs is a Web3 growth agency from Bangladesh: KOC and KOL campaigns, consultancy, digital marketing and blockchain development since 2019.
+  canonical: https://www.uniquelabs.org  robots: index, follow
+  H1 x1: Build, launch and grow .
+  JSON-LD: 1 block(s) parse ok; types: Organization, ProfessionalService, WebSite
+  dashes in: json-ld, page-text
+/services  [200] 193 KB, 903 words
+  title (55): Web3 Marketing, KOC & Blockchain Services — Unique Labs
+  description (140): Unique Labs services: crypto KOC and KOL campaigns, Web3 consultancy, digital marketing, blockchain development and Chrome extension builds.
+  canonical: https://www.uniquelabs.org/services  robots: index, follow
+  H1 x1: Web3 marketing and development services .
+  JSON-LD: 1 block(s) parse ok; types: ItemList, BreadcrumbList
+  dashes in: title, json-ld, page-text
+/products  [200] 158 KB, 612 words
+  title (54): Free Chrome Extensions for X, PDF & More — Unique Labs
+  description (140): Chrome extensions built in-house by Unique Labs: UnfollowX Pro, GrowX, Unique PDF, FrameShot, Twofold, Rowlio, ScoreX, XAICG and UniqueFarm.
+  canonical: https://www.uniquelabs.org/products  robots: index, follow
+  H1 x1: Chrome extensions, built in-house .
+  JSON-LD: 1 block(s) parse ok; types: ItemList, BreadcrumbList
+  dashes in: title, page-text
+/partnerships  [200] 677 KB, 1374 words
+  title (55): 243 Web3 Partners: Exchanges & Launchpads — Unique Labs
+  description (143): 243 exchanges, launchpads, ecosystems and Web3 projects Unique Labs has worked with as ambassadors, KOC and KOL partners and campaign partners.
+  canonical: https://www.uniquelabs.org/partnerships  robots: index, follow
+  H1 x1: Web3 partners: exchanges, launchpads and chains .
+  JSON-LD: 0 block(s) parse ok; types: none
+  dashes in: title, page-text
+/about  [200] 129 KB, 737 words
+  title (49): About Unique Labs: Web3 Growth Company Since 2019
+  description (151): Unique Labs is a Web3 growth and software company from Bangladesh. Founded in 2019 by friends who hunted airdrops, now a partner to 240+ Web3 projects.
+  canonical: https://www.uniquelabs.org/about  robots: index, follow
+  H1 x1: From a group of friends to a Web3 growth partner .
+  JSON-LD: 1 block(s) parse ok; types: Organization, ProfessionalService, BreadcrumbList
+  dashes in: json-ld, page-text
+/team  [200] 86 KB, 71 words
+  title (55): Our Team: Web3 Growth & Marketing Leaders — Unique Labs
+  description (138): Meet the Unique Labs leadership team: the founders and heads of growth, partnerships and marketing behind our Web3 campaigns and products.
+  canonical: https://www.uniquelabs.org/team  robots: index, follow
+  H1 x1: The people behind Unique Labs .
+  JSON-LD: 0 block(s) parse ok; types: none
+  dashes in: title
+/journey  [200] 82 KB, 422 words
+  title (60): Our Story: From Airdrop Hunters to Web3 Agency — Unique Labs
+  description (138): How Unique Labs grew from a group of friends hunting airdrops in Bangladesh in 2019 into a Web3 growth and software company, year by year.
+  canonical: https://www.uniquelabs.org/journey  robots: index, follow
+  H1 x1: The Unique Labs story .
+  JSON-LD: 0 block(s) parse ok; types: none
+  dashes in: title, page-text
+/contact  [200] 81 KB, 175 words
+  title (56): Contact Us: Web3 Marketing & KOC Enquiries — Unique Labs
+  description (142): Contact Unique Labs at contact@uniquelabs.org or message our admins on Telegram about KOC campaigns, Web3 marketing or blockchain development.
+  canonical: https://www.uniquelabs.org/contact  robots: index, follow
+  H1 x1: Contact Unique Labs .
+  JSON-LD: 0 block(s) parse ok; types: none
+  dashes in: title, page-text
+/privacy  [200] 49 KB, 336 words
+  title (28): Privacy Policy — Unique Labs
+  description (141): How Unique Labs handles personal information on www.uniquelabs.org: no cookies or analytics, what happens when you email us, and your rights.
+  canonical: https://www.uniquelabs.org/privacy  robots: index, follow
+  H1 x1: Privacy Policy
+  JSON-LD: 0 block(s) parse ok; types: none
+  dashes in: title, page-text
+/terms  [200] 49 KB, 356 words
+  title (26): Terms of Use — Unique Labs
+  description (136): The terms of use for the Unique Labs website: our services and products, intellectual property, external links, disclaimers and changes.
+  canonical: https://www.uniquelabs.org/terms  robots: index, follow
+  H1 x1: Terms of Use
+  JSON-LD: 0 block(s) parse ok; types: none
+  dashes in: title, page-text
+/services/koc-marketing  [200] 153 KB, 1251 words
+  title (41): Crypto KOC Marketing Agency — Unique Labs
+  description (153): Crypto KOC marketing by Unique Labs: real users and creators recommend your exchange or token, planned and run end to end. KOC partner of Bybit and Gate.
+  canonical: https://www.uniquelabs.org/services/koc-marketing  robots: index, follow
+  H1 x1: Crypto KOC marketing that people trust .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, page-text
+/services/kol-marketing  [200] 150 KB, 1056 words
+  title (48): Web3 & Crypto KOL Marketing Agency — Unique Labs
+  description (155): Web3 KOL marketing from Unique Labs: crypto influencer campaigns on X and Telegram, from KOL selection to briefs and timing. KOL partner of KuCoin and OKX.
+  canonical: https://www.uniquelabs.org/services/kol-marketing  robots: index, follow
+  H1 x1: Web3 KOL marketing .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, json-ld, page-text
+/services/token-launch-marketing  [200] 154 KB, 1058 words
+  title (49): Token Launch & IDO Marketing Agency — Unique Labs
+  description (140): Token launch and IDO marketing by Unique Labs: KOC and KOL campaigns, launchpad coordination and community growth before and after your TGE.
+  canonical: https://www.uniquelabs.org/services/token-launch-marketing  robots: index, follow
+  H1 x1: Token launch marketing, from announcement to TGE .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, page-text
+/services/web3-consulting  [200] 145 KB, 904 words
+  title (54): Web3 Consultancy & Go-to-Market Strategy — Unique Labs
+  description (148): Web3 consultancy from Unique Labs: positioning, go-to-market and growth plans for token projects and exchanges, from a team with 240+ Web3 partners.
+  canonical: https://www.uniquelabs.org/services/web3-consulting  robots: index, follow
+  H1 x1: Web3 consultancy for founders and growth teams .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, json-ld, page-text
+/services/digital-marketing  [200] 142 KB, 809 words
+  title (58): Digital Marketing for Web3 Projects & Brands — Unique Labs
+  description (155): Digital marketing by Unique Labs: social media, content, community and campaigns on X, Telegram and beyond, for Web3 projects and brands that want to grow.
+  canonical: https://www.uniquelabs.org/services/digital-marketing  robots: index, follow
+  H1 x1: Digital marketing for Web3 projects and brands .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, json-ld, page-text
+/services/community-management  [200] 145 KB, 810 words
+  title (50): Crypto Community Management Services — Unique Labs
+  description (151): Crypto community management by Unique Labs: Telegram and X communities, ambassador programmes and AMAs, run by a team that grew up in Web3 communities.
+  canonical: https://www.uniquelabs.org/services/community-management  robots: index, follow
+  H1 x1: Community management for crypto projects .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, json-ld, page-text
+/services/blockchain-development  [200] 111 KB, 763 words
+  title (53): Blockchain & Smart Contract Development — Unique Labs
+  description (151): Blockchain development by Unique Labs: smart contracts, decentralised applications and the websites and tools around them, for Web3 projects worldwide.
+  canonical: https://www.uniquelabs.org/services/blockchain-development  robots: index, follow
+  H1 x1: Blockchain and smart contract development .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, json-ld, page-text
+/services/chrome-extension-development  [200] 180 KB, 1184 words
+  title (50): Chrome Extension Development Company — Unique Labs
+  description (146): Chrome extension development by the team behind nine of its own extensions, including Unique PDF, FrameShot and XAICG. Manifest V3, privacy-first.
+  canonical: https://www.uniquelabs.org/services/chrome-extension-development  robots: index, follow
+  H1 x1: Chrome extension development .
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Service, FAQPage
+  dashes in: title, json-ld, page-text
+/products/unfollowx-pro  [200] 117 KB, 524 words
+  title (58): UnfollowX Pro: Free Mass Unfollow Tool for X — Unique Labs
+  description (152): UnfollowX Pro is a free Chrome extension that shows who doesn't follow you back on X (Twitter) and unfollows them at a safe pace. No limits, no sign-up.
+  canonical: https://www.uniquelabs.org/products/unfollowx-pro  robots: index, follow
+  H1 x1: UnfollowX Pro
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, json-ld, page-text
+/products/growx  [200] 110 KB, 320 words
+  title (55): GrowX: X (Twitter) Growth Tool for Chrome — Unique Labs
+  description (150): GrowX is an all-in-one X (Twitter) growth extension for Chrome: smart auto follow, a post scheduler, an on-device AI writer and an unfollower tracker.
+  canonical: https://www.uniquelabs.org/products/growx  robots: index, follow
+  H1 x1: GrowX
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, page-text
+/products/unique-pdf  [200] 109 KB, 318 words
+  title (58): Unique PDF: Free PDF Editor Chrome Extension — Unique Labs
+  description (151): Unique PDF puts 20 free PDF tools in Chrome: merge, split, compress, edit, sign and protect, plus AI chat with any PDF. Files never leave your browser.
+  canonical: https://www.uniquelabs.org/products/unique-pdf  robots: index, follow
+  H1 x1: Unique PDF
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, json-ld, page-text
+/products/frameshot  [200] 108 KB, 315 words
+  title (56): FrameShot: Free Screen Recorder for Chrome — Unique Labs
+  description (153): FrameShot is a free Chrome screen recorder and full-page screenshot tool. Record with sound and camera, annotate and blur. No watermark, stays on device.
+  canonical: https://www.uniquelabs.org/products/frameshot  robots: index, follow
+  H1 x1: FrameShot
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, json-ld, page-text
+/products/twofold  [200] 108 KB, 307 words
+  title (56): Twofold: Free 2FA Authenticator for Chrome — Unique Labs
+  description (154): Twofold is a free 2FA authenticator for Chrome: one-click codes, phishing-aware autofill, passkeys, QR scanning and encrypted sync. No ads, works offline.
+  canonical: https://www.uniquelabs.org/products/twofold  robots: index, follow
+  H1 x1: Twofold
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, page-text
+/products/rowlio  [200] 113 KB, 479 words
+  title (55): Rowlio: Free Web Scraper Chrome Extension — Unique Labs
+  description (153): Rowlio is a free web scraper for Chrome. Extract tables, listings, links, images and contacts into clean rows, then export to CSV, Excel or JSON locally.
+  canonical: https://www.uniquelabs.org/products/rowlio  robots: index, follow
+  H1 x1: Rowlio
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, page-text
+/products/scorex  [200] 115 KB, 561 words
+  title (53): ScoreX: Grow Your Influencer Score on X — Unique Labs
+  description (154): ScoreX is a Chrome extension that replies to the smart accounts you pick on X, in your own voice, to grow your influencer score. Invite-only early access.
+  canonical: https://www.uniquelabs.org/products/scorex  robots: index, follow
+  H1 x1: ScoreX
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, json-ld, page-text
+/products/xaicg  [200] 125 KB, 895 words
+  title (60): XAICG: Free AI Reply Generator for X (Twitter) — Unique Labs
+  description (155): XAICG is a free, unlimited AI reply generator for X (Twitter). Replies, questions, posts and threads in your voice, written privately on your own computer.
+  canonical: https://www.uniquelabs.org/products/xaicg  robots: index, follow
+  H1 x1: XAICG
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, json-ld, page-text
+/products/uniquefarm  [200] 120 KB, 735 words
+  title (59): UniqueFarm: X Engagement Side Panel (Private) — Unique Labs
+  description (153): UniqueFarm is a private Chrome side panel for X that drafts replies in your voice with human timing and a review hold. No external licences are sold yet.
+  canonical: https://www.uniquelabs.org/products/uniquefarm  robots: index, follow
+  H1 x1: UniqueFarm
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, SoftwareApplication
+  dashes in: title, page-text
+/team/abrar-hamim  [200] 57 KB, 26 words
+  title (41): Abrar Hamim, Founder & CEO of Unique Labs
+  description (139): Abrar Hamim is Founder & CEO at Unique Labs, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.
+  canonical: https://www.uniquelabs.org/team/abrar-hamim  robots: index, follow
+  H1 x1: Abrar Hamim
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Person
+/team/shahriar-ahmed  [200] 58 KB, 26 words
+  title (47): Shahriar Ahmed, Co-Founder & COO of Unique Labs
+  description (145): Shahriar Ahmed is Co-Founder & COO at Unique Labs, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.
+  canonical: https://www.uniquelabs.org/team/shahriar-ahmed  robots: index, follow
+  H1 x1: Shahriar Ahmed
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Person
+/team/nazrul-islam-jibon  [200] 58 KB, 30 words
+  title (60): Nazrul Islam Jibon, Head of Growth & Strategy of Unique Labs
+  description (158): Nazrul Islam Jibon is Head of Growth & Strategy at Unique Labs, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.
+  canonical: https://www.uniquelabs.org/team/nazrul-islam-jibon  robots: index, follow
+  H1 x1: Nazrul Islam Jibon
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Person
+/team/mahfuz-allum  [200] 58 KB, 28 words
+  title (54): Mahfuz Allum, Head of Partnerships & PR of Unique Labs
+  description (152): Mahfuz Allum is Head of Partnerships & PR at Unique Labs, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.
+  canonical: https://www.uniquelabs.org/team/mahfuz-allum  robots: index, follow
+  H1 x1: Mahfuz Allum
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Person
+/team/abrar-hossain-ayan  [200] 58 KB, 30 words
+  title (57): Abrar Hossain Ayan, Head of Marketing & BD of Unique Labs
+  description (155): Abrar Hossain Ayan is Head of Marketing & BD at Unique Labs, a Web3 growth and software company from Bangladesh. Profile, role and links to X and Telegram.
+  canonical: https://www.uniquelabs.org/team/abrar-hossain-ayan  robots: index, follow
+  H1 x1: Abrar Hossain Ayan
+  JSON-LD: 2 block(s) parse ok; types: BreadcrumbList, Person
+
+/robots.txt [200] text/plain
+/llms.txt [404] text/html; charset=utf-8
+/llms-full.txt [404] text/html; charset=utf-8
+404 test [404] robots: noindex title: Page not found — Unique Labs
+
+JSON-LD on 26/32 pages; WebPage node on 0/32
+
+Warnings (66):
+  - /: no WebPage node
+  - /: dashes in json-ld, page-text
+  - /services: no WebPage node
+  - /services: dashes in title, json-ld, page-text
+  - /products: no WebPage node
+  - /products: no organization @id
+  - /products: dashes in title, page-text
+  - /partnerships: no WebPage node
+  - /partnerships: no BreadcrumbList
+  - /partnerships: dashes in title, page-text
+  - /about: no WebPage node
+  - /about: dashes in json-ld, page-text
+  - /team: no WebPage node
+  - /team: no BreadcrumbList
+  - /team: dashes in title
+  - /journey: no WebPage node
+  - /journey: no BreadcrumbList
+  - /journey: dashes in title, page-text
+  - /contact: no WebPage node
+  - /contact: no BreadcrumbList
+  - /contact: dashes in title, page-text
+  - /privacy: no WebPage node
+  - /privacy: no BreadcrumbList
+  - /privacy: dashes in title, page-text
+  - /terms: no WebPage node
+  - /terms: no BreadcrumbList
+  - /terms: dashes in title, page-text
+  - /services/koc-marketing: no WebPage node
+  - /services/koc-marketing: dashes in title, page-text
+  - /services/kol-marketing: no WebPage node
+  - /services/kol-marketing: dashes in title, json-ld, page-text
+  - /services/token-launch-marketing: no WebPage node
+  - /services/token-launch-marketing: dashes in title, page-text
+  - /services/web3-consulting: no WebPage node
+  - /services/web3-consulting: dashes in title, json-ld, page-text
+  - /services/digital-marketing: no WebPage node
+  - /services/digital-marketing: dashes in title, json-ld, page-text
+  - /services/community-management: no WebPage node
+  - /services/community-management: dashes in title, json-ld, page-text
+  - /services/blockchain-development: no WebPage node
+  - /services/blockchain-development: dashes in title, json-ld, page-text
+  - /services/chrome-extension-development: no WebPage node
+  - /services/chrome-extension-development: dashes in title, json-ld, page-text
+  - /products/unfollowx-pro: no WebPage node
+  - /products/unfollowx-pro: dashes in title, json-ld, page-text
+  - /products/growx: no WebPage node
+  - /products/growx: dashes in title, page-text
+  - /products/unique-pdf: no WebPage node
+  - /products/unique-pdf: dashes in title, json-ld, page-text
+  - /products/frameshot: no WebPage node
+  - /products/frameshot: dashes in title, json-ld, page-text
+  - /products/twofold: no WebPage node
+  - /products/twofold: dashes in title, page-text
+  - /products/rowlio: no WebPage node
+  - /products/rowlio: dashes in title, page-text
+  - /products/scorex: no WebPage node
+  - /products/scorex: dashes in title, json-ld, page-text
+  - /products/xaicg: no WebPage node
+  - /products/xaicg: dashes in title, json-ld, page-text
+  - /products/uniquefarm: no WebPage node
+  - /products/uniquefarm: dashes in title, page-text
+  - /team/abrar-hamim: no WebPage node
+  - /team/shahriar-ahmed: no WebPage node
+  - /team/nazrul-islam-jibon: no WebPage node
+  - /team/mahfuz-allum: no WebPage node
+  - /team/abrar-hossain-ayan: no WebPage node
+
+Failures (0):
