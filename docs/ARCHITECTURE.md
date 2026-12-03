@@ -46,11 +46,13 @@ src/content/*.ts  ──▶  src/lib/content/public.ts  ──▶  pages (src/ap
 - **Type**: Sora (display), Inter (text), JetBrains Mono (labels), self-hosted.
 - **Identity**: a geometric “U” whose right arm releases a signal-coloured dot.
 - **Motion** (`src/components/motion/`, keyframes in `globals.css`): CSS
-  entrance animations and a short per-page fade (`(site)/template.tsx`);
+  entrance animations that move content (transform only) and never start it
+  invisible, so the first paint already shows the hero and its headline;
   scroll reveals that never hide content from no-JS visitors or crawlers; a
-  reading-progress hairline and the journey line (CSS scroll-driven); count-up
-  numbers that are always counted from the content files; CSS marquees; a
-  pointer spotlight and card glow.
+  reading-progress hairline and the journey line (CSS scroll-driven); CSS
+  marquees; a pointer spotlight and card glow. There is no page-transition
+  fade and no count-up: numbers (`StatNumber`) are rendered as real text,
+  counted from the content files.
   Everything is switched off or simplified for `prefers-reduced-motion`.
 - **Motion performance rules** (keep these when adding effects):
   - Scrolling is the browser's own — no scroll library and no `scroll`
@@ -67,3 +69,6 @@ src/content/*.ts  ──▶  src/lib/content/public.ts  ──▶  pages (src/ap
   - Sections with looping decoration include `<PauseOffscreen />`, which
     pauses it while the section is off screen.
   - No animation libraries: there is no `motion` or `lenis` dependency.
+  - Do not start above-the-fold content at `opacity: 0` and do not replace
+    real numbers with animated counters: both delay the largest paint and
+    hide facts from crawlers and AI assistants.

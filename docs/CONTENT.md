@@ -99,18 +99,43 @@ the home page.
 ### Contact details and social profiles
 
 In `src/content/company.ts` set `contact.emails` (general, business,
-partnerships, press) and add `socials`, e.g.
-`{ platform: "X", url: "https://x.com/uniquelabs" }`.
+partnerships, press) and fill the official profiles in `social` (x, telegram, linkedin, github,
+crunchbase, chromeWebStore, productHunt). Leave a profile empty until the
+account is real.
 
-## Search (SEO)
+## Search (SEO) and AI assistants
 
-The full SEO program — what is done, what is planned, and the open questions — is in [`docs/seo/SEO-PROGRAM.md`](seo/SEO-PROGRAM.md). Rules for content edits:
+The SEO program is in [`docs/seo/SEO-PROGRAM.md`](seo/SEO-PROGRAM.md); the
+SEO and GEO fix plan, checklists and reports are in [`docs/seo-geo/`](seo-geo/).
+Rules for content edits:
 
-- **Products:** give each product a `seo: { title, description }`. The title is at most 46 characters (the site adds " — Unique Labs"); the description is 140–155 characters and must not end in "…".
-- **Company:** `founded`, `contact.country`, `contact.address` and `socials` feed the Organization structured data and the footer. Add the company's X and Telegram profiles to `socials` when they exist.
-- **Team:** `shortBio`, `bio`, `expertise` and `links.linkedin` improve the profile pages and their structured data.
-- **Projects:** `/projects` stays out of search results (noindex, not in the sitemap) until the first project is added.
-- Site-wide title, description and search-console verification codes are in `src/content/site.ts`.
+- **Writing:** plain, short sentences. Never use em dashes or en dashes as
+  punctuation; use a comma, colon or period. Titles use " | " as separator.
+- **Products:** give each product a `seo: { title, description }`. The title
+  is at most 46 characters (the site adds " | Unique Labs"); the description
+  is 140 to 155 characters. Fill `whatIs`, `privacy`, `faqs` (facts only) and
+  `updatedAt` (YYYY-MM-DD) whenever the product changes.
+- **Service pages:** update `updatedAt` when you change a page.
+- **Company facts:** `src/content/company.ts` is the one source for the
+  company name, founding year, address, email and official profiles
+  (`social`). The About, Press and Team pages, the structured data and
+  `/llms.txt` all read from it. Fill a profile in `social` only when the
+  account is real and official.
+- **Team:** `shortBio`, `bio`, `focusAreas` and `links.linkedin` improve the
+  profile pages and their structured data. Write bios only from facts the
+  person has confirmed.
+- **Projects (case studies):** a project shows on the live site only with
+  `published: true`. Results must be checkable, with a public `sourceUrl`
+  when possible. `/projects` stays out of search until one is published.
+- **Insights:** articles live in `src/content/insights.ts`. Drafts
+  (`draft: true`) render only in development. The build refuses a published
+  post that still has a `[TEAM INPUT: ...]` marker.
+- Site-wide title and description are in `src/content/site.ts`. Search
+  console verification codes go in the `GOOGLE_SITE_VERIFICATION` and
+  `BING_SITE_VERIFICATION` environment variables in Vercel.
+- After a deploy, `npm run indexnow` tells Bing and other IndexNow engines
+  what changed (a GitHub workflow also does this after each production
+  deployment).
 
 ## Images
 

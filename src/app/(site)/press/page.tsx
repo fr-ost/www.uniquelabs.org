@@ -42,6 +42,7 @@ export default async function PressPage() {
   const [company, facts] = await Promise.all([getCompany(), getCompanyFacts()]);
   const seo = pageSeo(company.name);
   const crumbs = [{ name: "Press", path: "/press" }];
+  const pressEmail = company.contact.pressEmail ?? facts.email;
 
   return (
     <>
@@ -129,15 +130,15 @@ export default async function PressPage() {
         </ul>
       </section>
 
-      {facts.email ? (
+      {pressEmail ? (
         <section className="container-site py-16 md:py-24" aria-labelledby="press-contact-title">
           <h2 id="press-contact-title" className="text-display-sm text-ink-50">
             Press contact
           </h2>
           <p className="mt-4 text-ink-300">
             For interviews, quotes or questions, email{" "}
-            <a href={`mailto:${facts.email}`} className="text-ink-100 underline decoration-signal-500/60 underline-offset-4 hover:text-white">
-              {facts.email}
+            <a href={`mailto:${pressEmail}`} className="text-ink-100 underline decoration-signal-500/60 underline-offset-4 hover:text-white">
+              {pressEmail}
             </a>
             .
           </p>
