@@ -1,0 +1,24 @@
+Lighthouse 12.8.2, mobile form factor, performance only, applied ("devtools") throttling,
+local production build (next start), 3 Dec 2026.
+"before" = baseline commit c0d0325 (port 3001); "after" = Phase 2 (port 3000).
+
+before  /                    perf 84  LCP 2.9 s  CLS 0  TBT 380 ms  FCP 2.0 s
+before  /partnerships        perf 92  LCP 2.2 s  CLS 0  TBT 260 ms  FCP 2.0 s
+before  /products/unique-pdf perf 90  LCP 2.7 s  CLS 0  TBT 270 ms  FCP 2.0 s
+after   /                    perf 87  LCP 2.2 s  CLS 0  TBT 390 ms  FCP 2.2 s
+after   /partnerships        perf 92  LCP 2.1 s  CLS 0  TBT 240 ms  FCP 2.1 s
+after   /products/unique-pdf perf 94  LCP 2.0 s  CLS 0  TBT 220 ms  FCP 2.0 s
+
+LCP element: the hero lede (home, product) and the H1 (partnerships). After the
+change it is painted with the first paint (LCP = FCP) instead of after its
+opacity animation.
+
+Note: Lighthouse's default simulated throttling reports ~3.0 to 3.4 s LCP on
+this local build for both versions. The real paint here is ~0.27 s unthrottled;
+the simulation charges all JavaScript that loaded before that paint, which is a
+known artefact of very fast local loads. Re-run PageSpeed Insights on the live
+site after deploy for field-like numbers.
+
+HTML size (uncompressed):
+  /partnerships  677 KB -> 392 KB  (-42%)
+  /              341 KB -> 293 KB  (-14%)

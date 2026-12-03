@@ -27,7 +27,7 @@ export function PartnerLogo({
       height={logo.height ?? 128}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className={cn("absolute inset-0 h-full w-full object-cover", className)}
+      className={cn("pl", className)}
     />
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { TeamCard } from "@/components/cards/content-cards";
-import { CountUp } from "@/components/motion/count-up";
+import { StatNumber } from "@/components/ui/stat-number";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, DirectionStrip, PrinciplesSection } from "@/components/sections/shared-sections";
 import { KeyFacts } from "@/components/sections/key-facts";
@@ -113,7 +113,7 @@ export default async function AboutPage() {
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-eyebrow mt-3 text-ink-400">{stat.label}</dt>
                 <dd className="font-display text-3xl tracking-[-0.04em] text-ink-50">
-                  <CountUp value={stat.value} />
+                  <StatNumber value={stat.value} />
                 </dd>
               </div>
             ))}

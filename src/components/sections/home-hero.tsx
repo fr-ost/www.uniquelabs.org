@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
-import { CountUp } from "@/components/motion/count-up";
+import { StatNumber } from "@/components/ui/stat-number";
 import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { Spotlight } from "@/components/motion/spotlight";
 import { ButtonLink } from "@/components/ui/button";
@@ -26,7 +26,7 @@ function AnimatedHeadline({ text }: { text: string }) {
         const last = index === words.length - 1;
         return (
           <Fragment key={`${word}-${index}`}>
-            <span className="-mb-[0.16em] inline-block overflow-hidden pb-[0.16em] align-bottom">
+            <span className="inline-block align-bottom">
               <span className="inline-block animate-word-rise" style={{ animationDelay: `${120 + index * 70}ms` }}>
                 <span className={last ? "text-gradient" : undefined}>{word}</span>
                 {last && endsWithPeriod ? <span className="text-signal-500">.</span> : null}
@@ -128,13 +128,12 @@ export function HomeHero({
 
       {stats.length > 0 ? (
         <div className="container-site relative pb-12 md:pb-14">
-          {/* Invisible for the first 900ms (fade-in delay), so the numbers can start from zero without a flicker. */}
-          <dl className="grid animate-fade-in grid-cols-2 gap-x-6 gap-y-8 border-t border-white/[0.08] pt-8 [animation-delay:900ms] md:grid-cols-4">
-            {stats.map((stat, index) => (
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/[0.08] pt-8 md:grid-cols-4">
+            {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-eyebrow mt-3 text-ink-400">{stat.label}</dt>
                 <dd className="font-display text-4xl font-medium tracking-[-0.05em] text-ink-50 md:text-5xl">
-                  <CountUp value={stat.value} startOnMount delay={950 + index * 120} />
+                  <StatNumber value={stat.value} />
                 </dd>
               </div>
             ))}

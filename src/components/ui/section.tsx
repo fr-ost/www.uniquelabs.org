@@ -129,7 +129,7 @@ export function PageHero({
         ) : null}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className={aside ? "lg:col-span-8" : "lg:col-span-10"}>
-            <Eyebrow className="animate-fade-in">{eyebrow}</Eyebrow>
+            <Eyebrow>{eyebrow}</Eyebrow>
             <h1 className="text-display-lg mt-7 max-w-[16ch] animate-fade-up text-ink-50 [animation-delay:80ms]">
               {title}
             </h1>
@@ -141,7 +141,7 @@ export function PageHero({
             {children ? <div className="mt-9 animate-fade-up [animation-delay:260ms]">{children}</div> : null}
           </div>
           {aside ? (
-            <div className="animate-fade-in lg:col-span-4 lg:self-end [animation-delay:300ms]">{aside}</div>
+            <div className="lg:col-span-4 lg:self-end">{aside}</div>
           ) : null}
         </div>
       </div>

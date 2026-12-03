@@ -75,17 +75,16 @@
   --animate-float: float 8s ease-in-out infinite;
   --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
   --animate-slide-down: slide-down 0.45s var(--ease-out-expo) both;
-  /* fill-mode backwards: once finished the wrapper has no stacking context */
-  --animate-page-in: page-in 0.45s ease-out backwards;
   --animate-glow-pulse: glow-pulse 5s ease-in-out infinite;
 
+  /* Transform only: text is visible from the first paint and only slides
+     into place. Motion is removed entirely for reduced-motion users (see the
+     motion preferences block at the end of this file). */
   @keyframes fade-up {
     from {
-      opacity: 0;
-      transform: translate3d(0, 18px, 0);
+      transform: translate3d(0, 14px, 0);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }
@@ -123,7 +122,7 @@
   }
   @keyframes word-rise {
     from {
-      transform: translate3d(0, 108%, 0) rotate(2deg);
+      transform: translate3d(0, 0.18em, 0);
     }
     to {
       transform: none;
@@ -169,14 +168,6 @@
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-  @keyframes page-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
     }
   }
   @keyframes glow-pulse {
@@ -605,6 +596,91 @@
       animation-timeline: scroll(root block);
       pointer-events: none;
     }
+  }
+
+  /* Partner cards (PartnerTile). Kept as named classes because the card is
+     repeated hundreds of times: long utility lists would be sent twice per
+     card (HTML and React data). .pt-c is the compact grid card, .pt-d the
+     larger card. */
+  .pt {
+    @apply flex h-full items-center transition-colors duration-300;
+  }
+  .pt-c {
+    @apply gap-2.5 rounded-xl border border-white/[0.07] p-2.5 hover:border-white/20 hover:bg-white/[0.04] sm:gap-3 sm:p-3;
+  }
+  .pt-d {
+    @apply surface-card gap-4 p-5 hover:border-white/20;
+  }
+  .pt-logo {
+    @apply relative flex shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-ink-800 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.06];
+  }
+  .pt-c .pt-logo {
+    @apply h-9 w-9 rounded-lg sm:h-10 sm:w-10;
+  }
+  .pt-d .pt-logo {
+    @apply h-14 w-14 rounded-xl;
+  }
+  .pt-initials {
+    @apply font-display text-sm font-medium text-ink-200;
+  }
+  .pt-body {
+    @apply min-w-0 flex-1;
+  }
+  .pt-name {
+    @apply block truncate font-display font-medium tracking-[-0.02em] text-ink-50;
+  }
+  .pt-c .pt-name {
+    @apply text-sm sm:text-[0.9375rem];
+  }
+  .pt-d .pt-name {
+    @apply text-lg;
+  }
+  .pt-handle {
+    @apply hidden truncate text-xs text-ink-400 sm:block;
+  }
+  .pt-d .pt-handle {
+    @apply block;
+  }
+  .pt-c .pt-role {
+    @apply mt-0.5 block truncate text-[0.6875rem] text-signal-300/90 sm:mt-1 sm:text-xs;
+  }
+  .pt-d .pt-role {
+    @apply mt-2.5 inline-flex max-w-full truncate rounded-full border border-signal-500/30 bg-signal-500/10 px-2.5 py-0.5 text-xs;
+  }
+  /* Partner chip in the moving rows on the home page (PartnerChip). */
+  .pc {
+    @apply flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] py-2.5 pr-5 pl-2.5 transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07];
+  }
+  .pc-logo {
+    @apply relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-ink-800;
+  }
+  .pc-name {
+    @apply block text-[0.9375rem] leading-tight font-medium text-ink-50;
+  }
+  .pc-role {
+    @apply mt-1 block text-xs leading-tight text-ink-400 transition-colors group-hover:text-signal-300;
+  }
+  /* Service card icon (CapabilityCard). */
+  .cap-icon {
+    @apply flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-ink-800 text-ink-50 transition-[color,border-color,transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] group-hover:-rotate-6 group-hover:scale-110 group-hover:border-signal-500/50 group-hover:text-signal-400 group-hover:shadow-[0_0_30px_-6px_rgba(255,107,53,0.6)];
+  }
+  /* Team card photo and social buttons (TeamCard). */
+  .tc-photo {
+    @apply grayscale-[35%] transition-[filter,transform] duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03] group-hover:grayscale-0;
+  }
+  .tc-social {
+    @apply flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-ink-300 transition-colors hover:border-white/30 hover:text-ink-50;
+  }
+  /* "Product Page" button on product cards (ProductPageLink). */
+  .ppl {
+    @apply relative z-10 inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/14 bg-white/[0.06] px-4 text-sm font-medium text-ink-50 transition-[background-color,border-color,color,transform] duration-300 ease-[var(--ease-out-expo)] hover:border-signal-500 hover:bg-signal-500 hover:text-ink-950 active:scale-[0.97];
+  }
+  .ppl-icon {
+    @apply h-4 w-4 transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover/pp:-translate-y-0.5 group-hover/pp:translate-x-0.5;
+  }
+  /* Partner logo image (PartnerLogo). */
+  .pl {
+    @apply absolute inset-0 h-full w-full object-cover;
   }
 
   /* Infinite marquee: two identical tracks side by side (see components/motion/marquee.tsx). */

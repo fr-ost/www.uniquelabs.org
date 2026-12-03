@@ -77,14 +77,14 @@ export function ProductPageLink({
       rel="noopener noreferrer"
       tabIndex={tabIndex}
       className={cn(
-        "group/pp relative z-10 inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/14 bg-white/[0.06] px-4 text-sm font-medium text-ink-50 transition-[background-color,border-color,color,transform] duration-300 ease-[var(--ease-out-expo)] hover:border-signal-500 hover:bg-signal-500 hover:text-ink-950 active:scale-[0.97]",
+        "group/pp ppl",
         className,
       )}
     >
       Product Page
       <ArrowUpRight
         aria-hidden
-        className="h-4 w-4 transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover/pp:-translate-y-0.5 group-hover/pp:translate-x-0.5"
+        className="ppl-icon"
       />
       <span className="sr-only"> for {name} (opens in a new tab)</span>
     </a>

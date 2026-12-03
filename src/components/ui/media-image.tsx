@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 /**
  * next/image wrapper for media-library assets. Raster images are optimised
  * (AVIF/WebP, responsive sizes, lazy-loaded); SVGs are served as-is.
- * Intrinsic dimensions are always provided to prevent layout shift.
+ * Intrinsic dimensions are always provided to prevent layout shift, also in
+ * `fill` mode when the media's size is known.
  */
 export function MediaImage({
   media,
@@ -39,6 +40,19 @@ export function MediaImage({
     sizes: sizes ?? (fill ? "100vw" : undefined),
   };
   if (fill) {
+    // With known dimensions, render width/height attributes and fill the parent
+    // with CSS (same look as `fill`, but the browser knows the image's shape).
+    if (media.width && media.height) {
+      return (
+        <Image
+          {...common}
+          className={cn("absolute inset-0 h-full w-full object-cover", className)}
+          alt={altText}
+          width={media.width}
+          height={media.height}
+        />
+      );
+    }
     return <Image {...common} alt={altText} fill />;
   }
   return <Image {...common} alt={altText} width={media.width ?? 1200} height={media.height ?? 800} />;

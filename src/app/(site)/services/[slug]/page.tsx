@@ -91,7 +91,7 @@ export default async function ServicePage({ params }: { params: Params }) {
               </div>
             </div>
             {page.audience.length > 0 ? (
-              <aside className="animate-fade-in lg:col-span-4 lg:self-end [animation-delay:300ms]" aria-labelledby="audience-title">
+              <aside className="lg:col-span-4 lg:self-end" aria-labelledby="audience-title">
                 <div className="surface-card p-6 md:p-7">
                   <h2 id="audience-title" className="text-eyebrow text-ink-400">
                     Who it&apos;s for

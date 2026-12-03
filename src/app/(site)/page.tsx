@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CapabilityCard, CollaborationCard, PartnerMark, TeamCard } from "@/components/cards/content-cards";
 import { ProductCard } from "@/components/cards/product-card";
 import { ProjectCard } from "@/components/cards/project-card";
-import { CountUp } from "@/components/motion/count-up";
+import { StatNumber } from "@/components/ui/stat-number";
 import { Marquee } from "@/components/motion/marquee";
 import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { Reveal } from "@/components/motion/reveal";
@@ -78,20 +78,20 @@ function PartnerChip({ partner }: { partner: PartnerDTO }) {
       href={partner.xHandle ? `https://x.com/${partner.xHandle}` : "/partnerships"}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      className="group flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] py-2.5 pr-5 pl-2.5 transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07]"
+      className="group pc"
     >
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-ink-800">
+      <span className="pc-logo">
         {partner.logo ? (
           <PartnerLogo logo={partner.logo} alt="" />
         ) : (
-          <span aria-hidden className="font-display text-sm text-ink-200">
+          <span aria-hidden className="pt-initials">
             {partner.name.slice(0, 2).toUpperCase()}
           </span>
         )}
       </span>
       <span className="whitespace-nowrap">
-        <span className="block text-[0.9375rem] leading-tight font-medium text-ink-50">{partner.name}</span>
-        {partner.role ? <span className="mt-1 block text-xs leading-tight text-ink-400 transition-colors group-hover:text-signal-300">{partner.role}</span> : null}
+        <span className="pc-name">{partner.name}</span>
+        {partner.role ? <span className="pc-role">{partner.role}</span> : null}
       </span>
     </a>
   );
@@ -237,7 +237,7 @@ export default async function HomePage() {
               ].map((stat) => (
                 <div key={stat.label}>
                   <p className="font-display text-4xl font-medium tracking-[-0.05em] text-ink-50 sm:text-5xl md:text-6xl">
-                    <CountUp value={stat.value} />
+                    <StatNumber value={stat.value} />
                   </p>
                   <p className="text-eyebrow mt-3 leading-normal text-ink-400">{stat.label}</p>
                 </div>
