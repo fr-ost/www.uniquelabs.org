@@ -36,7 +36,7 @@ export default async function JourneyPage() {
             The Unique Labs story<span className="text-signal-500">.</span>
           </>
         }
-        description={`${company.name} started in 2019 as a group of friends hunting airdrops and doing pay-to-work jobs. We kept exploring — and this is where it led.`}
+        description={`${company.name} started in 2019 as a group of friends hunting airdrops and doing pay-to-work jobs. We kept exploring, and this is where it led.`}
       >
         {years.length > 1 ? (
           <nav aria-label="Jump to year">
@@ -60,7 +60,7 @@ export default async function JourneyPage() {
         {milestones.length === 0 ? (
           <EmptyState
             title="No milestones published yet"
-            body="Verified milestones — launches, collaborations and important moments — will appear here."
+            body="Verified milestones, such as launches and collaborations, will appear here."
             action={{ href: "/about", label: `About ${company.name}` }}
           />
         ) : (

@@ -13,7 +13,7 @@ import type {
 
 /**
  * Normalised shapes the pages render. They are built from the content files
- * in src/content by src/lib/content/public.ts — edit the content files, not
+ * in src/content by src/lib/content/public.ts, edit the content files, not
  * these types, to change what the site says.
  */
 

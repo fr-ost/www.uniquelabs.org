@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The Unique Labs mark: a geometric "U" whose right arm releases a single
- * signal-coloured dot — the one distinct element. Built on a 40-unit grid.
+ * signal-coloured dot, the one distinct element. Built on a 40-unit grid.
  */
 export function LogoMark({
   className,

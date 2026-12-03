@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * The parent must be positioned (e.g. `relative`).
  *
  * Performance: one fixed-size gradient disc moved with `transform` once per
- * frame — the section is never repainted while the pointer moves.
+ * frame, the section is never repainted while the pointer moves.
  */
 export function Spotlight({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

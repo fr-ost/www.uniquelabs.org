@@ -41,7 +41,7 @@ export default async function ProductsPage() {
             Chrome extensions, built in-house<span className="text-signal-500">.</span>
           </>
         }
-        description={`Software we build in-house at ${company.name} — Chrome extensions for X (Twitter), PDFs, screen capture, security and web data.`}
+        description={`Software we build in-house at ${company.name}: Chrome extensions for X (Twitter), PDFs, screen capture, security and web data.`}
       />
 
       <section className="container-site py-14 md:py-20" aria-label="Product directory">

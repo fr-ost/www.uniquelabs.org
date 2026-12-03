@@ -93,7 +93,7 @@ export function ProductPageLink({
 
 /**
  * Product card: store banner on top, then logo, name, one-line pitch and two
- * actions — the whole card opens the product's page on this site, and the
+ * actions, the whole card opens the product's page on this site, and the
  * "Product Page" button opens the product's own website.
  */
 export function ProductCard({

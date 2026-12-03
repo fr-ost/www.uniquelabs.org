@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { LogoMark } from "@/components/brand/logo";
 
 export const metadata: Metadata = {
-  title: "Page not found — Unique Labs",
+  title: "Page not found | Unique Labs",
   robots: { index: false, follow: true },
 };
 
@@ -16,7 +16,7 @@ export default function NotFound() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-[40rem] w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,53,0.16),transparent_62%)] blur-2xl"
       />
       <div className="container-site relative py-24 text-center">
-        <Link href="/" aria-label="Unique Labs — home" className="inline-block">
+        <Link href="/" aria-label="Unique Labs home page" className="inline-block">
           <LogoMark className="mx-auto h-12 w-12 text-ink-50" />
         </Link>
         <p className="text-eyebrow mt-12 text-signal-400">Error 404</p>

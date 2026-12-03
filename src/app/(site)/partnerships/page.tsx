@@ -16,7 +16,7 @@ import { cn, formatDate, pluralize, yearOf } from "@/lib/utils";
 
 function pageSeo(name: string, count: number) {
   return {
-    title: `${count} Web3 Partners: Exchanges & Launchpads — ${name}`,
+    title: `${count} Web3 Partners: Exchanges & Launchpads | ${name}`,
     description: `${count} exchanges, launchpads, ecosystems and Web3 projects ${name} has worked with as ambassadors, KOC and KOL partners and campaign partners.`,
   };
 }
@@ -57,7 +57,7 @@ export default async function PartnershipsPage() {
             Web3 partners: exchanges, launchpads and chains<span className="text-signal-500">.</span>
           </>
         }
-        description="Exchanges, launchpads, ecosystems and Web3 projects we've worked with — as ambassadors, KOC and KOL partners, launch partners and campaign partners."
+        description="Exchanges, launchpads, ecosystems and Web3 projects we've worked with, as ambassadors, KOC and KOL partners, launch partners and campaign partners."
         aside={
           networkSize > 0 ? (
             <dl className="grid grid-cols-2 gap-4">
@@ -74,7 +74,7 @@ export default async function PartnershipsPage() {
         }
       />
 
-      <PartnerTierSection id="tier-1" eyebrow="Tier 1" title="Tier 1 partners" description="Our most active relationships — leading exchanges, ecosystems and IDO launchpads." partners={tiers.tier1} />
+      <PartnerTierSection id="tier-1" eyebrow="Tier 1" title="Tier 1 partners" description="Our most active relationships: leading exchanges, ecosystems and IDO launchpads." partners={tiers.tier1} />
       <PartnerTierSection id="tier-2" eyebrow="Tier 2" title="Tier 2 partners" description="Projects we've run KOC, KOL and promotional campaigns with." partners={tiers.tier2} compact />
       <div className="container-site pb-16">
         <p className="max-w-3xl text-sm text-ink-400">{facts.partnersNote}</p>
@@ -165,7 +165,7 @@ export default async function PartnershipsPage() {
                         <li key={item.id} className="group relative">
                           <div className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:items-center md:gap-6">
                             <p className="text-eyebrow text-ink-500 md:col-span-3">
-                              {item.date ? formatDate(item.date.date, item.date.precision, "short") : "—"}
+                              {item.date ? formatDate(item.date.date, item.date.precision, "short") : "No date"}
                             </p>
                             <div className="md:col-span-6">
                               <h3 className="font-display text-xl font-medium tracking-[-0.03em] text-ink-50 transition-colors group-hover:text-white">
@@ -201,7 +201,7 @@ export default async function PartnershipsPage() {
 
       <ClosingCta
         headline="Let's grow your project together."
-        body={`KOC campaigns, consultancy, digital marketing and blockchain development — talk to ${company.name}.`}
+        body={`Talk to ${company.name} about KOC campaigns, consultancy, digital marketing and blockchain development.`}
         primary={{ href: "/contact", label: "Start a conversation" }}
         secondary={{ href: "/services", label: "Explore our services" }}
       />

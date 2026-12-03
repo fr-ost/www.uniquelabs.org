@@ -265,7 +265,7 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
         )}
       >
         <div className="container-site flex h-full items-center justify-between gap-4">
-          <Link href="/" className="relative z-10 -m-2 shrink-0 rounded-lg p-2" aria-label={`${companyName} — home`}>
+          <Link href="/" className="relative z-10 -m-2 shrink-0 rounded-lg p-2" aria-label={`${companyName} home page`}>
             <Wordmark name={companyName} />
           </Link>
 

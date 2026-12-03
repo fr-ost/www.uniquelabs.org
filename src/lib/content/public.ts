@@ -154,8 +154,10 @@ const settingsDto: SettingsDTO = {
   seoTitleTemplate: content.site.seo.titleTemplate,
   seoDescription: content.site.seo.description,
   allowIndexing: true,
-  googleSiteVerification: content.site.seo.googleSiteVerification ?? null,
-  bingSiteVerification: content.site.seo.bingSiteVerification ?? null,
+  // Search console verification: environment variables (set in Vercel) win
+  // over the content file. Read at build time; nothing is rendered when empty.
+  googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION?.trim() || content.site.seo.googleSiteVerification || null,
+  bingSiteVerification: process.env.BING_SITE_VERIFICATION?.trim() || content.site.seo.bingSiteVerification || null,
   ogImage: media(content.site.seo.ogImage, content.company.name),
   privacyPolicy: content.site.legal.privacyPolicy,
   privacyUpdatedAt: parseDate(content.site.legal.privacyUpdated)?.date ?? null,

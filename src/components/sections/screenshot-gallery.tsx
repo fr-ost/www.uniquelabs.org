@@ -99,7 +99,7 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
               className="mx-auto h-auto max-h-[82vh] w-auto rounded-xl border border-white/10"
             />
             <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm text-ink-300">
-              <span>{current.caption ?? `${productName} — screenshot ${(active ?? 0) + 1}`}</span>
+              <span>{current.caption ?? `${productName} screenshot ${(active ?? 0) + 1}`}</span>
               <span className="font-mono text-xs text-ink-500">
                 {(active ?? 0) + 1} / {shots.length}
               </span>

@@ -1,0 +1,23 @@
+name: IndexNow
+
+# After each successful production deployment on Vercel, tell IndexNow
+# search engines (Bing and others) to recrawl the pages in the sitemap.
+# Uses only built-in Node; no secrets are needed (the key is public by design).
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/indexnow.mjs
+        env:
+          SITE_URL: https://www.uniquelabs.org

@@ -2,7 +2,7 @@ import type { MilestoneInput } from "./schema";
 
 /**
  * The company journey (timeline). Only real events, ideally with a public
- * source. Order doesn't matter — the timeline sorts by date. Template:
+ * source. Order doesn't matter, the timeline sorts by date. Template:
  *
  * {
  *   title: "First Chrome extension published",
@@ -42,7 +42,7 @@ export const milestones: MilestoneInput[] = [
     date: "2021",
     kind: "MILESTONE",
     description:
-      "Airdrop season in full swing — wallet addresses, referral codes and “good project” replies. It was also the year we discovered IDO launchpads and first joined the Seedify community, which shaped much of what came next.",
+      "Airdrop season in full swing: wallet addresses, referral codes and “good project” replies. It was also the year we discovered IDO launchpads and first joined the Seedify community, which shaped much of what came next.",
   },
   {
     title: "From participants to contributors",
@@ -64,7 +64,7 @@ export const milestones: MilestoneInput[] = [
     date: "2024",
     kind: "COLLABORATION",
     description:
-      "The turning point. Around 90 of today's partners first appear in our posts this year — exchanges such as Bitget and OKX, launchpads such as Vision Launch, TrustFi and DAO Maker, and ecosystems such as Base and Galxe. We hosted our first AMAs and began working as KOL and KOC partners.",
+      "The turning point. Around 90 of today's partners first appear in our posts this year: exchanges such as Bitget and OKX, launchpads such as Vision Launch, TrustFi and DAO Maker, and ecosystems such as Base and Galxe. We hosted our first AMAs and began working as KOL and KOC partners.",
     featured: true,
   },
   {
@@ -79,7 +79,7 @@ export const milestones: MilestoneInput[] = [
     date: "2026",
     kind: "PRODUCT",
     description:
-      "The same friends, now a company: KOC and consultancy services, digital marketing and blockchain development for 243 partners, and nine Chrome extensions built in-house — from UnfollowX Pro and GrowX to XAICG and UniqueFarm.",
+      "The same friends, now a company: KOC and consultancy services, digital marketing and blockchain development for 243 partners, and nine Chrome extensions built in-house, from UnfollowX Pro and GrowX to XAICG and UniqueFarm.",
     featured: true,
   },
 ];

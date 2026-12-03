@@ -181,7 +181,7 @@ export function validateContent(c: ContentModule): string[] {
     for (const role of page.proofRoles ?? []) {
       if (!partnerRoles.has(role)) add(where, `no partner has the role "${role}" (check spelling against partnerships.ts)`);
     }
-    if (page.seo.title.length > 46) add(where, `search title is ${page.seo.title.length} characters (max 46; " — Unique Labs" is added)`);
+    if (page.seo.title.length > 46) add(where, `search title is ${page.seo.title.length} characters (max 46; " | Unique Labs" is added)`);
     const d = page.seo.description.length;
     if (d < 120 || d > 155) add(where, `search description is ${d} characters (keep it between 120 and 155)`);
     if (page.faqs.length === 0) add(where, "needs at least one FAQ");

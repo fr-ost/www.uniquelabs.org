@@ -264,7 +264,7 @@ export function HeroVisual({ labels, annotations = true }: { labels: [string, st
           className="absolute text-ink-400 animate-fade-in [animation-delay:1500ms]"
           style={{ left: `${(40 / 600) * 100}%`, top: `${(64 / 640) * 100}%` }}
         >
-          Fig. 01 — The unique one
+          Fig. 01: The unique one
         </span>
       </div>
     </div>

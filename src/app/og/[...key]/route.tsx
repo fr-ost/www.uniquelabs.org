@@ -5,7 +5,7 @@ import { getCollaboration, getCompany, getInsight, getProduct, getProject, getSe
 import { COLLABORATION_CATEGORY_LABELS, PROJECT_STATUS_LABELS, RELEASE_STAGE_LABELS } from "@/lib/labels";
 
 /**
- * Branded Open Graph images (1200×630). Only known keys are rendered — the
+ * Branded Open Graph images (1200×630). Only known keys are rendered, the
  * text always comes from the content files or a fixed list, never from the URL,
  * so the endpoint can't be abused to render arbitrary text.
  */

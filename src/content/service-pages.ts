@@ -14,12 +14,12 @@ import type { ServicePageInput } from "./schema";
  *   name: "My service",
  *   title: "Page heading",
  *   summary: "One line for cards.",
- *   quickAnswer: "40–70 words: what it is and what we do.",
+ *   quickAnswer: "40 to 70 words: what it is and what we do.",
  *   sections: [{ heading: "…", body: "Markdown" }],
  *   proofRoles: ["KOC Partner"],             // roles from partnerships.ts
  *   faqs: [{ question: "…", answer: "…" }],
  *   related: ["other-service"],
- *   seo: { title: "≤ 46 characters", description: "140–155 characters" },
+ *   seo: { title: "≤ 46 characters", description: "140 to 155 characters" },
  * },
  */
 export const servicePages: ServicePageInput[] = [
@@ -41,14 +41,14 @@ export const servicePages: ServicePageInput[] = [
         heading: "What is KOC marketing?",
         body: `A **key opinion consumer** (KOC) is an ordinary user who shares their experience with a product. Their audience is usually small, but it is close: followers who know them and believe them when they say "I tried this, here's how it went."
 
-KOC marketing turns that word of mouth into a planned campaign. Instead of one large announcement, many real users try the product and talk about it in their own words — a first trade, a wallet set-up, a feature they found useful. In crypto, where people are wary of scams and paid hype, that kind of first-hand recommendation is often what decides whether someone signs up.`,
+KOC marketing turns that word of mouth into a planned campaign. Instead of one large announcement, many real users try the product and talk about it in their own words: a first trade, a wallet set-up, a feature they found useful. In crypto, where people are wary of scams and paid hype, that kind of first-hand recommendation is often what decides whether someone signs up.`,
       },
       {
         heading: "KOC or KOL: which does your project need?",
         body: `A **KOL** (key opinion leader) has reach: a large, established audience that pays attention when they post. A **KOC** has trust: a smaller audience that acts on their recommendation.
 
-- Use **KOLs** when you need attention quickly — an announcement, a listing, big news.
-- Use **KOCs** when you need people to act — sign up, try a feature, make a first deposit, stay active.
+- Use **KOLs** when you need attention quickly: an announcement, a listing, big news.
+- Use **KOCs** when you need people to act: sign up, try a feature, make a first deposit, stay active.
 
 Most launches use both: KOLs to make people aware, KOCs to show real people using the product. We run [KOL campaigns](/services/kol-marketing) too, so the two can be planned together.`,
       },
@@ -62,7 +62,7 @@ We work mainly on X (Twitter) and Telegram, where crypto audiences spend their t
       },
       {
         heading: "Why Unique Labs",
-        body: `We started in 2019 as a group of friends hunting airdrops and taking on pay-to-work jobs — the users that KOC campaigns are made of. We know what real users respond to because we were them for years before we ran campaigns ourselves.
+        body: `We started in 2019 as a group of friends hunting airdrops and taking on pay-to-work jobs. We were the users that KOC campaigns are made of. We know what real users respond to because we were them for years before we ran campaigns ourselves.
 
 Today we are a KOC partner to exchanges and wallets including Gate, Bybit and Bitget Wallet, and have run KOC campaigns for Binance and many Web3 projects. The partners we have worked with are listed below and on our [partners page](/partnerships).`,
       },
@@ -70,20 +70,20 @@ Today we are a KOC partner to exchanges and wallets including Gate, Bybit and Bi
         heading: "How to measure a KOC campaign",
         body: `KOC campaigns are judged by what people do, not just how many saw a post:
 
-- **Reach and engagement** — views, replies and quotes, and whether the replies are real questions from real people.
-- **Clicks and sign-ups** — tracked links and referral codes per KOC show which voices actually drive action.
-- **Activation** — first trades, deposits or feature use, where the exchange or app can share them.
-- **Quality** — how long new users stay. A KOC who brings fewer but more active users is often the better choice.
+- **Reach and engagement**: views, replies and quotes, and whether the replies are real questions from real people.
+- **Clicks and sign-ups**: tracked links and referral codes per KOC show which voices actually drive action.
+- **Activation**: first trades, deposits or feature use, where the exchange or app can share them.
+- **Quality**: how long new users stay. A KOC who brings fewer but more active users is often the better choice.
 
 Agreeing on these measures before the campaign starts makes the results easy to read afterwards.`,
       },
       {
         heading: "Common mistakes in KOC campaigns",
-        body: `- **Treating KOCs like KOLs** — asking for scripted, ad-like posts removes the authenticity that makes KOC marketing work.
-- **Choosing by follower count alone** — a small, engaged audience that matches your users beats a large, unrelated one.
-- **One-off posts** — trust builds through repeated, honest use; a single post is easily forgotten.
-- **No clear next step** — every post should make it easy to try the product, with a link or code.
-- **Skipping disclosure** — undisclosed paid posts damage trust and can break platform rules.`,
+        body: `- **Treating KOCs like KOLs**: asking for scripted, ad-like posts removes the authenticity that makes KOC marketing work.
+- **Choosing by follower count alone**: a small, engaged audience that matches your users beats a large, unrelated one.
+- **One-off posts**: trust builds through repeated, honest use; a single post is easily forgotten.
+- **No clear next step**: every post should make it easy to try the product, with a link or code.
+- **Skipping disclosure**: undisclosed paid posts damage trust and can break platform rules.`,
       },
     ],
     proofRoles: ["KOC Partner", "KOC Campaigns", "KOC Campaign"],
@@ -151,7 +151,7 @@ Agreeing on these measures before the campaign starts makes the results easy to 
     sections: [
       {
         heading: "What KOL marketing does for a Web3 project",
-        body: `In crypto, attention moves through people. A KOL's post, thread or live session can put a project in front of tens of thousands of interested readers in a day — which is why KOL campaigns sit at the centre of most launches.
+        body: `In crypto, attention moves through people. A KOL's post, thread or live session can put a project in front of tens of thousands of interested readers in a day, which is why KOL campaigns sit at the centre of most launches.
 
 Done well, a KOL campaign creates a moment: several trusted voices talking about the same news at the right time. Done badly, it is a scatter of paid posts to audiences that do not care. The difference is in who you choose, what you ask them to say and when.`,
       },
@@ -174,15 +174,15 @@ Done well, a KOL campaign creates a moment: several trusted voices talking about
         heading: "What we do",
         body: `We match KOLs to your goals, shape the message, time the posts around your milestones and keep the campaign coordinated from start to finish. For launches, KOL campaigns are usually one part of a wider [token launch plan](/services/token-launch-marketing).
 
-We are a KOL partner to exchanges including KuCoin and OKX, and have run KOL campaigns for many Web3 projects — they are listed below.`,
+We are a KOL partner to exchanges including KuCoin and OKX, and have run KOL campaigns for many Web3 projects. They are listed below.`,
       },
       {
         heading: "How to measure a KOL campaign",
-        body: `- **Reach** — impressions and views on each post or session.
-- **Engagement quality** — replies with real questions and discussion, not only emojis.
-- **Traffic and sign-ups** — tracked links per KOL show who sends visitors that act.
-- **Community growth** — new members in your Telegram or followers on X during the campaign.
-- **Cost per result** — comparing KOLs on what they delivered, not on their follower counts.
+        body: `- **Reach**: impressions and views on each post or session.
+- **Engagement quality**: replies with real questions and discussion, not only emojis.
+- **Traffic and sign-ups**: tracked links per KOL show who sends visitors that act.
+- **Community growth**: new members in your Telegram or followers on X during the campaign.
+- **Cost per result**: comparing KOLs on what they delivered, not on their follower counts.
 
 Measuring each KOL separately makes the next campaign better: you keep the voices that worked and drop the ones that did not.`,
       },
@@ -200,7 +200,7 @@ Measuring each KOL separately makes the next campaign better: you keep the voice
       {
         question: "What is a Web3 KOL?",
         answer:
-          "A key opinion leader in crypto: an established voice — usually on X (Twitter), Telegram or YouTube — whose audience follows them for news, analysis or opinions about Web3.",
+          "A key opinion leader in crypto: an established voice, usually on X (Twitter), Telegram or YouTube, whose audience follows them for news, analysis or opinions about Web3.",
       },
       {
         question: "How do you avoid KOLs with fake followers?",
@@ -261,21 +261,21 @@ Measuring each KOL separately makes the next campaign better: you keep the voice
         heading: "The phases of a token launch",
         body: `Most launches move through the same stages, whatever the chain:
 
-1. **Before the announcement** — a clear story, a website and docs that answer the obvious questions, and community channels ready to receive people.
-2. **Announcement and awareness** — the news goes out; KOLs, AMAs and quests bring attention.
-3. **Sale or whitelist** — an IDO or launchpad round, with real users rather than bots and farmers.
-4. **TGE and listing** — the token goes live; exchanges, community and partners amplify the moment.
-5. **After launch** — keeping holders informed and engaged when the first wave of attention fades.
+1. **Before the announcement**: a clear story, a website and docs that answer the obvious questions, and community channels ready to receive people.
+2. **Announcement and awareness**: the news goes out; KOLs, AMAs and quests bring attention.
+3. **Sale or whitelist**: an IDO or launchpad round, with real users rather than bots and farmers.
+4. **TGE and listing**: the token goes live; exchanges, community and partners amplify the moment.
+5. **After launch**: keeping holders informed and engaged when the first wave of attention fades.
 
 The most common mistake is starting marketing too late, or stopping the day after TGE.`,
       },
       {
         heading: "Where we help",
-        body: `- **KOC and KOL campaigns** timed to each phase — awareness first, then real users showing the product ([KOC](/services/koc-marketing) and [KOL marketing](/services/kol-marketing)).
-- **Community** — Telegram and X communities ready before the announcement, with AMAs along the way ([community management](/services/community-management)).
-- **Campaigns** — quests and engagement campaigns that reward real participation.
-- **Launchpads and IDO platforms** — we have worked alongside launchpads and IDO platforms and know what they expect from projects.
-- **Planning** — one plan that ties these together, so nothing collides with your sale or listing dates ([Web3 consultancy](/services/web3-consulting)).`,
+        body: `- **KOC and KOL campaigns** timed to each phase: awareness first, then real users showing the product ([KOC](/services/koc-marketing) and [KOL marketing](/services/kol-marketing)).
+- **Community**: Telegram and X communities ready before the announcement, with AMAs along the way ([community management](/services/community-management)).
+- **Campaigns**: quests and engagement campaigns that reward real participation.
+- **Launchpads and IDO platforms**: we have worked alongside launchpads and IDO platforms and know what they expect from projects.
+- **Planning**: one plan that ties these together, so nothing collides with your sale or listing dates ([Web3 consultancy](/services/web3-consulting)).`,
       },
       {
         heading: "Launchpads and IDO platforms we have worked with",
@@ -287,9 +287,9 @@ The most common mistake is starting marketing too late, or stopping the day afte
 
 | Weeks | Focus |
 | --- | --- |
-| 1–4 | Story, website and docs; community channels and moderation; first content |
-| 5–8 | Announcement; KOL wave; AMAs; quests and engagement campaigns |
-| 9–11 | Sale or whitelist; KOC wave showing real use; launchpad activity |
+| 1 to 4 | Story, website and docs; community channels and moderation; first content |
+| 5 to 8 | Announcement; KOL wave; AMAs; quests and engagement campaigns |
+| 9 to 11 | Sale or whitelist; KOC wave showing real use; launchpad activity |
 | 12 | TGE and listing; live updates; support for new holders |
 | After | Weekly updates, community events and campaigns that keep holders involved |
 
@@ -297,11 +297,11 @@ The timeline shortens or stretches with your launchpad schedule and listing date
       },
       {
         heading: "Common token launch mistakes",
-        body: `- **Starting late** — announcing a sale before there is a community to receive it.
-- **Rewarding farmers** — quests and airdrops that attract bots rather than real users.
-- **All noise, no product** — paid posts without anything for people to try or understand.
-- **Silence after TGE** — the first weeks after listing decide whether holders stay.
-- **Unclear official channels** — scammers impersonate projects during launches; make the official links obvious everywhere.`,
+        body: `- **Starting late**: announcing a sale before there is a community to receive it.
+- **Rewarding farmers**: quests and airdrops that attract bots rather than real users.
+- **All noise, no product**: paid posts without anything for people to try or understand.
+- **Silence after TGE**: the first weeks after listing decide whether holders stay.
+- **Unclear official channels**: scammers impersonate projects during launches; make the official links obvious everywhere.`,
       },
     ],
     proofRoles: ["Launchpad Partner", "IDO Partner", "Token Sale Campaigns", "Core Contributor", "Launch Support"],
@@ -358,7 +358,7 @@ The timeline shortens or stretches with your launchpad schedule and listing date
     slug: "web3-consulting",
     name: "Web3 consultancy",
     title: "Web3 consultancy for founders and growth teams",
-    summary: "Positioning, go-to-market and growth plans — and help putting them into action.",
+    summary: "Positioning, go-to-market and growth plans, and help putting them into action.",
     quickAnswer:
       "Unique Labs advises Web3 founders and teams on positioning, go-to-market and growth, then helps put the plan into action. From product and growth strategy to launch planning, we work alongside you to turn ideas into a clear plan, drawing on years of running campaigns with exchanges, launchpads and ecosystems.",
     icon: "compass",
@@ -377,11 +377,11 @@ The timeline shortens or stretches with your launchpad schedule and listing date
       },
       {
         heading: "What we advise on",
-        body: `- **Positioning** — who the product is for, what makes it different and how to say it.
-- **Go-to-market** — the sequence of announcements, campaigns, partnerships and listings.
-- **Growth strategy** — which channels to use, in what order, and what to stop doing.
-- **Community** — how to grow one that stays, not just one that farms.
-- **Product** — what users will actually respond to, from people who have used hundreds of Web3 products.`,
+        body: `- **Positioning**: who the product is for, what makes it different and how to say it.
+- **Go-to-market**: the sequence of announcements, campaigns, partnerships and listings.
+- **Growth strategy**: which channels to use, in what order, and what to stop doing.
+- **Community**: how to grow one that stays, not just one that farms.
+- **Product**: what users will actually respond to, from people who have used hundreds of Web3 products.`,
       },
       {
         heading: "From plan to execution",
@@ -389,12 +389,12 @@ The timeline shortens or stretches with your launchpad schedule and listing date
       },
       {
         heading: "Where our perspective comes from",
-        body: `We have been in Web3 since 2019 — first as users hunting airdrops, then as community contributors and ambassadors, and now as partners to exchanges, launchpads and ecosystems. That includes a strategic partnership with LBank, an ambassador role with Bitget and ecosystem campaigns on Base, Solana and BNB Chain. Read [our story](/journey).`,
+        body: `We have been in Web3 since 2019: first as users hunting airdrops, then as community contributors and ambassadors, and now as partners to exchanges, launchpads and ecosystems. That includes a strategic partnership with LBank, an ambassador role with Bitget and ecosystem campaigns on Base, Solana and BNB Chain. Read [our story](/journey).`,
       },
       {
         heading: "Questions a good consultancy helps you answer",
         body: `- Who exactly is the first user, and why would they care now?
-- What should the launch look like — and what should happen in the six months after it?
+- What should the launch look like, and what should happen in the six months after it?
 - Which channels deserve budget, and which are habits rather than results?
 - Which partnerships, exchanges or ecosystems make sense at this stage?
 - What does the community need to see to trust the project?`,
@@ -413,7 +413,7 @@ The timeline shortens or stretches with your launchpad schedule and listing date
       {
         question: "What does a Web3 consultant do?",
         answer:
-          "Helps a project decide who it is for, how to launch and how to grow — positioning, go-to-market planning, channel choices and community strategy — and, ideally, helps carry the plan out.",
+          "Helps a project decide who it is for, how to launch and how to grow (positioning, go-to-market planning, channel choices and community strategy) and, ideally, helps carry the plan out.",
       },
       {
         question: "Do you only advise, or also execute?",
@@ -453,16 +453,16 @@ The timeline shortens or stretches with your launchpad schedule and listing date
     title: "Digital marketing for Web3 projects and brands",
     summary: "Social media, content, community and campaigns on the channels where your audience spends its time.",
     quickAnswer:
-      "Unique Labs runs digital marketing for brands and Web3 projects: social media, content, community and campaign management on the channels where your audience spends its time. The goal is simple — reach the right people, launch with momentum and keep growing after the launch.",
+      "Unique Labs runs digital marketing for brands and Web3 projects: social media, content, community and campaign management on the channels where your audience spends its time. The goal is simple: reach the right people, launch with momentum and keep growing after the launch.",
     icon: "globe",
     audience: ["Web3 projects that need a steady presence", "Brands reaching crypto-native audiences", "Teams without an in-house marketing team"],
     sections: [
       {
         heading: "What we cover",
-        body: `- **Social media** — planning and posting on X (Twitter) and other channels your audience uses.
-- **Content** — threads, announcements, explainers and campaign material.
-- **Community** — keeping Telegram and X communities active ([community management](/services/community-management)).
-- **Campaigns** — quests, engagement and growth campaigns, and trading campaigns for exchanges.`,
+        body: `- **Social media**: planning and posting on X (Twitter) and other channels your audience uses.
+- **Content**: threads, announcements, explainers and campaign material.
+- **Community**: keeping Telegram and X communities active ([community management](/services/community-management)).
+- **Campaigns**: quests, engagement and growth campaigns, and trading campaigns for exchanges.`,
       },
       {
         heading: "Quest and engagement campaigns",
@@ -476,19 +476,19 @@ The timeline shortens or stretches with your launchpad schedule and listing date
         heading: "Planning content for a Web3 project",
         body: `A steady content plan beats bursts of activity. A simple weekly rhythm might mix:
 
-- **Product updates** — what shipped, what is next.
-- **Education** — how the product works, explained simply.
-- **Community** — highlights, events, AMAs and user stories.
-- **Ecosystem** — partners, integrations and the wider conversation in your space.
+- **Product updates**: what shipped, what is next.
+- **Education**: how the product works, explained simply.
+- **Community**: highlights, events, AMAs and user stories.
+- **Ecosystem**: partners, integrations and the wider conversation in your space.
 
 Planning a few weeks ahead leaves room to react to news without losing the thread.`,
       },
       {
         heading: "Measuring digital marketing",
-        body: `- **Audience growth** — followers and community members, and how many stay.
-- **Engagement** — replies, shares and conversations, not just likes.
-- **Traffic** — visits from each channel and campaign, using tracked links.
-- **Conversions** — sign-ups, wallet connections or other actions that matter to the project.
+        body: `- **Audience growth**: followers and community members, and how many stay.
+- **Engagement**: replies, shares and conversations, not just likes.
+- **Traffic**: visits from each channel and campaign, using tracked links.
+- **Conversions**: sign-ups, wallet connections or other actions that matter to the project.
 
 The right measures depend on the stage: awareness early on, conversions closer to launch.`,
       },
@@ -542,37 +542,37 @@ The right measures depend on the stage: awareness early on, conversions closer t
     sections: [
       {
         heading: "What community management covers",
-        body: `- **Moderation and safety** — keeping out scammers, impersonators and spam, and answering questions before misinformation spreads.
-- **Announcements** — clear, timely updates in every channel.
-- **Engagement** — conversations, events and reasons for members to stay.
-- **AMAs and live sessions** — regular chances for the community to hear from the team.
-- **Ambassador programmes** — giving your most active members a role.`,
+        body: `- **Moderation and safety**: keeping out scammers, impersonators and spam, and answering questions before misinformation spreads.
+- **Announcements**: clear, timely updates in every channel.
+- **Engagement**: conversations, events and reasons for members to stay.
+- **AMAs and live sessions**: regular chances for the community to hear from the team.
+- **Ambassador programmes**: giving your most active members a role.`,
       },
       {
         heading: "Ambassador programmes",
-        body: `The best communities are partly run by their own members. An ambassador programme gives active people a role — welcoming newcomers, answering questions, creating content — and recognition for it.
+        body: `The best communities are partly run by their own members. An ambassador programme gives active people a role (welcoming newcomers, answering questions, creating content) and recognition for it.
 
 We know these programmes from the inside: one of us was part of the Seedify ambassador team in 2022, and we have held ambassador roles since, including with Bitget.`,
       },
       {
         heading: "Why it matters at launch",
-        body: `Launchpads, exchanges and investors look at a project's community. An active, well-run community is also where a [token launch](/services/token-launch-marketing) gets its first real holders — and where they decide whether to stay.`,
+        body: `Launchpads, exchanges and investors look at a project's community. An active, well-run community is also where a [token launch](/services/token-launch-marketing) gets its first real holders, and where they decide whether to stay.`,
       },
       {
         heading: "Moderation basics for crypto communities",
         body: `- **Pin the official links** and repeat them often, so members can spot impersonators.
 - **Make admins easy to identify** and remind members that admins never message first.
 - **Filter bots and spam** before they reach the conversation.
-- **Answer questions quickly** — unanswered questions are where misinformation starts.
+- **Answer questions quickly**: unanswered questions are where misinformation starts.
 - **Write down the rules** and apply them consistently.`,
       },
       {
         heading: "Measuring community health",
         body: `- **Active members**, not just total members.
 - **Questions answered** and how quickly.
-- **Organic conversation** — members talking to each other without prompts or rewards.
-- **Retention** — how many people from a campaign are still active weeks later.
-- **Sentiment** — how members talk about the project when the team is not in the room.`,
+- **Organic conversation**: members talking to each other without prompts or rewards.
+- **Retention**: how many people from a campaign are still active weeks later.
+- **Sentiment**: how members talk about the project when the team is not in the room.`,
       },
     ],
     proofRoles: ["Community Campaign", "Community Partner", "Core Contributor", "Ambassador", "Early-Access Community", "Community Advocate"],
@@ -593,7 +593,7 @@ We know these programmes from the inside: one of us was part of the Seedify amba
       },
       {
         question: "Do you run ambassador programmes?",
-        answer: "Yes. Our team has been on the ambassador side — including Seedify's ambassador team — and we help projects build their own programmes.",
+        answer: "Yes. Our team has been on the ambassador side, including Seedify's ambassador team, and we help projects build their own programmes.",
       },
       {
         question: "How is community management priced?",
@@ -607,7 +607,7 @@ We know these programmes from the inside: one of us was part of the Seedify amba
       {
         question: "What is a crypto ambassador programme?",
         answer:
-          "A structured way for active community members to help a project — welcoming newcomers, answering questions, creating content — in return for recognition and rewards.",
+          "A structured way for active community members to help a project (welcoming newcomers, answering questions, creating content) in return for recognition and rewards.",
       },
     ],
     related: ["token-launch-marketing", "digital-marketing", "koc-marketing"],
@@ -624,23 +624,23 @@ We know these programmes from the inside: one of us was part of the Seedify amba
     title: "Blockchain and smart contract development",
     summary: "Smart contracts, decentralised applications and the websites and tools around them.",
     quickAnswer:
-      "Unique Labs designs and develops blockchain solutions for Web3 projects — from smart contracts to decentralised applications and the websites and tools around them. The same team builds our own software, so a project gets one partner for the contracts, the product and the launch.",
+      "Unique Labs designs and develops blockchain solutions for Web3 projects, from smart contracts to decentralised applications and the websites and tools around them. The same team builds our own software, so a project gets one partner for the contracts, the product and the launch.",
     icon: "boxes",
     audience: ["Web3 projects that need contracts, a dApp or a site", "Teams that want development and marketing in one place", "Founders turning an idea into a first product"],
     sections: [
       {
         heading: "What we build",
-        body: `- **Smart contracts** — the on-chain logic of a token, sale, staking or application.
-- **Decentralised applications (dApps)** — the interface people use to interact with the contracts.
-- **Websites and tools** — project sites, dashboards, documentation and the tools around a launch.
-- **Browser extensions** — see [Chrome extension development](/services/chrome-extension-development).`,
+        body: `- **Smart contracts**: the on-chain logic of a token, sale, staking or application.
+- **Decentralised applications (dApps)**: the interface people use to interact with the contracts.
+- **Websites and tools**: project sites, dashboards, documentation and the tools around a launch.
+- **Browser extensions**: see [Chrome extension development](/services/chrome-extension-development).`,
       },
       {
         heading: "What drives the cost of a blockchain project",
-        body: `- **Scope** — a standard token contract is a small job; a protocol with several interacting contracts is a large one.
-- **Security** — the more value a contract holds, the more care, testing and independent review it needs.
-- **Chain** — some chains and languages have more mature tooling than others.
-- **The product around it** — most projects need a dApp, a website and launch support, not just contracts.
+        body: `- **Scope**: a standard token contract is a small job; a protocol with several interacting contracts is a large one.
+- **Security**: the more value a contract holds, the more care, testing and independent review it needs.
+- **Chain**: some chains and languages have more mature tooling than others.
+- **The product around it**: most projects need a dApp, a website and launch support, not just contracts.
 
 Every project is priced per project once the scope is clear.`,
       },
@@ -650,18 +650,18 @@ Every project is priced per project once the scope is clear.`,
       },
       {
         heading: "Smart contract security basics",
-        body: `- **Keep contracts simple** — less code means fewer places for bugs.
-- **Test thoroughly** — automated tests for every function and edge case.
-- **Get an independent review** — for contracts that hold real value, an external audit is standard practice.
-- **Be clear about admin powers** — who can pause, upgrade or change parameters, and how that is controlled.
-- **Plan for incidents** — what happens, and who acts, if something goes wrong after launch.`,
+        body: `- **Keep contracts simple**: less code means fewer places for bugs.
+- **Test thoroughly**: automated tests for every function and edge case.
+- **Get an independent review**: for contracts that hold real value, an external audit is standard practice.
+- **Be clear about admin powers**: who can pause, upgrade or change parameters, and how that is controlled.
+- **Plan for incidents**: what happens, and who acts, if something goes wrong after launch.`,
       },
       {
         heading: "Questions to answer before a build",
         body: `- What must happen on-chain, and what can stay off-chain?
 - Which chain fits the users, the costs and the ecosystem you want to join?
 - Who will hold admin keys, and how?
-- What does the product around the contracts need — a dApp, a website, documentation?
+- What does the product around the contracts need: a dApp, a website, documentation?
 - When is the launch, and what has to be ready for it?`,
       },
     ],
@@ -674,7 +674,7 @@ Every project is priced per project once the scope is clear.`,
       {
         question: "How much does smart contract development cost?",
         answer:
-          "It depends on scope, security needs and the chain. We price every project individually once the scope is clear — tell us what you are building.",
+          "It depends on scope, security needs and the chain. We price every project individually once the scope is clear. Tell us what you are building.",
       },
       {
         question: "Can you also market what you build?",
@@ -687,7 +687,7 @@ Every project is priced per project once the scope is clear.`,
       {
         question: "What is a smart contract?",
         answer:
-          "A program stored on a blockchain that runs exactly as written when its conditions are met — for example, transferring tokens or handling a sale.",
+          "A program stored on a blockchain that runs exactly as written when its conditions are met, for example, transferring tokens or handling a sale.",
       },
       {
         question: "Do smart contracts need an audit?",
@@ -707,9 +707,9 @@ Every project is priced per project once the scope is clear.`,
     slug: "chrome-extension-development",
     name: "Chrome extension development",
     title: "Chrome extension development",
-    summary: "The team behind nine of its own Chrome extensions, building yours — from idea to Chrome Web Store.",
+    summary: "The team behind nine of its own Chrome extensions, building yours from idea to Chrome Web Store.",
     quickAnswer:
-      "Unique Labs builds Chrome extensions end to end: design, development, privacy policy and Chrome Web Store listing. We have shipped nine extensions of our own — from a PDF editor and a screen recorder to a 2FA authenticator and an on-device AI reply generator — and bring the same care to extensions we build for others.",
+      "Unique Labs builds Chrome extensions end to end: design, development, privacy policy and Chrome Web Store listing. We have shipped nine extensions of our own, from a PDF editor and a screen recorder to a 2FA authenticator and an on-device AI reply generator, and bring the same care to extensions we build for others.",
     icon: "puzzle",
     audience: ["Companies that want a browser extension for their product", "Founders with an extension idea", "Teams moving an old extension to Manifest V3"],
     sections: [
@@ -719,10 +719,10 @@ Every project is priced per project once the scope is clear.`,
       },
       {
         heading: "How we build extensions",
-        body: `- **Manifest V3** — the current extension format, which the Chrome Web Store requires.
-- **Privacy first** — wherever practical, data stays on the user's device. Several of our extensions process files and run AI locally, in the browser.
-- **Fast and light** — extensions run on every page a user opens, so they must not slow the browser down.
-- **Store-ready** — a clear listing, screenshots, a privacy policy that matches what the code does, and permissions that reviewers can understand.`,
+        body: `- **Manifest V3**: the current extension format, which the Chrome Web Store requires.
+- **Privacy first**: wherever practical, data stays on the user's device. Several of our extensions process files and run AI locally, in the browser.
+- **Fast and light**: extensions run on every page a user opens, so they must not slow the browser down.
+- **Store-ready**: a clear listing, screenshots, a privacy policy that matches what the code does, and permissions that reviewers can understand.`,
       },
       {
         heading: "What we deliver",
@@ -730,15 +730,15 @@ Every project is priced per project once the scope is clear.`,
       },
       {
         heading: "What a Chrome extension can do",
-        body: `- **Add features to websites** — buttons, panels and tools on the pages people already use.
-- **Work with files and content** — editing PDFs, capturing screens, extracting data.
-- **Automate repetitive tasks** — with the user in control.
-- **Run AI in the browser** — drafting, summarising or analysing, sometimes entirely on the user's device.
-- **Keep things secure** — authenticators and password-related tools that live in the browser.`,
+        body: `- **Add features to websites**: buttons, panels and tools on the pages people already use.
+- **Work with files and content**: editing PDFs, capturing screens, extracting data.
+- **Automate repetitive tasks**: with the user in control.
+- **Run AI in the browser**: drafting, summarising or analysing, sometimes entirely on the user's device.
+- **Keep things secure**: authenticators and password-related tools that live in the browser.`,
       },
       {
         heading: "Permissions and privacy",
-        body: `Every permission an extension asks for is shown to users and checked by Chrome Web Store reviewers. Asking only for what the extension needs makes approval smoother and earns users' trust. A privacy policy has to describe exactly what the extension does with data — and the simplest policy to write, and to believe, is one where the data never leaves the user's device.`,
+        body: `Every permission an extension asks for is shown to users and checked by Chrome Web Store reviewers. Asking only for what the extension needs makes approval smoother and earns users' trust. A privacy policy has to describe exactly what the extension does with data, and the simplest policy to write, and to believe, is one where the data never leaves the user's device.`,
       },
     ],
     products: ["unique-pdf", "frameshot", "twofold", "rowlio", "xaicg", "unfollowx-pro", "growx", "scorex", "uniquefarm"],

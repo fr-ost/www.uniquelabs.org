@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Unique Labs — design tokens
+   Unique Labs, design tokens
    Deep charcoal canvas, warm off-white "paper" surfaces, a single warm
    signal accent, and quiet status colours. Display type: Sora. Text: Inter.
    Technical labels: JetBrains Mono.
@@ -12,7 +12,7 @@
   --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Ink — the charcoal canvas */
+  /* Ink, the charcoal canvas */
   --color-ink-950: #08080a;
   --color-ink-900: #0d0d10;
   --color-ink-850: #121216;
@@ -27,7 +27,7 @@
   --color-ink-100: #e6e6ea;
   --color-ink-50: #f5f5f7;
 
-  /* Paper — warm off-white editorial surfaces */
+  /* Paper, warm off-white editorial surfaces */
   --color-paper-50: #fbfaf7;
   --color-paper-100: #f4f2ec;
   --color-paper-200: #eae7df;
@@ -37,7 +37,7 @@
   --color-paper-800: #2c2a25;
   --color-paper-900: #17161a;
 
-  /* Signal — the single brand accent */
+  /* Signal, the single brand accent */
   --color-signal-300: #ffb196;
   --color-signal-400: #ff8a62;
   --color-signal-500: #ff6b35;
@@ -387,7 +387,7 @@
 }
 
 /* Glass-like panel: a light tint and a bright edge. Deliberately no backdrop
-   blur — blurring whatever is behind a panel on every scrolled frame is one of
+   blur: blurring whatever is behind a panel on every scrolled frame is one of
    the most expensive things a page can ask for. */
 @utility glass {
   /* background-image (not the shorthand) so bg-* colour utilities can sit underneath */
@@ -440,7 +440,7 @@
 @layer components {
   /* Pointer-following glow for interactive cards (mouse only).
      Two fixed-size gradient discs are moved with `transform` by
-     components/motion/pointer-glow.tsx — nothing is repainted while the
+     components/motion/pointer-glow.tsx, nothing is repainted while the
      pointer moves, the discs are only re-positioned by the compositor. */
   .glow-card {
     position: relative;

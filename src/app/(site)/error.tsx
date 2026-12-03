@@ -17,7 +17,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
         <p className="text-eyebrow mt-10 text-signal-400">Something went wrong</p>
         <h1 className="text-display-md mx-auto mt-6 max-w-[18ch] text-ink-50">We couldn&apos;t load this page.</h1>
         <p className="mx-auto mt-5 max-w-md text-ink-300">
-          This is on us, not you. Please try again — if it keeps happening, let us know.
+          This is on us, not you. Please try again. If it keeps happening, let us know.
         </p>
         {error.digest ? <p className="mt-4 font-mono text-xs text-ink-500">Reference: {error.digest}</p> : null}
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">

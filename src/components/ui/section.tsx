@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
-/** Mono label with an index number, e.g. "01 — Products". */
+/** Mono label with an index number, e.g. "01 / Products". */
 export function Eyebrow({
   index,
   children,

@@ -134,7 +134,7 @@ export default async function HomePage() {
   const featuredCapabilities = (capabilities.some((c) => c.featured) ? capabilities.filter((c) => c.featured) : capabilities).slice(0, 6);
   const partnersWithLogos = partners.filter((partner) => partner.logo);
   const partnerCount = partnerTiers.tier1.length + partnerTiers.tier2.length;
-  // Every figure below is counted from the content files — nothing is typed in by hand.
+  // Every figure below is counted from the content files, nothing is typed in by hand.
   const stats = [
     { label: "Partners worked with", value: facts.counts.partners },
     { label: "Tier 1 partners", value: facts.counts.tier1Partners },
@@ -208,7 +208,7 @@ export default async function HomePage() {
               index={next()}
               eyebrow="Partners"
               title={<span id="partners-title">Trusted across Web3.</span>}
-              description="Exchanges, launchpads and ecosystems we've worked with — as ambassadors, KOC and KOL partners and campaign partners."
+              description="Exchanges, launchpads and ecosystems we've worked with, as ambassadors, KOC and KOL partners and campaign partners."
               action={<TextLink href="/partnerships">All partners</TextLink>}
             />
           </div>
@@ -261,7 +261,7 @@ export default async function HomePage() {
               index={next()}
               eyebrow="Products"
               title={<span id="products-title">Software we build in-house.</span>}
-              description="Our own products — Chrome extensions built by the Unique Labs team."
+              description="Our own products: Chrome extensions built by the Unique Labs team."
               action={<TextLink href="/products">View all products</TextLink>}
             />
             <div className="mt-14 md:mt-20">
@@ -304,7 +304,7 @@ export default async function HomePage() {
               index={next()}
               eyebrow="Partnerships"
               title={<span id="collaborations-title">Partnerships & collaborations.</span>}
-              description="The organisations and people we work with — each partnership linked to its original source."
+              description="The organisations and people we work with, each partnership linked to its original source."
               action={<TextLink href="/partnerships">All partnerships</TextLink>}
             />
             {partnersWithLogos.length >= 3 ? (

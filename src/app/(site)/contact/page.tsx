@@ -54,7 +54,7 @@ export default async function ContactPage() {
             Contact Unique Labs<span className="text-signal-500">.</span>
           </>
         }
-        description={contact.intro ?? "Tell us what you're working on — we read every message."}
+        description={contact.intro ?? "Tell us what you're working on. We read every message."}
       />
 
       <section className="container-site py-16 md:py-24">
@@ -75,7 +75,7 @@ export default async function ContactPage() {
                     <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal-400" />
                   </a>
                   <p className="mt-4 max-w-sm text-ink-300">
-                    The main {company.name} inbox — for business, partnerships, press and general questions.
+                    The main {company.name} inbox for business, partnerships, press and general questions.
                   </p>
                   {otherEmails.length > 0 ? (
                     <ul className="mt-8 space-y-3 border-t border-white/[0.08] pt-6 text-sm">

@@ -1,6 +1,6 @@
 /**
  * Shapes of the content files in this folder. Every page of the website is
- * built from these files — edit them to change what the site says.
+ * built from these files, edit them to change what the site says.
  * See docs/CONTENT.md for a step-by-step guide.
  */
 import type {
@@ -39,7 +39,7 @@ export interface ImageInput {
   height?: number;
 }
 
-/** "2025", "2025-06" or "2025-06-14" — the precision shown follows what you write. */
+/** "2025", "2025-06" or "2025-06-14", the precision shown follows what you write. */
 export type DateInput = string;
 
 export interface LinkInput {
@@ -149,7 +149,7 @@ export interface CapabilityInput {
 }
 
 /**
- * A service's own page: /services/<slug>. Write facts only — what the service
+ * A service's own page: /services/<slug>. Write facts only, what the service
  * is, what we do, who it is for. Proof comes from partners.ts (by role), never
  * from invented results.
  */
@@ -162,7 +162,7 @@ export interface ServicePageInput {
   title: string;
   /** One line for the service cards. */
   summary: string;
-  /** 40–70 words under the heading: the direct answer to "what is it and what do you do?" */
+  /** 40 to 70 words under the heading: the direct answer to "what is it and what do you do?" */
   quickAnswer: string;
   icon?: CapabilityIcon;
   /** Who the service is for (short items). */
@@ -190,7 +190,7 @@ export interface CategoryInput {
 }
 
 export interface ProductInput {
-  /** URL: /products/<slug> — lowercase letters, numbers and dashes. */
+  /** URL: /products/<slug>, lowercase letters, numbers and dashes. */
   slug: string;
   name: string;
   /** One short line, e.g. "Calm, organised browsing." */
@@ -301,7 +301,7 @@ export interface PartnershipInput {
   /** Related product slugs. */
   products?: string[];
   cover?: ImageInput;
-  /** The public announcement (post, article) — strongly recommended. */
+  /** The public announcement (post, article), strongly recommended. */
   source?: { url: string; label?: string };
   /** Further link, e.g. the partner's page about it. */
   link?: string;

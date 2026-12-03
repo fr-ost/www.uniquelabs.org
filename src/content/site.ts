@@ -3,15 +3,18 @@ import type { SiteInput } from "./schema";
 /**
  * Search engine settings and legal pages.
  * The legal texts describe what this website actually does (a static site:
- * no forms, no cookies, no analytics). Review them — ideally with qualified
- * counsel — and update the dates when you change them.
+ * no forms, no cookies, no analytics). Review them, ideally with qualified
+ * counsel, and update the dates when you change them.
  */
 export const site: SiteInput = {
   seo: {
     title: "Unique Labs: Web3 Marketing, KOC & Blockchain Development",
-    titleTemplate: "%s — Unique Labs",
+    titleTemplate: "%s | Unique Labs",
     description:
       "Unique Labs is a Web3 growth agency from Bangladesh: KOC and KOL campaigns, consultancy, digital marketing and blockchain development since 2019.",
+    // Search console verification codes. Prefer the GOOGLE_SITE_VERIFICATION
+    // and BING_SITE_VERIFICATION environment variables in Vercel; these are
+    // only a fallback.
     // googleSiteVerification: "…",
     // bingSiteVerification: "…",
   },
@@ -26,7 +29,7 @@ Individual products may process data differently. Where a product has its own pr
 
 **When you contact us.** If you email us, we receive your email address and whatever you choose to include in your message. We use it only to read and respond to you and to handle any follow-up.
 
-**Technical information.** Like most websites, our hosting provider processes standard technical data — such as IP address, browser type and the pages requested — to deliver the Website and keep it secure.
+**Technical information.** Like most websites, our hosting provider processes standard technical data, such as IP address, browser type and the pages requested, to deliver the Website and keep it secure.
 
 ## Cookies
 
@@ -73,7 +76,7 @@ Information about our services on the Website is general and is not an offer. An
 
 ## Our products
 
-Information about products on the Website is provided for general information. Products may be offered through third-party platforms — such as browser extension stores — and may come with their own terms and privacy policies, which apply to your use of those products.
+Information about products on the Website is provided for general information. Products may be offered through third-party platforms, such as browser extension stores, and may come with their own terms and privacy policies, which apply to your use of those products.
 
 ## Intellectual property
 
