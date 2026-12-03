@@ -12,6 +12,8 @@ const ROUTES = [
   "/contact",
   "/privacy",
   "/terms",
+  "/press",
+  "/insights",
 ];
 
 test.describe("public website", () => {
@@ -91,6 +93,52 @@ test.describe("public website", () => {
     // While there are no case studies the page is noindex and not in the sitemap.
     if (!sitemap.includes("/projects</loc>")) expect(robots).toContain("noindex");
     else expect(robots ?? "").not.toContain("noindex");
+  });
+
+  test("an empty Insights hub stays out of search results and the footer", async ({ page, request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    await page.goto("/insights");
+    const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+    if (!sitemap.includes("/insights</loc>")) {
+      expect(robots).toContain("noindex");
+      await expect(page.locator('footer a[href="/insights"]')).toHaveCount(0);
+    }
+    expect(await page.locator('link[rel="alternate"][type="application/rss+xml"]').getAttribute("href")).toContain("/insights/feed.xml");
+    const feed = await request.get("/insights/feed.xml");
+    expect(feed.status()).toBe(200);
+    expect(await feed.text()).toContain("<rss");
+  });
+
+  test("titles and key text use no em or en dashes", async ({ page, request }) => {
+    for (const route of ["/", "/about", "/partnerships", "/services/koc-marketing", "/products/unique-pdf", "/press", "/missing-page"]) {
+      await page.goto(route);
+      const title = await page.title();
+      expect(title, route).not.toMatch(/[\u2013\u2014]/);
+      expect(title, route).toMatch(/Unique Labs/);
+      const text = await page.locator("main").innerText();
+      expect(text, route).not.toMatch(/[\u2013\u2014]/);
+    }
+    for (const file of ["/llms.txt", "/llms-full.txt"]) {
+      const res = await request.get(file);
+      expect(res.status()).toBe(200);
+      expect(await res.text()).not.toMatch(/[\u2013\u2014]/);
+    }
+  });
+
+  test("stats show their real numbers without waiting for animation", async ({ page }) => {
+    await page.goto("/");
+    // Read straight after load: numbers must already be the real values, not 0.
+    const values = await page.locator("main dl dd").allInnerTexts();
+    const numbers = values.map((v) => Number.parseInt(v.replace(/[^0-9]/g, ""), 10)).filter((n) => !Number.isNaN(n));
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const n of numbers) expect(n).toBeGreaterThan(0);
+  });
+
+  test("the press page offers logo files that exist", async ({ page, request }) => {
+    await page.goto("/press");
+    const hrefs = await page.locator("a[download]").evaluateAll((links) => links.map((l) => l.getAttribute("href")));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect((await request.get(href!)).status(), href!).toBe(200);
   });
 
   test("navigation works on every viewport", async ({ page, isMobile }) => {

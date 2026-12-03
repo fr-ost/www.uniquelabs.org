@@ -22,3 +22,14 @@ site after deploy for field-like numbers.
 HTML size (uncompressed):
   /partnerships  677 KB -> 392 KB  (-42%)
   /              341 KB -> 293 KB  (-14%)
+
+Final build (after Phases 3 to 5), same method, 3 Dec 2026:
+
+final   /                    perf 81-82  LCP 2.2-2.3 s  CLS 0  TBT 520-620 ms
+final   /partnerships        perf 81-93  LCP 2.1 s      CLS 0  TBT 230-650 ms
+final   /products/unique-pdf perf 95-96  LCP 2.0 s      CLS 0  TBT 170-180 ms
+
+TBT on this shared container moves with machine load: a back-to-back re-run
+of the baseline home page at the same time gave perf 76, LCP 3.1 s, TBT
+590 ms, against final perf 81, LCP 2.2 s, TBT 620 ms. Compare runs taken
+together, not across the day. LCP gains hold in every run; CLS stays 0.
