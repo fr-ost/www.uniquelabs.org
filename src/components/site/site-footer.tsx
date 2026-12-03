@@ -9,10 +9,13 @@ export function SiteFooter({
   company,
   socials,
   siteUrl,
+  hiddenPaths = [],
 }: {
   company: CompanyDTO;
   socials: SocialLinkDTO[];
   siteUrl: string;
+  /** Sections with nothing published yet (e.g. /projects, /insights) are not linked. */
+  hiddenPaths?: string[];
 }) {
   const year = new Date().getUTCFullYear();
   const email = company.contact.contactEmail ?? company.contact.generalEmail;
@@ -56,7 +59,7 @@ export function SiteFooter({
               <div key={group.title}>
                 <p className="text-eyebrow text-ink-400">{group.title}</p>
                 <ul className="mt-5 space-y-3 text-[0.9375rem]">
-                  {group.items.map((item) => (
+                  {group.items.filter((item) => !hiddenPaths.includes(item.href)).map((item) => (
                     <li key={item.href}>
                       <Link href={item.href} className="text-ink-200 transition-colors hover:text-ink-50">
                         {item.label}

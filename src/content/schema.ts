@@ -177,8 +177,10 @@ export interface ServicePageInput {
   faqs: Array<{ question: string; answer: string }>;
   /** Slugs of related service pages. */
   related?: string[];
-  /** Search title (at most 46 characters; " — Unique Labs" is added) and description (140–155 characters). */
+  /** Search title (at most 46 characters; " | Unique Labs" is added) and description (140 to 155 characters). */
   seo: { title: string; description: string };
+  /** When the page content last changed (YYYY-MM-DD). Shown as "Last updated" and used in the sitemap. */
+  updatedAt?: DateInput;
 }
 
 export interface CategoryInput {
@@ -217,6 +219,14 @@ export interface ProductInput {
   accentColor?: string;
   /** Show on the home page. */
   featured?: boolean;
+  /** "What is <Product>?": 2 to 3 sentences, facts only. */
+  whatIs?: string;
+  /** How the product handles data (facts from the product and its privacy policy). */
+  privacy?: string;
+  /** Questions answered on the product page (also FAQ structured data). */
+  faqs?: Array<{ question: string; answer: string }>;
+  /** When the page content last changed (YYYY-MM-DD). Shown as "Last updated" and used in the sitemap. */
+  updatedAt?: DateInput;
   seo?: { title?: string; description?: string };
 }
 
@@ -245,6 +255,21 @@ export interface ProjectInput {
   partners?: string[];
   accentColor?: string;
   featured?: boolean;
+  /**
+   * Case-study fields. A project appears on the live site only when
+   * `published` is true (drafts show in development only).
+   */
+  published?: boolean;
+  /** What the client needed (Markdown). */
+  problem?: string;
+  /** What we did (Markdown). */
+  approach?: string;
+  /** Only verifiable results, each with a public source link when possible. */
+  results?: Array<{ text: string; sourceUrl?: string }>;
+  /** Service page slugs (service-pages.ts) used in this project. */
+  servicePages?: string[];
+  /** When the case study last changed (YYYY-MM-DD). */
+  updatedAt?: DateInput;
 }
 
 export interface PartnerInput {
@@ -330,4 +355,30 @@ export interface MilestoneInput {
   /** Public record of the milestone (post, listing, article). */
   source?: { url: string; label?: string };
   featured?: boolean;
+}
+
+/**
+ * An article in the insights hub (/insights/<slug>). Write from real work:
+ * no made-up numbers, clients or quotes. Drafts (`draft: true`) render in
+ * development only and never reach the live site, the sitemap or the feed.
+ */
+export interface InsightInput {
+  /** → /insights/<slug> */
+  slug: string;
+  title: string;
+  /** Search and card description, 140 to 155 characters. */
+  description: string;
+  /** Team member slug (team.ts). Shown as the byline and linked to their page. */
+  author: string;
+  datePublished: DateInput;
+  dateModified?: DateInput;
+  tags?: string[];
+  /** Service page slugs this article relates to (linked at the end, and from those pages). */
+  servicePages?: string[];
+  /** Product slugs this article relates to. */
+  products?: string[];
+  /** true keeps it off the live site. */
+  draft?: boolean;
+  /** Markdown. Use "## " for sections (they build the table of contents); phrase them as questions where it helps. */
+  body: string;
 }

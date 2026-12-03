@@ -164,6 +164,14 @@ export interface ProductDetailDTO extends ProductCardDTO {
   capabilities: Array<{ slug: string; title: string }>;
   seoTitle: string | null;
   seoDescription: string | null;
+  whatIs: string | null;
+  privacy: string | null;
+  privacyUrl: string | null;
+  faqs: Array<{ question: string; answer: string }>;
+  /** YYYY-MM-DD */
+  updatedAt: string | null;
+  /** Private products are not indexed, listed in the sitemap or promoted. */
+  isPrivate: boolean;
 }
 
 export interface PartnerDTO {
@@ -220,6 +228,12 @@ export interface ProjectDetailDTO extends ProjectCardDTO {
   links: Array<{ id: string; kind: LinkKind; label: string; url: string }>;
   products: Array<{ slug: string; name: string }>;
   partners: PartnerDTO[];
+  published: boolean;
+  problem: string | null;
+  approach: string | null;
+  results: Array<{ text: string; sourceUrl: string | null }>;
+  servicePages: Array<{ slug: string; name: string }>;
+  updatedAt: string | null;
 }
 
 export interface TeamMemberDTO {
@@ -306,6 +320,8 @@ export interface ServicePageDTO {
   related: Array<{ slug: string; name: string; summary: string; icon: string }>;
   seoTitle: string;
   seoDescription: string;
+  /** YYYY-MM-DD */
+  updatedAt: string | null;
 }
 
 export interface PrincipleDTO {
@@ -319,4 +335,25 @@ export interface SocialLinkDTO {
   platform: SocialPlatform;
   label: string;
   url: string;
+}
+
+export interface InsightCardDTO {
+  slug: string;
+  title: string;
+  description: string;
+  author: { slug: string; name: string; position: string | null; hasProfilePage: boolean };
+  /** YYYY-MM-DD */
+  datePublished: string;
+  /** YYYY-MM-DD */
+  dateModified: string;
+  tags: string[];
+  draft: boolean;
+  readingMinutes: number;
+}
+
+export interface InsightDetailDTO extends InsightCardDTO {
+  body: string;
+  toc: Array<{ id: string; heading: string }>;
+  servicePages: Array<{ slug: string; name: string }>;
+  products: Array<{ slug: string; name: string }>;
 }

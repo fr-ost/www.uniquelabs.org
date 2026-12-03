@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { ProductLogo } from "@/components/cards/product-card";
 import { Reveal } from "@/components/motion/reveal";
 import { ScreenshotGallery } from "@/components/sections/screenshot-gallery";
@@ -9,12 +9,13 @@ import { ClosingCta } from "@/components/sections/shared-sections";
 import { StageBadge } from "@/components/ui/badges";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink, TextLink } from "@/components/ui/button";
+import { LastUpdated } from "@/components/ui/last-updated";
 import { Markdown } from "@/components/ui/markdown";
 import { MediaImage } from "@/components/ui/media-image";
 import { Eyebrow } from "@/components/ui/section";
 import { getCompany, getProduct, getProducts, productSlugs } from "@/lib/content/public";
 import { PLATFORM_LABELS, PRICING_LABELS } from "@/lib/labels";
-import { productJsonLd } from "@/lib/seo/json-ld";
+import { faqJsonLd, productJsonLd } from "@/lib/seo/json-ld";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
 import { formatDate, indexLabel } from "@/lib/utils";
@@ -37,6 +38,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: clampDescription(product.seoDescription ?? product.summary),
     path: `/products/${product.slug}`,
     imageAlt: product.name,
+    // Private products are not offered publicly: kept out of search results and the sitemap.
+    noIndex: product.isPrivate,
   });
 }
 
@@ -148,16 +151,19 @@ export default async function ProductPage({ params }: { params: Params }) {
       <section className="border-t border-white/[0.07] py-16 md:py-24">
         <div className="container-site grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            {product.description ? (
-              <Reveal>
-                <Eyebrow>About {product.name}</Eyebrow>
-                <Markdown source={product.description} className="mt-8 text-lg" />
-              </Reveal>
-            ) : null}
+            <section aria-labelledby="what-is-title">
+              <Eyebrow as="h2">
+                <span id="what-is-title">What is {product.name}?</span>
+              </Eyebrow>
+              {product.whatIs ? <p className="text-lede mt-8 text-ink-100">{product.whatIs}</p> : null}
+              {product.description ? <Markdown source={product.description} className="mt-8 text-lg" /> : null}
+            </section>
 
             {product.features.length > 0 ? (
-              <div className={product.description ? "mt-16" : ""}>
-                <Eyebrow>Main features</Eyebrow>
+              <section aria-labelledby="features-title" className="mt-16">
+                <Eyebrow as="h2">
+                  <span id="features-title">Key features</span>
+                </Eyebrow>
                 <ol className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-card)] border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2">
                   {product.features.map((feature, index) => (
                     <Reveal
@@ -177,8 +183,77 @@ export default async function ProductPage({ params }: { params: Params }) {
                     </Reveal>
                   ))}
                 </ol>
-              </div>
+              </section>
             ) : null}
+
+            {product.privacy || product.privacyUrl ? (
+              <section aria-labelledby="privacy-title" className="mt-16">
+                <Eyebrow as="h2">
+                  <span id="privacy-title">Privacy</span>
+                </Eyebrow>
+                {product.privacy ? <p className="mt-6 text-lg text-ink-200">{product.privacy}</p> : null}
+                {product.privacyUrl ? (
+                  <div className="mt-5">
+                    <TextLink href={product.privacyUrl} external>
+                      Read the {product.name} privacy policy
+                    </TextLink>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
+            {product.faqs.length > 0 ? (
+              <section aria-labelledby="faq-title" className="mt-16">
+                <Eyebrow as="h2">
+                  <span id="faq-title">{product.name}: questions and answers</span>
+                </Eyebrow>
+                <div className="mt-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {product.faqs.map((faq) => (
+                    <details key={faq.question} className="group py-5">
+                      <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-left font-display text-lg font-medium tracking-[-0.02em] text-ink-50 [&::-webkit-details-marker]:hidden">
+                        <h3>{faq.question}</h3>
+                        <Plus aria-hidden className="mt-1 h-5 w-5 shrink-0 text-ink-400 transition-transform duration-300 group-open:rotate-45" />
+                      </summary>
+                      <p className="mt-3 max-w-2xl text-ink-300">{faq.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {product.websiteUrl || product.primaryCtaUrl ? (
+              <section aria-labelledby="get-title" className="mt-16">
+                <Eyebrow as="h2">
+                  <span id="get-title">Get {product.name}</span>
+                </Eyebrow>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  {product.primaryCtaUrl ? (
+                    <ButtonLink href={product.primaryCtaUrl} external arrow>
+                      {product.primaryCtaLabel ?? "Get it"}
+                    </ButtonLink>
+                  ) : null}
+                  {product.websiteUrl ? (
+                    <ButtonLink href={product.websiteUrl} external arrow variant="secondary">
+                      Product Page
+                    </ButtonLink>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+
+            <section aria-labelledby="built-by-title" className="mt-16 border-t border-white/[0.07] pt-8">
+              <h2 id="built-by-title" className="font-display text-lg font-medium tracking-[-0.02em] text-ink-50">
+                Built by {company.name}
+              </h2>
+              <p className="mt-2 text-ink-300">
+                {product.name} is made by the {company.name} team. We build Chrome extensions for clients too:{" "}
+                <Link href="/services/chrome-extension-development" className="text-ink-100 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-signal-500">
+                  Chrome extension development
+                </Link>
+                .
+              </p>
+              <LastUpdated date={product.updatedAt} className="mt-6" />
+            </section>
           </div>
 
           <aside className="space-y-6 lg:col-span-4 lg:col-start-9">
@@ -303,7 +378,8 @@ export default async function ProductPage({ params }: { params: Params }) {
         name={product.seoTitle ?? product.name}
         description={clampDescription(product.seoDescription ?? product.summary)}
         breadcrumbs={[{ name: "Products", path: "/products" }, { name: product.name, path: `/products/${product.slug}` }]}
-        nodes={[productJsonLd(product)]}
+        dateModified={product.updatedAt}
+        nodes={[productJsonLd(product), ...(product.faqs.length > 0 ? [faqJsonLd(product.faqs, `/products/${product.slug}`)] : [])]}
       />
     </>
   );

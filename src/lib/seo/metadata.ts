@@ -17,7 +17,7 @@ export function ogImagePath(path: string): string {
 
 export interface PageSeoInput {
   title?: string;
-  /** When true the title is used verbatim (no "— Unique Labs" template). */
+  /** When true the title is used verbatim (no " | Unique Labs" template). */
   absoluteTitle?: boolean;
   description: string;
   path: string;
@@ -26,6 +26,11 @@ export interface PageSeoInput {
   imageAlt?: string;
   type?: "website" | "article" | "profile";
   noIndex?: boolean;
+  /** Adds the insights RSS feed as <link rel="alternate">. */
+  feed?: boolean;
+  /** Article dates (YYYY-MM-DD) for Open Graph. */
+  publishedTime?: string | null;
+  modifiedTime?: string | null;
 }
 
 /** Page-specific metadata with canonical URL, Open Graph and X/Twitter cards. */
@@ -41,7 +46,10 @@ export function pageMetadata(input: PageSeoInput): Metadata {
   return {
     ...(title ? { title } : {}),
     description: input.description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      ...(input.feed ? { types: { "application/rss+xml": [{ url: "/insights/feed.xml", title: `${company.name} insights` }] } } : {}),
+    },
     openGraph: {
       type: input.type ?? "website",
       siteName: company.name,
@@ -50,6 +58,8 @@ export function pageMetadata(input: PageSeoInput): Metadata {
       ...(input.title ? { title: input.title } : {}),
       description: input.description,
       images: [{ url: image, width: 1200, height: 630, alt: input.imageAlt ?? input.title ?? "Unique Labs" }],
+      ...(input.publishedTime ? { publishedTime: input.publishedTime } : {}),
+      ...(input.modifiedTime ? { modifiedTime: input.modifiedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",

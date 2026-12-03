@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { getCompany, getSettings, getSocialLinks } from "@/lib/content/public";
+import { getCompany, getSettings, getSocialLinks, publishedInsights, publishedProjects } from "@/lib/content/public";
 import { isIndexable, siteUrl } from "@/lib/env";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,7 +54,15 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <main id="main" className="relative">
         {children}
       </main>
-      <SiteFooter company={company} socials={socials} siteUrl={siteUrl()} />
+      <SiteFooter
+        company={company}
+        socials={socials}
+        siteUrl={siteUrl()}
+        hiddenPaths={[
+          ...(publishedProjects().length === 0 ? ["/projects"] : []),
+          ...(publishedInsights().length === 0 ? ["/insights"] : []),
+        ]}
+      />
     </>
   );
 }

@@ -10,14 +10,17 @@ export function Eyebrow({
   children,
   className,
   tone = "dark",
+  as: Tag = "p",
 }: {
   index?: string;
   children: ReactNode;
   className?: string;
   tone?: "dark" | "paper";
+  /** Render as a heading where the label names a section. */
+  as?: "p" | "h2" | "h3";
 }) {
   return (
-    <p
+    <Tag
       className={cn(
         "text-eyebrow flex items-center gap-3",
         tone === "dark" ? "text-ink-300" : "text-paper-600",
@@ -34,7 +37,7 @@ export function Eyebrow({
         className={cn("h-px w-8", tone === "dark" ? "bg-white/15" : "bg-paper-900/15")}
       />
       <span>{children}</span>
-    </p>
+    </Tag>
   );
 }
 

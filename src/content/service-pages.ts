@@ -133,6 +133,7 @@ Agreeing on these measures before the campaign starts makes the results easy to 
       description:
         "Crypto KOC marketing by Unique Labs: real users and creators recommend your exchange or token, planned and run end to end. KOC partner of Bybit and Gate.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "kol-marketing",
@@ -240,6 +241,7 @@ Measuring each KOL separately makes the next campaign better: you keep the voice
       description:
         "Web3 KOL marketing from Unique Labs: crypto influencer campaigns on X and Telegram, from KOL selection to briefs and timing. KOL partner of KuCoin and OKX.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "token-launch-marketing",
@@ -350,6 +352,7 @@ The timeline shortens or stretches with your launchpad schedule and listing date
       description:
         "Token launch and IDO marketing by Unique Labs: KOC and KOL campaigns, launchpad coordination and community growth before and after your TGE.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "web3-consulting",
@@ -442,6 +445,7 @@ The timeline shortens or stretches with your launchpad schedule and listing date
       description:
         "Web3 consultancy from Unique Labs: positioning, go-to-market and growth plans for token projects and exchanges, from a team with 240+ Web3 partners.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "digital-marketing",
@@ -524,6 +528,7 @@ The right measures depend on the stage: awareness early on, conversions closer t
       description:
         "Digital marketing by Unique Labs: social media, content, community and campaigns on X, Telegram and beyond, for Web3 projects and brands that want to grow.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "community-management",
@@ -611,6 +616,7 @@ We know these programmes from the inside: one of us was part of the Seedify amba
       description:
         "Crypto community management by Unique Labs: Telegram and X communities, ambassador programmes and AMAs, run by a team that grew up in Web3 communities.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "blockchain-development",
@@ -695,6 +701,7 @@ Every project is priced per project once the scope is clear.`,
       description:
         "Blockchain development by Unique Labs: smart contracts, decentralised applications and the websites and tools around them, for Web3 projects worldwide.",
     },
+    updatedAt: "2026-12-03",
   },
   {
     slug: "chrome-extension-development",
@@ -775,5 +782,6 @@ Every project is priced per project once the scope is clear.`,
       description:
         "Chrome extension development by the team behind nine of its own extensions, including Unique PDF, FrameShot and XAICG. Manifest V3, privacy-first.",
     },
+    updatedAt: "2026-12-03",
   },
 ];

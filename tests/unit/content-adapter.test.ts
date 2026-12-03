@@ -40,6 +40,10 @@ vi.mock("@/content", async (importOriginal) => {
       { title: "Second", date: "2025-09", product: "tab-tool", partnership: "acme-integration" },
       { title: "First", date: "2025", kind: "FOUNDING" },
     ],
+    insights: [
+      { slug: "live-post", title: "Live post", description: "A published post.", author: "ada", datePublished: "2025-10-02", products: ["tab-tool"], body: "Intro.\n\n## What is it?\n\nText.\n\n## How does it work?\n\nText." },
+      { slug: "draft-post", title: "Draft post", description: "A draft.", author: "bo", datePublished: "2025-11-01", draft: true, body: "[TEAM INPUT: write this]" },
+    ],
   };
 });
 
@@ -98,5 +102,18 @@ describe("content adapter", () => {
     const milestones = await api.getMilestones();
     expect(milestones.map((m) => m.title)).toEqual(["First", "Second"]);
     expect(milestones[1]?.collaboration).toEqual({ slug: "acme-integration", title: "Acme integration" });
+  });
+
+  it("builds insights with a table of contents and keeps drafts out of published lists", async () => {
+    const post = await api.getInsight("live-post");
+    expect(post).toMatchObject({ author: { slug: "ada", name: "Ada" }, datePublished: "2025-10-02", dateModified: "2025-10-02" });
+    expect(post?.toc).toEqual([
+      { id: "what-is-it", heading: "What is it?" },
+      { id: "how-does-it-work", heading: "How does it work?" },
+    ]);
+    expect(post?.products).toEqual([{ slug: "tab-tool", name: "Tab Tool" }]);
+    expect(api.publishedInsights().map((p) => p.slug)).toEqual(["live-post"]);
+    // Projects without `published: true` are never counted as published case studies.
+    expect(api.publishedProjects()).toEqual([]);
   });
 });

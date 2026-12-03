@@ -8,14 +8,15 @@ import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta } from "@/components/sections/shared-sections";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink, TextLink } from "@/components/ui/button";
+import { LastUpdated } from "@/components/ui/last-updated";
 import { Markdown } from "@/components/ui/markdown";
 import { Eyebrow } from "@/components/ui/section";
 import { CapabilityIconView } from "@/components/visuals/capability-icon";
-import { getCompany, getPartners, getServicePage, getServicePages } from "@/lib/content/public";
+import { getCompany, getPartners, getServicePage, getServicePages, insightsForService } from "@/lib/content/public";
 import { faqJsonLd, servicePageJsonLd } from "@/lib/seo/json-ld";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { indexLabel } from "@/lib/utils";
+import { formatDate, indexLabel } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 
@@ -46,6 +47,7 @@ export default async function ServicePage({ params }: { params: Params }) {
   const [page, company, allPartners] = await Promise.all([getServicePage(slug), getCompany(), getPartners()]);
   if (!page) notFound();
   const email = company.contact.contactEmail;
+  const guides = insightsForService(page.slug);
 
   const toc = [
     ...page.sections.map((section) => ({ id: section.id, title: section.heading })),
@@ -53,6 +55,7 @@ export default async function ServicePage({ params }: { params: Params }) {
     ...(page.products.length > 0 ? [{ id: "products", title: "Our extensions" }] : []),
     { id: "pricing", title: "Pricing" },
     { id: "faq", title: "Questions" },
+    ...(guides.length > 0 ? [{ id: "guides", title: "Guides" }] : []),
   ];
 
   return (
@@ -174,7 +177,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                   Our own extensions
                 </h2>
                 <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {page.products.slice(0, 6).map((product) => (
+                  {page.products.map((product) => (
                     <li key={product.slug}>
                       <ProductCard product={product} />
                     </li>
@@ -224,6 +227,29 @@ export default async function ServicePage({ params }: { params: Params }) {
                 ))}
               </div>
             </section>
+
+            {guides.length > 0 ? (
+              <section id="guides" aria-labelledby="guides-title" className="scroll-mt-32 border-t border-white/[0.07] py-12 md:py-16">
+                <p className="text-eyebrow text-signal-400">Insights</p>
+                <h2 id="guides-title" className="text-display-sm mt-4 text-ink-50">
+                  Guides from our team
+                </h2>
+                <ul className="mt-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {guides.map((post) => (
+                    <li key={post.slug} className="py-5">
+                      <Link href={`/insights/${post.slug}`} className="font-display text-lg font-medium tracking-[-0.02em] text-ink-50 hover:text-white">
+                        {post.title}
+                      </Link>
+                      <p className="mt-1 text-sm text-ink-500">
+                        {post.author.name}, <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <LastUpdated date={page.updatedAt} className="border-t border-white/[0.07] pt-8" />
           </div>
         </div>
       </div>
@@ -267,6 +293,7 @@ export default async function ServicePage({ params }: { params: Params }) {
         name={page.seoTitle}
         description={page.seoDescription}
         breadcrumbs={[{ name: "Services", path: "/services" }, { name: page.name, path: `/services/${page.slug}` }]}
+        dateModified={page.updatedAt}
         nodes={[servicePageJsonLd(page), faqJsonLd(page.faqs, `/services/${page.slug}`)]}
       />
     </>

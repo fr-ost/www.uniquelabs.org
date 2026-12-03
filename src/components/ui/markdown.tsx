@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { cn } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
 
 /**
  * Safe Markdown rendering for owner-authored content (server-side only).
@@ -45,15 +46,38 @@ const components: Components = {
   },
 };
 
+/** Plain text of rendered children, for heading ids. */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (node && typeof node === "object" && "props" in node) return textOf((node.props as { children?: ReactNode }).children);
+  return "";
+}
+
+/** Same as `components`, plus ids on H2s so a table of contents can link to them. */
+const componentsWithIds: Components = {
+  ...components,
+  h2({ children }) {
+    return (
+      <h2 id={slugify(textOf(children))} className="scroll-mt-32">
+        {children}
+      </h2>
+    );
+  },
+};
+
 export function Markdown({
   source,
   className,
   tokens,
+  headingIds = false,
 }: {
   source: string | null | undefined;
   className?: string;
   /** Replaces {{token}} placeholders, e.g. {{company}}. */
   tokens?: Record<string, string>;
+  /** Adds ids to "## " headings (they match slugify(heading)). */
+  headingIds?: boolean;
 }) {
   if (!source) return null;
   const text = tokens
@@ -61,7 +85,7 @@ export function Markdown({
     : source;
   return (
     <div className={cn("prose-ul", className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={safeUrl} skipHtml>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={headingIds ? componentsWithIds : components} urlTransform={safeUrl} skipHtml>
         {text}
       </ReactMarkdown>
     </div>

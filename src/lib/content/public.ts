@@ -23,6 +23,8 @@ import type {
   SocialLinkDTO,
   TeamGroupDTO,
   TeamMemberDTO,
+  InsightCardDTO,
+  InsightDetailDTO,
 } from "@/lib/content/types";
 import { validateContent } from "@/lib/content/validate";
 import { siteUrl } from "@/lib/env";
@@ -262,7 +264,11 @@ const partnershipCards: CollaborationCardDTO[] = content.partnerships.map((p) =>
 // Projects
 // ---------------------------------------------------------------------------
 
-const projectCards: ProjectCardDTO[] = content.projects.map((p) => ({
+/** Drafts (unpublished case studies, draft articles) are shown in development only. */
+export const SHOW_DRAFTS = process.env.NODE_ENV !== "production";
+const visibleProjects = content.projects.filter((p) => p.published === true || SHOW_DRAFTS);
+
+const projectCards: ProjectCardDTO[] = visibleProjects.map((p) => ({
   id: p.slug,
   slug: p.slug,
   title: p.title,
@@ -392,6 +398,11 @@ export function productSlugs(): string[] {
   return content.products.map((p) => p.slug);
 }
 
+/** Products that may be indexed (private ones are noindex and left out of the sitemap). */
+export function indexableProductSlugs(): string[] {
+  return content.products.filter((p) => p.stage !== "PRIVATE").map((p) => p.slug);
+}
+
 export async function getProduct(slug: string): Promise<ProductDetailDTO | null> {
   const p = content.products.find((x) => x.slug === slug);
   const card = productCards.find((x) => x.slug === slug);
@@ -411,7 +422,18 @@ export async function getProduct(slug: string): Promise<ProductDetailDTO | null>
     capabilities: capabilityDtos.filter((c) => c.products.some((x) => x.slug === slug)).map((c) => ({ slug: c.slug, title: c.title })),
     seoTitle: p.seo?.title ?? null,
     seoDescription: p.seo?.description ?? null,
+    whatIs: p.whatIs ?? null,
+    privacy: p.privacy ?? null,
+    privacyUrl: p.links?.find((l) => l.kind === "PRIVACY_POLICY")?.url ?? null,
+    faqs: p.faqs ?? [],
+    updatedAt: parseDate(p.updatedAt)?.date.slice(0, 10) ?? null,
+    isPrivate: p.stage === "PRIVATE",
   };
+}
+
+/** When each product page last changed (for the sitemap). */
+export function productUpdatedDates(): Record<string, string | null> {
+  return Object.fromEntries(content.products.map((p) => [p.slug, parseDate(p.updatedAt)?.date.slice(0, 10) ?? null]));
 }
 
 export async function getCollaborations(): Promise<CollaborationCardDTO[]> {
@@ -459,11 +481,18 @@ export async function getFeaturedProjects(limit = 4): Promise<ProjectCardDTO[]> 
 }
 
 export function projectSlugs(): string[] {
-  return content.projects.map((p) => p.slug);
+  return visibleProjects.map((p) => p.slug);
+}
+
+/** Published case studies only (never drafts): drives indexing, the sitemap and the footer link. */
+export function publishedProjects(): Array<{ slug: string; updatedAt: string | null }> {
+  return content.projects
+    .filter((p) => p.published === true)
+    .map((p) => ({ slug: p.slug, updatedAt: parseDate(p.updatedAt)?.date.slice(0, 10) ?? null }));
 }
 
 export async function getProject(slug: string): Promise<ProjectDetailDTO | null> {
-  const p = content.projects.find((x) => x.slug === slug);
+  const p = visibleProjects.find((x) => x.slug === slug);
   const card = projectCards.find((x) => x.slug === slug);
   if (!p || !card) return null;
   return {
@@ -474,6 +503,12 @@ export async function getProject(slug: string): Promise<ProjectDetailDTO | null>
     links: links(p.links, p.slug),
     products: productRefs(p.products),
     partners: (p.partners ?? []).map((slug) => partnerDtos.get(slug)!),
+    published: p.published === true,
+    problem: p.problem ?? null,
+    approach: p.approach ?? null,
+    results: (p.results ?? []).map((r) => ({ text: r.text, sourceUrl: r.sourceUrl ?? null })),
+    servicePages: (p.servicePages ?? []).map((slug) => ({ slug, name: content.servicePages.find((sp) => sp.slug === slug)!.name })),
+    updatedAt: parseDate(p.updatedAt)?.date.slice(0, 10) ?? null,
   };
 }
 
@@ -562,6 +597,7 @@ const servicePageDtos: ServicePageDTO[] = content.servicePages.map((page) => {
     }),
     seoTitle: page.seo.title,
     seoDescription: page.seo.description,
+    updatedAt: parseDate(page.updatedAt)?.date.slice(0, 10) ?? null,
   };
 });
 
@@ -629,4 +665,70 @@ const factsDto: CompanyFactsDTO = (() => {
 
 export async function getCompanyFacts(): Promise<CompanyFactsDTO> {
   return factsDto;
+}
+
+// ---------------------------------------------------------------------------
+// Insights (/insights). Drafts render in development only.
+
+const day = (value: string | undefined) => (value ? (parseDate(value)?.date.slice(0, 10) ?? null) : null);
+
+const insightDtos: InsightDetailDTO[] = content.insights
+  .filter((post) => !post.draft || SHOW_DRAFTS)
+  .map((post) => {
+    const member = memberDtos.find((m) => m.slug === post.author)!;
+    const published = day(post.datePublished)!;
+    const words = post.body.split(/\s+/).filter(Boolean).length;
+    return {
+      slug: post.slug,
+      title: post.title,
+      description: post.description,
+      author: { slug: member.slug, name: member.name, position: member.position, hasProfilePage: member.hasProfilePage },
+      datePublished: published,
+      dateModified: day(post.dateModified) ?? published,
+      tags: post.tags ?? [],
+      draft: post.draft === true,
+      readingMinutes: Math.max(1, Math.round(words / 220)),
+      body: post.body,
+      toc: [...post.body.matchAll(/^## (.+)$/gm)].map((m) => ({ id: slugify(m[1]!), heading: m[1]!.trim() })),
+      servicePages: (post.servicePages ?? []).map((slug) => ({ slug, name: content.servicePages.find((sp) => sp.slug === slug)!.name })),
+      products: productRefs(post.products),
+    };
+  })
+  .sort((a, b) => b.datePublished.localeCompare(a.datePublished));
+
+const toInsightCard = (post: InsightDetailDTO): InsightCardDTO => ({
+  slug: post.slug,
+  title: post.title,
+  description: post.description,
+  author: post.author,
+  datePublished: post.datePublished,
+  dateModified: post.dateModified,
+  tags: post.tags,
+  draft: post.draft,
+  readingMinutes: post.readingMinutes,
+});
+
+export async function getInsights(): Promise<InsightCardDTO[]> {
+  return insightDtos.map(toInsightCard);
+}
+
+export async function getInsight(slug: string): Promise<InsightDetailDTO | null> {
+  return insightDtos.find((post) => post.slug === slug) ?? null;
+}
+
+export function insightSlugs(): string[] {
+  return insightDtos.map((post) => post.slug);
+}
+
+/** Published posts only (never drafts): drives indexing, the sitemap, the feed and the footer link. */
+export function publishedInsights(): InsightCardDTO[] {
+  return insightDtos.filter((post) => !post.draft).map(toInsightCard);
+}
+
+/** Published posts that point at a service page, newest first. */
+export function insightsForService(serviceSlug: string, limit = 3): InsightCardDTO[] {
+  return insightDtos
+    .filter((post) => !post.draft && post.servicePages.some((sp) => sp.slug === serviceSlug))
+    .slice(0, limit)
+    .map(toInsightCard);
 }

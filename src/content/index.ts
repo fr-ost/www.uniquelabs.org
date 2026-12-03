@@ -9,3 +9,4 @@ export { projects } from "./projects";
 export { partners, partnersNote, partnersUpdated, partnerships } from "./partnerships";
 export { departments, team } from "./team";
 export { milestones } from "./milestones";
+export { insights } from "./insights";

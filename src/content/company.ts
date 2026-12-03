@@ -15,7 +15,8 @@ export const company: CompanyInput = {
   // logo: { src: "/images/brand/logo.svg", alt: "Unique Labs", width: 512, height: 512 },
 
   hero: {
-    eyebrow: "KOC · Consultancy · Digital marketing · Web3",
+    // First line of the home H1: what the company does, in plain words.
+    eyebrow: "Web3 marketing, KOC and blockchain development",
     headline: "Build, launch and grow.",
     description:
       "Unique Labs offers KOC and consultancy services, digital marketing and blockchain development — helping brands and Web3 projects build, launch and grow.",

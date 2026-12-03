@@ -49,6 +49,7 @@ export const FOOTER_NAV: Array<{ title: string; items: NavItem[] }> = [
       { href: "/products", label: "Products" },
       { href: "/projects", label: "Projects" },
       { href: "/partnerships", label: "Partnerships" },
+      { href: "/insights", label: "Insights" },
     ],
   },
   {
@@ -57,6 +58,7 @@ export const FOOTER_NAV: Array<{ title: string; items: NavItem[] }> = [
       { href: "/about", label: "About" },
       { href: "/team", label: "Team" },
       { href: "/journey", label: "Journey" },
+      { href: "/press", label: "Press" },
       { href: "/contact", label: "Contact" },
     ],
   },

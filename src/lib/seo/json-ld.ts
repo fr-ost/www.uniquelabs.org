@@ -142,6 +142,44 @@ export function pageGraph(facts: CompanyFactsDTO, input: PageGraphInput): JsonLd
   };
 }
 
+/**
+ * A case study (Article) or an insights post (BlogPosting). The organization
+ * is always the publisher; the author is a team member's Person @id when the
+ * post has a named author, otherwise the organization.
+ */
+export function articleJsonLd(input: {
+  type: "Article" | "BlogPosting";
+  path: string;
+  headline: string;
+  description: string;
+  datePublished?: string | null;
+  dateModified?: string | null;
+  authorPath?: string | null;
+  authorName?: string | null;
+  keywords?: string[];
+  about?: string[];
+}): JsonLd {
+  const url = absoluteUrl(input.path);
+  return {
+    "@type": input.type,
+    "@id": `${url}#article`,
+    headline: input.headline,
+    description: input.description,
+    url,
+    mainEntityOfPage: { "@id": `${url}#webpage` },
+    image: absoluteUrl(ogImagePath(input.path)),
+    inLanguage: "en",
+    author: input.authorPath
+      ? { "@type": "Person", "@id": absoluteUrl(`${input.authorPath}#person`), name: input.authorName ?? undefined, url: absoluteUrl(input.authorPath) }
+      : { "@id": ORG_ID() },
+    publisher: { "@id": ORG_ID() },
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+    ...(input.keywords?.length ? { keywords: input.keywords.join(", ") } : {}),
+    ...(input.about?.length ? { about: input.about.map((name) => ({ "@type": "Thing", name })) } : {}),
+  };
+}
+
 /** The services as a list of Service items offered by the company (for /services). */
 export function servicesJsonLd(pages: ServicePageDTO[]): JsonLd {
   return {
@@ -227,11 +265,15 @@ export function productJsonLd(product: ProductDetailDTO): JsonLd {
   const primary = product.platforms[0];
   const applicationCategory = (primary && CATEGORY_BY_PLATFORM[primary]) ?? "UtilitiesApplication";
   const url = absoluteUrl(`/products/${product.slug}`);
+  const free = product.pricing === "FREE" || product.pricing === "OPEN_SOURCE" || product.pricing === "FREEMIUM";
+  const sameAs = [product.websiteUrl, product.primaryCtaUrl].filter((u): u is string => Boolean(u));
+  // No aggregateRating or review markup: store ratings come from another website.
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": `${url}#software`,
     name: product.name,
-    description: product.summary,
+    description: product.whatIs ?? product.summary,
     url,
     applicationCategory,
     ...(product.platforms.length > 0
@@ -239,13 +281,16 @@ export function productJsonLd(product: ProductDetailDTO): JsonLd {
       : {}),
     ...(product.logo ? { image: absoluteUrl(product.logo.url) } : {}),
     ...(product.images.length > 0 ? { screenshot: product.images.map((img) => absoluteUrl(img.media.url)) } : {}),
+    ...(product.features.length > 0 ? { featureList: product.features.map((f) => f.title) } : {}),
     ...(product.release ? { datePublished: product.release.date.slice(0, 10) } : {}),
+    ...(product.updatedAt ? { dateModified: product.updatedAt } : {}),
+    ...(free ? { isAccessibleForFree: true } : {}),
     ...(product.pricing === "FREE" || product.pricing === "OPEN_SOURCE"
       ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }
       : {}),
     publisher: { "@id": absoluteUrl("/#organization") },
     author: { "@id": absoluteUrl("/#organization") },
-    ...(product.websiteUrl ? { sameAs: [product.websiteUrl] } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     ...(product.primaryCtaUrl ? { installUrl: product.primaryCtaUrl } : {}),
   };
 }

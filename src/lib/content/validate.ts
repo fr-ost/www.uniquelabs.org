@@ -143,6 +143,16 @@ export function validateContent(c: ContentModule): string[] {
 
   for (const cap of c.capabilities) refs(`capability "${cap.title}"`, "product", cap.products, productSlugs);
 
+  for (const p of c.projects) {
+    const where = `project "${p.slug}"`;
+    checkDate(`${where} updatedAt`, p.updatedAt);
+    for (const r of p.results ?? []) checkUrl(`${where} result source`, r.sourceUrl);
+    if (p.published && /\[TEAM INPUT/.test(JSON.stringify(p))) add(where, "still has [TEAM INPUT] markers; fill them in or keep published: false");
+  }
+  for (const p of c.products) {
+    checkDate(`product "${p.slug}" updatedAt`, p.updatedAt);
+    for (const faq of p.faqs ?? []) if (!faq.question || !faq.answer) add(`product "${p.slug}"`, "every FAQ needs a question and an answer");
+  }
   for (const p of c.partners) checkUrl(`partner "${p.slug}" proofUrl`, p.proofUrl);
   checkDate("partnersUpdated", c.partnersUpdated);
 
@@ -151,8 +161,20 @@ export function validateContent(c: ContentModule): string[] {
     if (cap.page && !servicePageSlugs.has(cap.page)) add(`capability "${cap.title}"`, `unknown service page "${cap.page}"`);
   }
   const partnerRoles = new Set(c.partners.map((p) => p.role).filter(Boolean));
+  for (const p of c.projects) refs(`project "${p.slug}"`, "service page", p.servicePages, servicePageSlugs);
+  checkSlugs("insight", c.insights);
+  for (const post of c.insights) {
+    const where = `insight "${post.slug}"`;
+    if (!memberSlugs.has(post.author)) add(where, `unknown author "${post.author}" (use a team member slug)`);
+    checkDate(`${where} datePublished`, post.datePublished);
+    checkDate(`${where} dateModified`, post.dateModified);
+    refs(where, "service page", post.servicePages, servicePageSlugs);
+    refs(where, "product", post.products, productSlugs);
+    if (!post.draft && /\[TEAM INPUT/.test(post.body)) add(where, "still has [TEAM INPUT] markers; fill them in or keep draft: true");
+  }
   for (const page of c.servicePages) {
     const where = `service page "${page.slug}"`;
+    checkDate(`${where} updatedAt`, page.updatedAt);
     refs(where, "product", page.products, productSlugs);
     refs(where, "service page", page.related, servicePageSlugs);
     if ((page.related ?? []).includes(page.slug)) add(where, "lists itself as related");

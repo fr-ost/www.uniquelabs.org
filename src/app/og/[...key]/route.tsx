@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { getCollaboration, getCompany, getProduct, getProject, getTeamMember } from "@/lib/content/public";
+import { getCollaboration, getCompany, getInsight, getProduct, getProject, getServicePage, getTeamMember } from "@/lib/content/public";
 import { COLLABORATION_CATEGORY_LABELS, PROJECT_STATUS_LABELS, RELEASE_STAGE_LABELS } from "@/lib/labels";
 
 /**
@@ -22,6 +22,8 @@ const PAGES: Record<string, { eyebrow: string; title: string }> = {
   contact: { eyebrow: "Contact", title: "Let's talk." },
   privacy: { eyebrow: "Legal", title: "Privacy Policy" },
   terms: { eyebrow: "Legal", title: "Terms of Use" },
+  insights: { eyebrow: "Insights", title: "Notes from the work." },
+  press: { eyebrow: "Press", title: "Press kit and company facts." },
 };
 
 let fontsPromise: Promise<Array<{ name: string; data: Buffer; weight: 400 | 500 | 600; style: "normal" }>> | null = null;
@@ -96,6 +98,16 @@ async function resolve(key: string[]): Promise<CardData | null> {
       const partnership = await getCollaboration(slug);
       if (!partnership) return null;
       return { eyebrow: COLLABORATION_CATEGORY_LABELS[partnership.category], title: partnership.title, description: partnership.summary };
+    }
+    if (section === "insights") {
+      const post = await getInsight(slug);
+      if (!post) return null;
+      return { eyebrow: "Insights", title: post.title, description: post.author.name };
+    }
+    if (section === "services") {
+      const page = await getServicePage(slug);
+      if (!page) return null;
+      return { eyebrow: "Service", title: page.name, description: page.summary };
     }
     if (section === "team") {
       const member = await getTeamMember(slug);

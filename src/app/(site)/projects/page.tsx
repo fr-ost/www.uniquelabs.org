@@ -4,7 +4,7 @@ import { ProjectCard } from "@/components/cards/project-card";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
 import { Eyebrow, PageHero } from "@/components/ui/section";
-import { getCompany, getProjects } from "@/lib/content/public";
+import { getCompany, getProjects, publishedProjects } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +16,12 @@ function pageSeo(name: string) {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [company, projects] = await Promise.all([getCompany(), getProjects()]);
+  const company = await getCompany();
   return pageMetadata({
     ...pageSeo(company.name),
     path: "/projects",
     // Kept out of search results until the first case study is published.
-    noIndex: projects.length === 0,
+    noIndex: publishedProjects().length === 0,
   });
 }
 
@@ -41,7 +41,7 @@ export default async function ProjectsPage() {
             Our work<span className="text-signal-500">.</span>
           </>
         }
-        description="Projects we have designed, built and shipped — the problem, what we made and what came of it."
+        description="Projects we have designed, built and shipped: the problem, what we did and what came of it."
         aside={
           projects.length > 0 ? (
             <dl className="grid grid-cols-2 gap-4">
@@ -62,7 +62,7 @@ export default async function ProjectsPage() {
         <section className="container-site py-16 md:py-24">
           <EmptyState
             title="Our first case studies are on their way"
-            body="Projects will be showcased here — what we set out to do, what we built and what came of it."
+            body="Case studies will appear here: what the client needed, what we did and what came of it."
             action={{ href: "/products", label: "Explore our products" }}
           />
         </section>
