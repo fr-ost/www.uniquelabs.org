@@ -15,6 +15,7 @@ vi.mock("@/content", async (importOriginal) => {
         platforms: ["CHROME_EXTENSION"],
         released: "2025-06",
         featured: true,
+        developer: "bo",
         links: [{ kind: "PRIVACY_POLICY", url: "https://example.com/privacy" }, { url: "https://docs.example.com/guide" }],
       },
       { slug: "web-app", name: "Web App", summary: "A web app.", stage: "BETA", platforms: ["WEB_APP"] },
@@ -65,6 +66,16 @@ describe("content adapter", () => {
     expect(product?.milestones.map((m) => m.title)).toEqual(["Second"]);
     expect(product?.links.map((l) => l.label)).toEqual(["Privacy policy", "docs.example.com"]);
     expect(await api.getProduct("missing")).toBeNull();
+  });
+
+  it("credits the developer on the product and their profile", async () => {
+    const product = await api.getProduct("tab-tool");
+    expect(product?.developer).toEqual({ slug: "bo", name: "Bo", position: "Engineer", hasProfilePage: true });
+    expect(product?.faqs.at(-1)?.question).toBe("Who developed Tab Tool?");
+    expect(product?.faqs.at(-1)?.answer).toContain("developed by Bo, Engineer of");
+    expect((await api.getProduct("web-app"))?.developer).toBeNull();
+    expect((await api.getProductsByDeveloper("bo")).map((p) => p.slug)).toEqual(["tab-tool"]);
+    expect(await api.getProductsByDeveloper("ada")).toEqual([]);
   });
 
   it("filters products and lists only used categories and platforms", async () => {

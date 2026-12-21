@@ -8,6 +8,7 @@ import {
   publishedInsights,
   publishedProjects,
 } from "@/lib/content/public";
+import type { ProductDetailDTO } from "@/lib/content/types";
 import { siteUrl } from "@/lib/env";
 import { PRICING_LABELS, RELEASE_STAGE_LABELS } from "@/lib/labels";
 import { formatDate } from "@/lib/utils";
@@ -34,9 +35,16 @@ async function factLines(): Promise<string[]> {
   ];
 }
 
+/** The one person who developed every product listed, if there is one. */
+function soleDeveloper(products: ProductDetailDTO[]): ProductDetailDTO["developer"] {
+  const first = products[0]?.developer ?? null;
+  return first && products.every((p) => p.developer?.slug === first.slug) ? first : null;
+}
+
 export async function buildLlmsTxt(): Promise<string> {
   const facts = await getCompanyFacts();
   const publicProducts = facts.products.filter((p) => !facts.privateProducts.includes(p.slug));
+  const developedBy = soleDeveloper((await Promise.all(publicProducts.map((p) => getProduct(p.slug)))).filter((p) => p !== null));
   const insights = publishedInsights();
   const projects = publishedProjects();
   const lines = [
@@ -54,6 +62,12 @@ export async function buildLlmsTxt(): Promise<string> {
     "",
     "## Products",
     "",
+    ...(developedBy
+      ? [
+          `All developed by ${developedBy.hasProfilePage ? `[${developedBy.name}](${url(`/team/${developedBy.slug}`)})` : developedBy.name}, ${developedBy.position}, and published by ${facts.name}.`,
+          "",
+        ]
+      : []),
     ...publicProducts.map((p) => `- [${p.name}](${url(`/products/${p.slug}`)})${p.tagline ? `: ${p.tagline}` : ""}`),
     "",
     "## Company",
@@ -116,9 +130,18 @@ export async function buildLlmsFullTxt(): Promise<string> {
       for (const faq of page.faqs) out.push(`**${faq.question}**`, "", faq.answer, "");
     }
   }
-  out.push("## Products", "", `All products are built in-house by ${facts.name}.`, "");
+  const developedBy = soleDeveloper(products);
+  out.push(
+    "## Products",
+    "",
+    `All products are built in-house by ${facts.name}.${developedBy ? ` ${developedBy.name}, ${developedBy.position}, developed every one of them.` : ""}`,
+    "",
+  );
   for (const p of products) {
     out.push(`### ${p.name}`, "", `URL: ${url(`/products/${p.slug}`)}`);
+    if (p.developer) {
+      out.push(`Developed by: ${p.developer.name}, ${p.developer.position}${p.developer.hasProfilePage ? ` (${url(`/team/${p.developer.slug}`)})` : ""}. Published by: ${facts.name}.`);
+    }
     out.push(`Status: ${RELEASE_STAGE_LABELS[p.stage]}. Pricing: ${PRICING_LABELS[p.pricing]}.`);
     if (p.primaryCtaUrl) out.push(`Get it: ${p.primaryCtaUrl}`);
     out.push("", p.whatIs ?? p.summary, "");

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
+import { ProductLogo } from "@/components/cards/product-card";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { TextLink } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
 import { MediaImage } from "@/components/ui/media-image";
 import { SocialIcon } from "@/components/visuals/social-icon";
-import { getCompany, getTeamMember, teamProfileSlugs } from "@/lib/content/public";
+import { getCompany, getProducts, getProductsByDeveloper, getTeamMember, teamProfileSlugs } from "@/lib/content/public";
 import { absoluteUrl } from "@/lib/seo/metadata";
 import { personJsonLd } from "@/lib/seo/json-ld";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
@@ -48,7 +50,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function TeamMemberPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const [member, company] = await Promise.all([getTeamMember(slug), getCompany()]);
+  const [member, company, developed, allProducts] = await Promise.all([
+    getTeamMember(slug),
+    getCompany(),
+    getProductsByDeveloper(slug),
+    getProducts(),
+  ]);
   if (!member) notFound();
 
   const socials = [
@@ -150,6 +157,35 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
                   </div>
                 ) : null}
               </dl>
+
+              {developed.length > 0 ? (
+                <section aria-labelledby="developed-title" className="mt-10 border-t border-white/[0.08] pt-8">
+                  <h2 id="developed-title" className="text-eyebrow text-ink-500">
+                    Products developed
+                  </h2>
+                  <p className="mt-3 text-ink-300">
+                    {developed.length === 1
+                      ? `${member.name} developed this ${company.name} product.`
+                      : `${member.name} developed ${developed.length === allProducts.length ? "all " : ""}${developed.length} ${company.name} products.`}
+                  </p>
+                  <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {developed.map((product) => (
+                      <li key={product.slug}>
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className="group flex h-full items-center gap-3 rounded-[var(--radius-card)] border border-white/[0.08] p-3 transition-colors hover:border-white/20"
+                        >
+                          <ProductLogo logo={product.logo} name={product.name} accent={product.accentColor} size="sm" />
+                          <span className="min-w-0">
+                            <span className="block text-sm font-medium text-ink-50">{product.name}</span>
+                            {product.tagline ? <span className="mt-0.5 line-clamp-2 block text-xs text-ink-400">{product.tagline}</span> : null}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
 
               {member.bio ? <Markdown source={member.bio} className="mt-10" /> : null}
               <div className="mt-12">

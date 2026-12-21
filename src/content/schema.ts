@@ -204,6 +204,12 @@ export interface ProductInput {
   platforms?: Platform[];
   /** AVAILABLE (live) · BETA · COMING_SOON · PRIVATE (proprietary, not offered publicly) · DISCONTINUED */
   stage: ReleaseStage;
+  /**
+   * Team member slug of the person who developed it. Shown as "Developed by" on the
+   * product page, answered in its FAQ, used as the author in its structured data and
+   * listed on that person's profile.
+   */
+  developer?: string;
   pricing?: PricingModel;
   audience?: string;
   released?: DateInput;

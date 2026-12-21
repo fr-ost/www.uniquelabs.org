@@ -267,6 +267,21 @@ export function productJsonLd(product: ProductDetailDTO): JsonLd {
   const url = absoluteUrl(`/products/${product.slug}`);
   const free = product.pricing === "FREE" || product.pricing === "OPEN_SOURCE" || product.pricing === "FREEMIUM";
   const sameAs = [product.websiteUrl, product.primaryCtaUrl].filter((u): u is string => Boolean(u));
+  // The developer (a team member) is the author; the company publishes it.
+  const developer = product.developer;
+  const author =
+    developer && developer.hasProfilePage
+      ? {
+          "@type": "Person",
+          "@id": absoluteUrl(`/team/${developer.slug}#person`),
+          name: developer.name,
+          jobTitle: developer.position,
+          url: absoluteUrl(`/team/${developer.slug}`),
+          worksFor: { "@id": absoluteUrl("/#organization") },
+        }
+      : developer
+        ? { "@type": "Person", name: developer.name, jobTitle: developer.position }
+        : { "@id": absoluteUrl("/#organization") };
   // No aggregateRating or review markup: store ratings come from another website.
   return {
     "@context": "https://schema.org",
@@ -289,7 +304,8 @@ export function productJsonLd(product: ProductDetailDTO): JsonLd {
       ? { offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }
       : {}),
     publisher: { "@id": absoluteUrl("/#organization") },
-    author: { "@id": absoluteUrl("/#organization") },
+    author,
+    ...(developer ? { creator: author } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
     ...(product.primaryCtaUrl ? { installUrl: product.primaryCtaUrl } : {}),
   };

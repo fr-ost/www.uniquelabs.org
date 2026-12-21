@@ -405,10 +405,33 @@ export function indexableProductSlugs(): string[] {
   return content.products.filter((p) => p.stage !== "PRIVATE").map((p) => p.slug);
 }
 
+/** The products a team member developed, in the products' order. */
+export async function getProductsByDeveloper(memberSlug: string): Promise<ProductCardDTO[]> {
+  const slugs = new Set(content.products.filter((p) => p.developer === memberSlug).map((p) => p.slug));
+  return productCards.filter((p) => slugs.has(p.slug));
+}
+
+/** "Who developed <Product>?", answered from the product's `developer`. */
+function developerFaq(product: string, member: TeamMemberDTO): { question: string; answer: string } {
+  const company = content.company.name;
+  const all = content.products.length;
+  const theirs = content.products.filter((p) => p.developer === member.slug).length;
+  return {
+    question: `Who developed ${product}?`,
+    answer: [
+      `${product} was developed by ${member.name}, ${member.position} of ${company}, and is published by ${company}.`,
+      theirs === all && all > 1 ? `${member.name} developed all ${all} ${company} products.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
 export async function getProduct(slug: string): Promise<ProductDetailDTO | null> {
   const p = content.products.find((x) => x.slug === slug);
   const card = productCards.find((x) => x.slug === slug);
   if (!p || !card) return null;
+  const developer = p.developer ? memberDtos.find((m) => m.slug === p.developer) : undefined;
   return {
     ...card,
     description: p.description ?? null,
@@ -427,7 +450,10 @@ export async function getProduct(slug: string): Promise<ProductDetailDTO | null>
     whatIs: p.whatIs ?? null,
     privacy: p.privacy ?? null,
     privacyUrl: p.links?.find((l) => l.kind === "PRIVACY_POLICY")?.url ?? null,
-    faqs: p.faqs ?? [],
+    faqs: [...(p.faqs ?? []), ...(developer ? [developerFaq(p.name, developer)] : [])],
+    developer: developer
+      ? { slug: developer.slug, name: developer.name, position: developer.position, hasProfilePage: developer.hasProfilePage }
+      : null,
     updatedAt: parseDate(p.updatedAt)?.date.slice(0, 10) ?? null,
     isPrivate: p.stage === "PRIVATE",
   };

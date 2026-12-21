@@ -18,9 +18,23 @@ import { PLATFORM_LABELS, PRICING_LABELS } from "@/lib/labels";
 import { faqJsonLd, productJsonLd } from "@/lib/seo/json-ld";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
+import type { ProductDetailDTO } from "@/lib/content/types";
 import { formatDate, indexLabel } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
+
+const inlineLink = "text-ink-100 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-signal-500";
+
+/** The developer's name, linking to their profile when they have one. */
+function DeveloperName({ developer }: { developer: NonNullable<ProductDetailDTO["developer"]> }) {
+  return developer.hasProfilePage ? (
+    <Link href={`/team/${developer.slug}`} className={inlineLink}>
+      {developer.name}
+    </Link>
+  ) : (
+    <>{developer.name}</>
+  );
+}
 
 /** Pages are generated at build time; unknown slugs are 404s. */
 export const dynamicParams = false;
@@ -90,6 +104,11 @@ export default async function ProductPage({ params }: { params: Params }) {
                 </p>
               ) : null}
               <p className="text-lede mt-6 max-w-xl animate-fade-up text-ink-300 [animation-delay:160ms]">{product.summary}</p>
+              {product.developer ? (
+                <p className="mt-5 animate-fade-up text-sm text-ink-400 [animation-delay:200ms]">
+                  Developed by <DeveloperName developer={product.developer} />, {product.developer.position} of {company.name}
+                </p>
+              ) : null}
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 {product.websiteUrl ? (
                   <ButtonLink href={product.websiteUrl} external arrow size="lg">
@@ -243,11 +262,21 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             <section aria-labelledby="built-by-title" className="mt-16 border-t border-white/[0.07] pt-8">
               <h2 id="built-by-title" className="font-display text-lg font-medium tracking-[-0.02em] text-ink-50">
-                Built by {company.name}
+                {product.developer ? `Developed by ${product.developer.name}` : `Built by ${company.name}`}
               </h2>
               <p className="mt-2 text-ink-300">
-                {product.name} is made by the {company.name} team. We build Chrome extensions for clients too:{" "}
-                <Link href="/services/chrome-extension-development" className="text-ink-100 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-signal-500">
+                {product.developer ? (
+                  <>
+                    {product.name} was developed by <DeveloperName developer={product.developer} />, our {product.developer.position}, and
+                    is published by {company.name}.
+                  </>
+                ) : (
+                  <>
+                    {product.name} is made by the {company.name} team.
+                  </>
+                )}{" "}
+                We build Chrome extensions for clients too:{" "}
+                <Link href="/services/chrome-extension-development" className={inlineLink}>
                   Chrome extension development
                 </Link>
                 .

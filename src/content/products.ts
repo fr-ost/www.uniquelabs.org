@@ -37,6 +37,7 @@ export const products: ProductInput[] = [
   {
     slug: "unfollowx-pro",
     name: "UnfollowX Pro",
+    developer: "shahriar-ahmed",
     tagline: "Free & unlimited mass unfollow on X (Twitter).",
     summary:
       "See who doesn't follow you back on X, who unfollowed you and which accounts have gone quiet, then unfollow the ones you choose, at a safe pace. Free, with no limits and no sign-up.",
@@ -92,7 +93,7 @@ Works with both the new and the classic X website, in English, Spanish, Portugue
       { question: "Does scanning change anything on my account?", answer: "No. The scan takes about a minute and changes nothing. Nothing is unfollowed until you press Unfollow." },
       { question: "Which languages does it support?", answer: "It works with the new and the classic X website, in English, Spanish, Portuguese (Brazil), Hindi, Indonesian, Turkish and Arabic." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "UnfollowX Pro: Free Mass Unfollow Tool for X",
       description: "UnfollowX Pro is a free Chrome extension that shows who doesn't follow you back on X (Twitter) and unfollows them at a safe pace. No limits, no sign-up.",
@@ -103,6 +104,7 @@ Works with both the new and the classic X website, in English, Spanish, Portugue
   {
     slug: "growx",
     name: "GrowX",
+    developer: "shahriar-ahmed",
     tagline: "The ultimate X (Twitter) growth tool.",
     summary:
       "The all-in-one X (Twitter) growth tool for Chrome: smart auto follow, a post scheduler, an on-device AI writer, analytics, an unfollower tracker and cleanup.",
@@ -145,7 +147,7 @@ The free plan includes the Safe and Balanced auto-follow paces, sources and core
       { question: "What does GrowX Premium add?", answer: "Premium adds faster paces and more room. It has a free 30-day trial and no credit card is required." },
       { question: "What tools are included?", answer: "Smart auto follow, a post scheduler, an on-device AI writer, analytics, an unfollower tracker and cleanup." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "GrowX: X (Twitter) Growth Tool for Chrome",
       description: "GrowX is an all-in-one X (Twitter) growth extension for Chrome: smart auto follow, a post scheduler, an on-device AI writer and an unfollower tracker.",
@@ -156,6 +158,7 @@ The free plan includes the Safe and Balanced auto-follow paces, sources and core
   {
     slug: "unique-pdf",
     name: "Unique PDF",
+    developer: "shahriar-ahmed",
     tagline: "The free PDF editor with AI chat.",
     summary:
       "20 PDF tools in one Chrome extension: merge, split, compress, edit, sign and protect, plus Unique AI to chat with any PDF. Everything runs in your browser: nothing is uploaded.",
@@ -195,7 +198,7 @@ Every file is processed in your browser: nothing is uploaded, there is no accoun
       { question: "Can I chat with a PDF?", answer: "Yes. Unique AI lets you chat with any PDF and get an AI summary, and its answers link to the pages they come from." },
       { question: "Does it work offline?", answer: "Yes. It keeps working offline once installed." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "Unique PDF: Free PDF Editor Chrome Extension",
       description: "Unique PDF puts 20 free PDF tools in Chrome: merge, split, compress, edit, sign and protect, plus AI chat with any PDF. Files never leave your browser.",
@@ -206,6 +209,7 @@ Every file is processed in your browser: nothing is uploaded, there is no accoun
   {
     slug: "frameshot",
     name: "FrameShot",
+    developer: "shahriar-ahmed",
     tagline: "Free screen recorder & full-page screenshot.",
     summary:
       "Record your screen with sound and camera, or capture a whole web page in one click, then annotate, blur and share. Free forever, no watermark, and your captures stay on your device.",
@@ -244,7 +248,7 @@ Every feature is available to everyone: no paid plans, subscriptions, watermarks
       { question: "Where are my screenshots and recordings stored?", answer: "On your device. FrameShot is local-first." },
       { question: "Which video formats can I export?", answer: "MP4, WebM and GIF." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "FrameShot: Free Screen Recorder for Chrome",
       description: "FrameShot is a free Chrome screen recorder and full-page screenshot tool. Record with sound and camera, annotate and blur. No watermark, stays on device.",
@@ -255,6 +259,7 @@ Every feature is available to everyone: no paid plans, subscriptions, watermarks
   {
     slug: "twofold",
     name: "Twofold",
+    developer: "shahriar-ahmed",
     tagline: "2FA codes, autofill & passkeys.",
     summary:
       "A free 2FA authenticator for Chrome: one-click codes, smart autofill that ignores fake sites, passkeys, QR scanning and end-to-end encrypted backup & sync. No ads, works offline.",
@@ -294,7 +299,7 @@ Backups are password-encrypted, and sync through Chrome Sync or Google Drive is 
       { question: "How does autofill protect me from fake sites?", answer: "Smart autofill only matches a service's real domains, so codes are not filled in on look-alike sites." },
       { question: "How are backups and sync protected?", answer: "Backups are password-encrypted, and sync through Chrome Sync or Google Drive is end-to-end encrypted with your master password." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "Twofold: Free 2FA Authenticator for Chrome",
       description: "Twofold is a free 2FA authenticator for Chrome: one-click codes, phishing-aware autofill, passkeys, QR scanning and encrypted sync. No ads, works offline.",
@@ -305,6 +310,7 @@ Backups are password-encrypted, and sync through Chrome Sync or Google Drive is 
   {
     slug: "rowlio",
     name: "Rowlio",
+    developer: "shahriar-ahmed",
     tagline: "Turn any webpage into structured data.",
     summary:
       "A free web scraper and data extractor for Chrome. Extract tables, listings, links, images and contact details into clean rows, then export to CSV, Excel or JSON. Everything runs in your browser.",
@@ -355,7 +361,7 @@ Pagination, infinite scroll and batch runs over a list of URLs are always starte
       { question: "Do I need to write code?", answer: "No. Click one item and Rowlio finds the similar ones. CSS selectors and XPath are there if you want full control." },
       { question: "Can Rowlio follow pagination?", answer: "Yes. Pagination, infinite scroll and batch runs over a list of URLs are always started by you and bounded, with progress and a Stop button." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "Rowlio: Free Web Scraper Chrome Extension",
       description: "Rowlio is a free web scraper for Chrome. Extract tables, listings, links, images and contacts into clean rows, then export to CSV, Excel or JSON locally.",
@@ -366,6 +372,7 @@ Pagination, infinite scroll and batch runs over a list of URLs are always starte
   {
     slug: "scorex",
     name: "ScoreX",
+    developer: "shahriar-ahmed",
     tagline: "Boost your influencer score on X (Twitter).",
     summary:
       "A Chrome extension that replies to the smart accounts you choose on X, in your own voice, from your own browser. You approve every reply, or let it run within strict limits. Invite only, early access.",
@@ -420,7 +427,7 @@ ScoreX is invite only for now and needs a license key from Unique Labs. Replies 
       { question: "Can ScoreX guarantee follow-backs?", answer: "No. It cannot guarantee follow-backs or a higher score, and you are responsible for using it in line with X's rules." },
       { question: "Is ScoreX affiliated with X?", answer: "No. ScoreX is not affiliated with or endorsed by X Corp." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "ScoreX: Grow Your Influencer Score on X",
       description: "ScoreX is a Chrome extension that replies to the smart accounts you pick on X, in your own voice, to grow your influencer score. Invite-only early access.",
@@ -431,6 +438,7 @@ ScoreX is invite only for now and needs a license key from Unique Labs. Replies 
   {
     slug: "xaicg",
     name: "XAICG",
+    developer: "shahriar-ahmed",
     tagline: "X AI Comment/Reply Generator for Twitter: free, unlimited replies in your own voice.",
     summary:
       "A free Chrome extension that writes replies, questions, posts and threads for X (Twitter) in your own voice. Free forever, no daily limit, no sign-up and no API key. Drafts are written privately on your own computer.",
@@ -507,7 +515,7 @@ XAICG reads only the post you click (never your messages, followers or password)
       { question: "Why does XAICG download something?", answer: "The AI model has to be on your computer to write there. It is downloaded once, when you press Set up." },
       { question: "Which languages does it write in?", answer: "English, Spanish, German, French and Japanese. You can pick one or have it match the language of each post." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "XAICG: Free AI Reply Generator for X (Twitter)",
       description: "XAICG is a free, unlimited AI reply generator for X (Twitter). Replies, questions, posts and threads in your voice, written privately on your own computer.",
@@ -517,6 +525,7 @@ XAICG reads only the post you click (never your messages, followers or password)
   {
     slug: "uniquefarm",
     name: "UniqueFarm",
+    developer: "shahriar-ahmed",
     tagline: "Grow on X without sounding like a bot.",
     summary:
       "Proprietary, private-use software: no external license is sold separately right now. A Chrome side-panel for X (Twitter) that reads the post, writes a reply in your voice and posts it with human timing, breaks and a review hold.",
@@ -578,7 +587,7 @@ UniqueFarm is proprietary software for private use. The extension is live on the
       { question: "Can I buy a UniqueFarm license?", answer: "Not yet. UniqueFarm is live on the Chrome Web Store, but it only unlocks with an access key, and license sales have not started." },
       { question: "Do I need an OpenAI account?", answer: "Yes. It works with your own OpenAI API key, and replies are billed to that OpenAI account." },
     ],
-    updatedAt: "2026-12-03",
+    updatedAt: "2026-12-21",
     seo: {
       title: "UniqueFarm: X Engagement Side Panel (Private)",
       description: "UniqueFarm is a private Chrome side panel for X that drafts replies in your voice with human timing and a review hold. No external licences are sold yet.",

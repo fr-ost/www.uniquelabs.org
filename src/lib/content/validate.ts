@@ -81,6 +81,7 @@ export function validateContent(c: ContentModule): string[] {
   for (const p of c.products) {
     const where = `product "${p.slug}"`;
     if (p.category && !categorySlugs.has(p.category)) add(where, `unknown category "${p.category}"`);
+    if (p.developer && !memberSlugs.has(p.developer)) add(where, `unknown developer "${p.developer}" (use a team member slug)`);
     checkDate(where, p.released);
     checkUrl(`${where} website`, p.website);
     checkUrl(`${where} cta`, p.cta?.url);

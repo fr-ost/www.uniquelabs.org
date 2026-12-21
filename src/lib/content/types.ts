@@ -168,6 +168,8 @@ export interface ProductDetailDTO extends ProductCardDTO {
   privacy: string | null;
   privacyUrl: string | null;
   faqs: Array<{ question: string; answer: string }>;
+  /** The team member who developed it. */
+  developer: { slug: string; name: string; position: string; hasProfilePage: boolean } | null;
   /** YYYY-MM-DD */
   updatedAt: string | null;
   /** Private products are not indexed, listed in the sitemap or promoted. */

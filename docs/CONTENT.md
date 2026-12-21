@@ -46,6 +46,7 @@ Every file starts with a commented **template** you can copy.
   category: "browser-extensions",          // a slug from `categories`
   platforms: ["CHROME_EXTENSION"],
   stage: "AVAILABLE",                      // AVAILABLE · BETA · COMING_SOON · PRIVATE · DISCONTINUED
+  developer: "shahriar-ahmed",             // optional: team member slug → "Developed by", FAQ, schema author, their profile
   pricing: "FREE",
   released: "2025-06",                     // "2025", "2025-06" or "2025-06-14"
   website: "https://tabnest.example",      // shown as the "Product Page" button (the address itself is never displayed)
