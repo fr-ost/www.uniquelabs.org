@@ -248,13 +248,13 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // While the menu is open, everything behind it (and the "Skip to content"
-    // link that leads there) is out of reach for the keyboard and for screen
-    // readers. The top bar with the close button stays usable.
+    // While the menu is open, the page behind it is out of reach: for screen
+    // readers with `aria-hidden`, for the keyboard with `onKey` below. The top
+    // bar with the close button stays usable. Not with `inert`: that makes the
+    // browser restyle every element of the page, and on phones the menu then
+    // opens noticeably later.
     const behind = document.querySelectorAll<HTMLElement>('#main, #main ~ footer, a[href="#main"]');
-    behind.forEach((element) => {
-      element.inert = true;
-    });
+    behind.forEach((element) => element.setAttribute("aria-hidden", "true"));
     // The menu only exists below the `md` breakpoint. Turning a tablet sideways
     // used to hide it while the page stayed locked, so it closes instead.
     const wide = window.matchMedia("(min-width: 48rem)");
@@ -267,13 +267,21 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
         setOpen(false);
         toggleRef.current?.focus();
       }
+      if (event.key !== "Tab") return;
+      // Tab goes round in the top bar and the menu.
+      const stops = [...document.querySelectorAll<HTMLElement>("body > header a, body > header button, #mobile-menu a")].filter(
+        (element) => element.getClientRects().length > 0,
+      );
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const last = stops.length - 1;
+      if (at !== -1 && at !== (event.shiftKey ? 0 : last)) return;
+      event.preventDefault();
+      stops[event.shiftKey ? last : 0]?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
-      behind.forEach((element) => {
-        element.inert = false;
-      });
+      behind.forEach((element) => element.removeAttribute("aria-hidden"));
       wide.removeEventListener("change", onWide);
       window.removeEventListener("keydown", onKey);
     };
@@ -322,17 +330,18 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
               aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((value) => !value)}
             >
+              {/* Two lines that turn into a cross. The second one is two thirds as long while the menu is closed. */}
               <span className="relative block h-3 w-4.5">
                 <span
                   className={cn(
-                    "absolute left-0 h-[1.5px] w-full rounded-full bg-ink-50 transition-all duration-500 ease-[var(--ease-out-expo)]",
-                    open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0",
+                    "absolute inset-x-0 top-0 h-[1.5px] rounded-full bg-ink-50 transition-transform duration-500 ease-[var(--ease-out-expo)]",
+                    open && "translate-y-[5.25px] rotate-45",
                   )}
                 />
                 <span
                   className={cn(
-                    "absolute left-0 h-[1.5px] rounded-full bg-ink-50 transition-all duration-500 ease-[var(--ease-out-expo)]",
-                    open ? "top-1/2 w-full -translate-y-1/2 -rotate-45" : "bottom-0 w-2/3",
+                    "absolute inset-x-0 bottom-0 h-[1.5px] rounded-full bg-ink-50 transition-transform duration-500 ease-[var(--ease-out-expo)]",
+                    open ? "-translate-y-[5.25px] -rotate-45" : "-translate-x-[3px] scale-x-[0.667]",
                   )}
                 />
               </span>

@@ -29,8 +29,12 @@ test.describe("menus", () => {
     test.skip(!isMobile, "The phone menu only exists on small screens");
     await open(page, "/");
     await page.getByRole("button", { name: "Open menu" }).click();
+    const main = page.locator("#main");
+    await expect(main).toHaveAttribute("aria-hidden", "true");
+    // `inert` would restyle the whole page and make the menu open late.
+    expect(await main.evaluate((el) => (el as HTMLElement).inert)).toBe(false);
     for (let i = 0; i < 26; i++) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(i < 20 ? "Tab" : "Shift+Tab");
       const inside = await page.evaluate(
         // nextjs-portal is the toolbar of the development server.
         () => document.activeElement === document.body || !!document.activeElement?.closest("header, #mobile-menu, nextjs-portal"),
@@ -39,7 +43,7 @@ test.describe("menus", () => {
     }
     // Closing the menu gives the page back.
     await page.keyboard.press("Escape");
-    expect(await page.locator("#main").evaluate((main) => (main as HTMLElement).inert)).toBe(false);
+    await expect(main).not.toHaveAttribute("aria-hidden");
   });
 
   test("the company menu closes when the keyboard moves on", async ({ page, isMobile }) => {
