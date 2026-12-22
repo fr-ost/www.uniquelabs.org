@@ -40,7 +40,7 @@ export const team: TeamMemberInput[] = [
     position: "Co-Founder & COO",
     leadership: true,
     photo: { src: "/images/team/shahriar-ahmed-portrait.webp", alt: "Shahriar Ahmed, Co-Founder & COO at Unique Labs", width: 800, height: 800 },
-    links: { x: "https://x.com/0x_nation", telegram: "https://t.me/igfrostt", website: "https://shahriarahmed.net" },
+    links: { x: "https://x.com/0x_nation", telegram: "https://t.me/igfrostt", website: "https://www.shahriarahmed.net" },
   },
   {
     slug: "nazrul-islam-jibon",

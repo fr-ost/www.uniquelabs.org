@@ -112,7 +112,7 @@ Works with both the new and the classic X website, in English, Spanish, Portugue
 
 ### Free forever, with an optional Premium
 
-The free plan includes the Safe and Balanced auto-follow paces, sources and core filters, and scheduling with up to 10 posts waiting. Premium adds faster paces and more room, with a free 30-day trial and no credit card required.`,
+The free plan includes auto follow at the Slow pace (about 100 a day), sources and core filters, and scheduling with up to 10 posts waiting. Premium adds faster paces and more room, with a free 14-day trial and no credit card required.`,
     category: "browser-extensions",
     platforms: ["CHROME_EXTENSION"],
     stage: "AVAILABLE",
@@ -143,11 +143,11 @@ The free plan includes the Safe and Balanced auto-follow paces, sources and core
     whatIs: "GrowX is an all-in-one X (Twitter) growth extension for Chrome. It combines smart auto follow, a post scheduler, an on-device AI writer, analytics, an unfollower tracker and cleanup in one tool. It is free, with an optional Premium plan, and it is built by Unique Labs.",
     privacy: "The AI writer in GrowX runs on your device. The full details of what GrowX stores and why are in its privacy policy.",
     faqs: [
-      { question: "Is GrowX free?", answer: "Yes. The free plan includes the Safe and Balanced auto-follow paces, sources and core filters, and scheduling with up to 10 posts waiting." },
-      { question: "What does GrowX Premium add?", answer: "Premium adds faster paces and more room. It has a free 30-day trial and no credit card is required." },
+      { question: "Is GrowX free?", answer: "Yes. The free plan includes auto follow at the Slow pace (about 100 a day), sources and core filters, and scheduling with up to 10 posts waiting." },
+      { question: "What does GrowX Premium add?", answer: "Premium adds faster paces and more room. It has a free 14-day trial and no credit card is required." },
       { question: "What tools are included?", answer: "Smart auto follow, a post scheduler, an on-device AI writer, analytics, an unfollower tracker and cleanup." },
     ],
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-22",
     seo: {
       title: "GrowX: X (Twitter) Growth Tool for Chrome",
       description: "GrowX is an all-in-one X (Twitter) growth extension for Chrome: smart auto follow, a post scheduler, an on-device AI writer and an unfollower tracker.",
