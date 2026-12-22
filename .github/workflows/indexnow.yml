@@ -1,18 +1,24 @@
 name: IndexNow
 
-# After each successful production deployment on Vercel, tell IndexNow
-# search engines (Bing and others) to recrawl the pages in the sitemap.
+# After each production deployment on Vercel, tell IndexNow search engines
+# (Bing and others) to recrawl the pages in the sitemap.
+# Vercel reports to this repository with a commit status ("Vercel: success"),
+# not with a GitHub deployment. A workflow on `deployment_status` never runs.
 # Uses only built-in Node; no secrets are needed (the key is public by design).
 on:
-  deployment_status:
+  status:
 
 permissions:
   contents: read
 
 jobs:
   ping:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    if: github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-latest
+    # A commit that is pushed to two branches is reported twice: the last report wins.
+    concurrency:
+      group: indexnow
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
