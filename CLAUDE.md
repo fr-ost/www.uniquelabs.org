@@ -27,7 +27,9 @@ changes; almost all changes are edits to the content files.
 4. After editing, run `npm run lint`, `npm run typecheck`, `npm test` and
    `npm run build` — the build and tests fail with a readable list if content
    is broken.
-5. Deployment: pushing to `main` deploys to Vercel. No environment variables
+5. Deployment: pushing to `main` deploys to Vercel. The owner wants finished
+   work pushed straight to `main`, without asking first ("always push to
+   main"), once the checks from rule 4 pass. No environment variables
    are required. Keep `vercel.json` (`"framework": "nextjs"`): the Vercel
    project's saved preset is Express from an older app in this repo.
 
