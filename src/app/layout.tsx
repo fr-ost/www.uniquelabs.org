@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
 
+// The font files hold only the weights the design uses (the `weight` ranges
+// below). Asking for another weight shows the nearest one that exists.
 const sora = localFont({
-  src: [{ path: "./fonts/sora-latin-wght.woff2", weight: "100 800", style: "normal" }],
+  src: [{ path: "./fonts/sora-latin-wght.woff2", weight: "300 600", style: "normal" }],
   variable: "--font-sora",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
@@ -13,7 +15,7 @@ const sora = localFont({
 });
 
 const inter = localFont({
-  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "100 900", style: "normal" }],
+  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "400 700", style: "normal" }],
   variable: "--font-inter",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
@@ -21,7 +23,7 @@ const inter = localFont({
 });
 
 const mono = localFont({
-  src: [{ path: "./fonts/jetbrains-mono-latin-wght.woff2", weight: "100 800", style: "normal" }],
+  src: [{ path: "./fonts/jetbrains-mono-latin-wght.woff2", weight: "400 500", style: "normal" }],
   variable: "--font-mono-face",
   display: "swap",
   preload: false,
@@ -46,7 +48,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${sora.variable} ${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sora.variable} ${inter.variable} ${mono.variable}`}>
       <body className="bg-ink-900 text-ink-100">{children}</body>
     </html>
   );

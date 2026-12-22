@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CollaborationCard, PartnerMark, PartnerTile } from "@/components/cards/content-cards";
 import { Reveal } from "@/components/motion/reveal";
@@ -62,11 +62,11 @@ export default async function PartnershipsPage() {
           networkSize > 0 ? (
             <dl className="grid grid-cols-2 gap-4">
               <div className="surface-card p-5">
-                <dt className="text-eyebrow text-ink-500">Tier 1</dt>
+                <dt className="text-eyebrow text-ink-400">Tier 1</dt>
                 <dd className="mt-3 font-display text-4xl tracking-[-0.05em] text-ink-50 tabular">{tiers.tier1.length}</dd>
               </div>
               <div className="surface-card p-5">
-                <dt className="text-eyebrow text-ink-500">Partners</dt>
+                <dt className="text-eyebrow text-ink-400">Partners</dt>
                 <dd className="mt-3 font-display text-4xl tracking-[-0.05em] text-ink-50 tabular">{networkSize}</dd>
               </div>
             </dl>
@@ -118,7 +118,7 @@ export default async function PartnershipsPage() {
                       Who we&apos;ve worked with
                     </h2>
                   </div>
-                  <p className="text-eyebrow hidden text-ink-500 sm:block">{pluralize(partners.length, "partner")}</p>
+                  <p className="text-eyebrow hidden text-ink-400 sm:block">{pluralize(partners.length, "partner")}</p>
                 </div>
                 <ul className="mt-10 grid grid-cols-2 pl-px pt-px sm:grid-cols-3 lg:grid-cols-5">
                   {partners.map((partner) => {
@@ -156,7 +156,7 @@ export default async function PartnershipsPage() {
                 {years.map(([year, items]) => (
                   <div key={year} className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
                     <div className="lg:col-span-3">
-                      <p className="font-display text-6xl font-light tracking-[-0.06em] text-ink-500 lg:sticky lg:top-[calc(var(--header-height)+2rem)]">
+                      <p className="font-display text-6xl font-light tracking-[-0.06em] text-ink-400 lg:sticky lg:top-[calc(var(--header-height)+2rem)]">
                         {year}
                       </p>
                     </div>
@@ -164,7 +164,7 @@ export default async function PartnershipsPage() {
                       {items.map((item) => (
                         <li key={item.id} className="group relative">
                           <div className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:items-center md:gap-6">
-                            <p className="text-eyebrow text-ink-500 md:col-span-3">
+                            <p className="text-eyebrow text-ink-400 md:col-span-3">
                               {item.date ? formatDate(item.date.date, item.date.precision, "short") : "No date"}
                             </p>
                             <div className="md:col-span-6">
@@ -243,15 +243,15 @@ function PartnerTierSection({
             </h2>
             <p className="mt-3 max-w-xl text-ink-400">{description}</p>
           </div>
-          <p className="text-eyebrow hidden shrink-0 text-ink-500 sm:block">{pluralize(partners.length, "partner")}</p>
+          <p className="text-eyebrow hidden shrink-0 text-ink-400 sm:block">{pluralize(partners.length, "partner")}</p>
         </div>
         {compact ? (
           // The long list: two columns even on phones, and collapsed until asked for.
           <div className="mt-10">
             <Expandable collapsedHeight={620} moreLabel={`Show all ${partners.length} partners`}>
-              <ul className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3 xl:grid-cols-4">
+              <ul className="pt-list grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3 xl:grid-cols-4">
                 {partners.map((partner) => (
-                  <li key={partner.slug} className="min-w-0">
+                  <li key={partner.slug}>
                     <PartnerTile partner={partner} size="compact" />
                   </li>
                 ))}

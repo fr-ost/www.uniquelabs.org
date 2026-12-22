@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/brand/logo";
 
@@ -13,7 +13,7 @@ export default function NotFound() {
       <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-70" />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[40rem] w-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,107,53,0.16),transparent_62%)] blur-2xl"
+        className="glow-soft pointer-events-none absolute left-1/2 top-1/2 h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 [--glow:var(--color-signal-500)]"
       />
       <div className="container-site relative py-24 text-center">
         <Link href="/" aria-label="Unique Labs home page" className="inline-block">

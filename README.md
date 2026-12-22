@@ -181,7 +181,7 @@ src/app/(site)/         pages
 src/app/og/             generated social share images
 src/components/         UI
 public/images/          images used by the content
-tests/                  unit/ (content) and e2e/
+tests/                  unit/ (content, text contrast) and e2e/ (pages, smoothness)
 docs/                   CONTENT.md, DEPLOYMENT.md, ARCHITECTURE.md, seo/
 .github/workflows/      CI: lint, typecheck, test, build, Playwright
 ```

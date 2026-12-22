@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PointerGlow } from "@/components/motion/pointer-glow";
 import { StageBadge } from "@/components/ui/badges";
@@ -147,24 +147,25 @@ export function ProductCard({
       </div>
 
       <div className={cn("flex flex-1 flex-col", feature ? "p-7 md:p-9" : "p-6", wide && "lg:justify-center lg:p-10")}>
-        {/* On narrow screens a large title needs the full row, so the badge sits above it. */}
-        {feature ? <StageBadge stage={product.stage} className="mb-5 self-start sm:hidden" /> : null}
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-5">
           <ProductLogo logo={product.logo} name={product.name} accent={product.accentColor} size={feature ? "md" : "sm"} />
-          <div className="min-w-0">
+          {/* `min-w-min` keeps words whole: when the longest one has no space beside the badge, the badge moves to the next row. */}
+          <div className={cn("flex-1", feature ? "min-w-0" : "min-w-min")}>
             <h3
               className={cn(
-                "truncate font-display font-medium tracking-[-0.035em] text-ink-50",
+                "font-display font-medium tracking-[-0.035em] break-words text-ink-50",
                 feature ? "text-[1.75rem] leading-tight sm:text-3xl md:text-4xl" : "text-xl",
               )}
             >
               {product.name}
             </h3>
-            <p className="text-eyebrow mt-2 truncate text-ink-400">
-              {[product.category?.name, ...platforms].filter(Boolean).join(" · ") || "Product"}
-            </p>
+            {/* The platform says it best and fits every card; "Browser Extensions · Chrome extension" was always cut off. */}
+            <p className="text-eyebrow mt-2 text-ink-400">{platforms.join(" · ") || product.category?.name || "Product"}</p>
           </div>
-          <StageBadge stage={product.stage} className={cn("ml-auto shrink-0 self-start", feature && "hidden sm:inline-flex")} />
+          {/* On narrow screens a large name needs the full row, so its badge sits above it. */}
+          <span className={cn("flex self-start", feature && "order-first basis-full sm:order-none sm:basis-auto")}>
+            <StageBadge stage={product.stage} />
+          </span>
         </div>
         {product.tagline ? <p className={cn("text-ink-100", feature ? "mt-7 text-lg" : "mt-5")}>{product.tagline}</p> : null}
         <p className={cn("mt-2 text-ink-300", feature ? "text-lede max-w-xl" : "line-clamp-2 text-[0.9375rem]")}>{product.summary}</p>

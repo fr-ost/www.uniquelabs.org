@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, Mail, Plus } from "lucide-react";
 import { PartnerTile } from "@/components/cards/content-cards";
@@ -118,7 +118,7 @@ export default async function ServicePage({ params }: { params: Params }) {
         <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-12 lg:py-16">
           <aside className="hidden lg:col-span-3 lg:block">
             <nav aria-label="On this page" className="sticky top-[calc(var(--header-height)+2.5rem)]">
-              <p className="text-eyebrow text-ink-500">On this page</p>
+              <p className="text-eyebrow text-ink-400">On this page</p>
               <ol className="mt-5 space-y-3 border-l border-white/[0.08]">
                 {toc.map((item, index) => (
                   <li key={item.id}>
@@ -126,7 +126,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                       href={`#${item.id}`}
                       className="-ml-px flex gap-3 border-l border-transparent pl-4 text-sm text-ink-400 transition-colors hover:border-signal-500 hover:text-ink-50"
                     >
-                      <span className="font-mono text-xs text-ink-600">{indexLabel(index + 1)}</span>
+                      <span aria-hidden className="font-mono text-xs text-ink-500">{indexLabel(index + 1)}</span>
                       {item.title}
                     </a>
                   </li>
@@ -240,7 +240,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                       <Link href={`/insights/${post.slug}`} className="font-display text-lg font-medium tracking-[-0.02em] text-ink-50 hover:text-white">
                         {post.title}
                       </Link>
-                      <p className="mt-1 text-sm text-ink-500">
+                      <p className="mt-1 text-sm text-ink-400">
                         {post.author.name}, <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
                       </p>
                     </li>

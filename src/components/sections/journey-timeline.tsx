@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { Reveal } from "@/components/motion/reveal";
@@ -46,14 +46,14 @@ export function JourneyTimeline({ milestones }: { milestones: MilestoneDTO[] }) 
                 as="article"
                 className={cn("pl-10 md:pl-0", right ? "md:col-start-2" : "md:col-start-1 md:text-right")}
               >
-                <p className="text-eyebrow text-ink-500">
+                <p className="text-eyebrow text-ink-400">
                   <span className="text-signal-400">{MILESTONE_KIND_LABELS[milestone.kind]}</span>
-                  <span className="mx-2 text-ink-700">/</span>
+                  <span aria-hidden className="mx-2 text-ink-500">/</span>
                   <time dateTime={milestone.date.slice(0, 10)}>{formatDate(milestone.date, milestone.precision)}</time>
                 </p>
-                <h3 className="mt-4 font-display text-2xl font-medium tracking-[-0.035em] text-ink-50 md:text-3xl">
+                <h2 className="mt-4 font-display text-2xl font-medium tracking-[-0.035em] text-ink-50 md:text-3xl">
                   {milestone.title}
-                </h3>
+                </h2>
                 {milestone.description ? <p className="mt-3 text-ink-300">{milestone.description}</p> : null}
                 {milestone.image ? (
                   <div className={cn("mt-6 overflow-hidden rounded-2xl border border-white/10", right ? "" : "md:ml-auto")}>

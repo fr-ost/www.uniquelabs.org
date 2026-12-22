@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronRight } from "lucide-react";
 
 export function Breadcrumbs({ items }: { items: Array<{ name: string; path: string }> }) {
@@ -10,9 +10,9 @@ export function Breadcrumbs({ items }: { items: Array<{ name: string; path: stri
           {all.map((item, index) => {
             const last = index === all.length - 1;
             return (
-              <li key={item.path} className="flex items-center gap-1.5">
+              <li key={item.path} className="flex max-w-full min-w-0 items-center gap-1.5">
                 {last ? (
-                  <span aria-current="page" className="max-w-[22ch] truncate text-ink-200">
+                  <span aria-current="page" className="truncate text-ink-200">
                     {item.name}
                   </span>
                 ) : (

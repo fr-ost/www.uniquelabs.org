@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/cards/product-card";
 import { Reveal } from "@/components/motion/reveal";
@@ -62,7 +62,7 @@ export default async function ServicesPage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-ink-800 text-ink-50 transition-colors group-hover:text-signal-400">
                       <CapabilityIconView name={page.icon} className="h-5 w-5" />
                     </span>
-                    <span className="font-mono text-[0.6875rem] text-ink-600">{indexLabel(index + 1)}</span>
+                    <span aria-hidden className="font-mono text-[0.6875rem] text-ink-500">{indexLabel(index + 1)}</span>
                   </span>
                   <span className="mt-6 font-display text-lg font-medium tracking-[-0.02em] text-ink-50">{page.name}</span>
                   <span className="mt-2 text-sm text-ink-300">{page.summary}</span>
@@ -108,7 +108,7 @@ export default async function ServicesPage() {
                     ) : null}
                     {capability.products.length > 0 ? (
                       <div className="mt-8">
-                        <p className="text-eyebrow text-ink-500">Related products</p>
+                        <p className="text-eyebrow text-ink-400">Related products</p>
                         <ul className="mt-3 flex flex-wrap gap-2">
                           {capability.products.map((product) => (
                             <li key={product.slug}>

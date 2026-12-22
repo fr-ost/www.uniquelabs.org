@@ -9,25 +9,48 @@ import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode
  * - After hydration, elements that are still below the fold are hidden and
  *   revealed as they enter the viewport. Elements already on screen are left
  *   untouched, so nothing flickers.
+ * - Somebody who scrolls quickly gets the content at once. An entrance takes
+ *   longer than it then takes to cross the screen, so all they would see is
+ *   empty space that fills in behind them.
  * - Reduced-motion users never see the effect (see globals.css).
  */
 
 let revealObserver: IntersectionObserver | null = null;
 let startObserver: IntersectionObserver | null = null;
 
+/** How much of an element must be on screen before its entrance starts. */
+const VISIBLE_PART = 0.12;
+/** From this speed on (screens per second) content appears without an entrance. */
+const QUICK = 2;
+
+let lastY = 0;
+let lastTime = 0;
+let quick = false;
+
+/** Updates `quick` from the distance scrolled since the observer last reported. */
+function measureSpeed(time: number) {
+  const elapsed = time - lastTime;
+  if (elapsed <= 0) return;
+  const screens = Math.abs(window.scrollY - lastY) / window.innerHeight;
+  // After a pause the distance says nothing about the speed right now.
+  quick = elapsed < 400 && (screens / elapsed) * 1000 > QUICK;
+  lastY = window.scrollY;
+  lastTime = time;
+}
+
 /** Reveals hidden elements as they scroll into view. */
 function getRevealObserver() {
   revealObserver ??= new IntersectionObserver(
     (entries) => {
+      if (entries[0]) measureSpeed(entries[0].time);
       for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const el = entry.target as HTMLElement;
-          el.dataset.reveal = "visible";
-          revealObserver?.unobserve(el);
-        }
+        if (!entry.isIntersecting || (!quick && entry.intersectionRatio < VISIBLE_PART)) continue;
+        const el = entry.target as HTMLElement;
+        el.dataset.reveal = quick ? "shown" : "visible";
+        revealObserver?.unobserve(el);
       }
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    { threshold: [0, VISIBLE_PART] },
   );
   return revealObserver;
 }
@@ -49,7 +72,7 @@ function getStartObserver() {
         getRevealObserver().observe(el);
       }
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0 },
+    { threshold: 0 },
   );
   return startObserver;
 }

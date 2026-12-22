@@ -157,7 +157,7 @@ export default async function HomePage() {
           />
           <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 lg:gap-10">
             <Reveal className="lg:col-span-8 lg:col-start-4">
-              <p className="text-display-sm text-ink-500">
+              <p className="text-display-sm text-ink-400">
                 <span className="text-ink-50">{introLead}</span> {introRest}
               </p>
               <div className="mt-10">
@@ -201,7 +201,7 @@ export default async function HomePage() {
           <PauseOffscreen />
           <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 h-[40rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 animate-glow-pulse rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.10),transparent)]"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-[40rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.08),transparent)]"
           />
           <div className="container-site relative">
             <SectionHeader
@@ -213,7 +213,7 @@ export default async function HomePage() {
             />
           </div>
 
-          <Reveal kind="fade" className="relative mt-14 space-y-3 md:mt-20 md:space-y-4">
+          <Reveal kind="fade" className="marquee-group mt-14 space-y-3 md:mt-20 md:space-y-4">
             {partnerRows.map((row, index) => (
               <Marquee
                 key={index}

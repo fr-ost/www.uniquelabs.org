@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Download } from "lucide-react";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { KeyFacts } from "@/components/sections/key-facts";
@@ -64,7 +64,7 @@ export default async function PressPage() {
               About {company.name}
             </h2>
             <p className="text-lede mt-5 text-ink-300">{facts.boilerplate}</p>
-            <p className="mt-5 text-sm text-ink-500">You are welcome to quote this paragraph as written.</p>
+            <p className="mt-5 text-sm text-ink-400">You are welcome to quote this paragraph as written.</p>
           </div>
           <div className="lg:col-span-7">
             <KeyFacts facts={facts} />
@@ -103,7 +103,7 @@ export default async function PressPage() {
               <a href={file.href} download className="surface-card flex items-center justify-between gap-4 p-5 transition-colors hover:border-white/20">
                 <span>
                   <span className="block text-ink-100">{file.label}</span>
-                  <span className="block text-sm text-ink-500">{file.detail}</span>
+                  <span className="block text-sm text-ink-400">{file.detail}</span>
                 </span>
                 <Download aria-hidden className="h-4 w-4 shrink-0 text-ink-400" />
               </a>
@@ -123,7 +123,7 @@ export default async function PressPage() {
               <div className="p-5">
                 <p className="text-ink-100">{colour.name}</p>
                 <p className="font-mono text-sm text-ink-400">{colour.hex}</p>
-                <p className="mt-2 text-sm text-ink-500">{colour.use}</p>
+                <p className="mt-2 text-sm text-ink-400">{colour.use}</p>
               </div>
             </li>
           ))}

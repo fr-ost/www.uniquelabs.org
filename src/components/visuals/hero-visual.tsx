@@ -103,7 +103,7 @@ export function HeroVisual({ labels, annotations = true }: { labels: [string, st
   return (
     <div ref={ref} className="relative aspect-[600/640] w-full select-none" aria-hidden>
       {/* Ambient light behind the signal dot (a plain gradient: no blur filter) */}
-      <div data-depth="-18" className="absolute inset-0 will-change-transform">
+      <div data-depth="-18" className="absolute inset-0">
         <div
           className="absolute animate-fade-in rounded-full bg-[radial-gradient(closest-side,rgba(255,107,53,0.30),rgba(255,107,53,0.12)_42%,rgba(255,107,53,0.03)_72%,transparent)] [animation-delay:600ms]"
           style={{
@@ -115,7 +115,7 @@ export function HeroVisual({ labels, annotations = true }: { labels: [string, st
         />
       </div>
 
-      <div data-depth="9" className="absolute inset-0 will-change-transform">
+      <div data-depth="9" className="absolute inset-0">
       <svg viewBox="0 0 600 640" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
         <defs>
           <linearGradient id="hv-mark" x1="0" y1="0" x2="0" y2="1">
@@ -241,7 +241,7 @@ export function HeroVisual({ labels, annotations = true }: { labels: [string, st
       </div>
 
       {/* Annotation labels (HTML for crisp mono type) */}
-      <div data-depth="4" className={annotations ? "pointer-events-none absolute inset-0 hidden will-change-transform whitespace-nowrap font-mono text-[10px] uppercase leading-none tracking-[0.16em] text-ink-300 sm:block" : "hidden"}>
+      <div data-depth="4" className={annotations ? "pointer-events-none absolute inset-0 hidden whitespace-nowrap font-mono text-[10px] uppercase leading-none tracking-[0.16em] text-ink-300 sm:block" : "hidden"}>
         <span
           className="absolute -translate-y-1/2 animate-fade-in [animation-delay:1700ms]"
           style={{ left: `${((RIGHT_X + 32) / 600) * 100}%`, top: `${(150 / 640) * 100}%` }}

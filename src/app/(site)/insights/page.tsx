@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
 import { PageHero } from "@/components/ui/section";
@@ -53,7 +53,7 @@ export default async function InsightsPage() {
             {posts.map((post) => (
               <li key={post.slug}>
                 <article className="grid grid-cols-1 gap-3 py-8 md:grid-cols-12 md:gap-8">
-                  <div className="text-sm text-ink-500 md:col-span-3">
+                  <div className="text-sm text-ink-400 md:col-span-3">
                     <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
                     <span aria-hidden> · </span>
                     {post.readingMinutes} min read
@@ -66,7 +66,7 @@ export default async function InsightsPage() {
                       </Link>
                     </h2>
                     <p className="mt-3 max-w-3xl text-ink-300">{post.description}</p>
-                    <p className="mt-3 text-sm text-ink-500">By {post.author.name}</p>
+                    <p className="mt-3 text-sm text-ink-400">By {post.author.name}</p>
                   </div>
                 </article>
               </li>

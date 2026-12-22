@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { PartnerMark } from "@/components/cards/content-cards";
@@ -100,7 +100,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 <dl className="grid grid-cols-1 gap-4 self-end sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1">
                   {meta.map((item) => (
                     <div key={item.label} className="surface-card p-5">
-                      <dt className="text-eyebrow text-ink-500">{item.label}</dt>
+                      <dt className="text-eyebrow text-ink-400">{item.label}</dt>
                       <dd className="mt-2 text-ink-100">{item.value}</dd>
                     </div>
                   ))}
@@ -263,7 +263,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
                   <Link href={`/projects/${item.slug}`} className="group flex items-center justify-between gap-6 py-5">
                     <span>
                       <span className="block font-display text-lg font-medium tracking-[-0.02em] text-ink-100 group-hover:text-white">{item.title}</span>
-                      <span className="block text-sm text-ink-500">{[item.client, item.services[0]].filter(Boolean).join(" · ")}</span>
+                      <span className="block text-sm text-ink-400">{[item.client, item.services[0]].filter(Boolean).join(" · ")}</span>
                     </span>
                     <span aria-hidden className="text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal-500">
                       →

@@ -104,13 +104,13 @@ export default async function AboutPage() {
         aside={
           <dl className="surface-card grid grid-cols-2 gap-x-6 gap-y-7 p-6 md:p-7">
             {firstYear ? (
-              <div className="flex flex-col-reverse">
+              <div className="flex flex-col-reverse justify-end">
                 <dt className="text-eyebrow mt-3 text-ink-400">Started</dt>
                 <dd className="font-display text-3xl tracking-[-0.04em] text-ink-50 tabular">{firstYear}</dd>
               </div>
             ) : null}
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
+              <div key={stat.label} className="flex flex-col-reverse justify-end">
                 <dt className="text-eyebrow mt-3 text-ink-400">{stat.label}</dt>
                 <dd className="font-display text-3xl tracking-[-0.04em] text-ink-50">
                   <StatNumber value={stat.value} />
@@ -137,7 +137,7 @@ export default async function AboutPage() {
         <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-12 lg:py-16">
           <aside className="hidden lg:col-span-3 lg:block">
             <nav aria-label="On this page" className="sticky top-[calc(var(--header-height)+2.5rem)]">
-              <p className="text-eyebrow text-ink-500">On this page</p>
+              <p className="text-eyebrow text-ink-400">On this page</p>
               <ol className="mt-5 space-y-3 border-l border-white/[0.08]">
                 {toc.map((item, index) => (
                   <li key={item.id}>
@@ -145,7 +145,7 @@ export default async function AboutPage() {
                       href={`#${item.id}`}
                       className="-ml-px flex gap-3 border-l border-transparent pl-4 text-sm text-ink-400 transition-colors hover:border-signal-500 hover:text-ink-50"
                     >
-                      <span className="font-mono text-xs text-ink-600">{indexLabel(index + 1)}</span>
+                      <span aria-hidden className="font-mono text-xs text-ink-500">{indexLabel(index + 1)}</span>
                       {item.title}
                     </a>
                   </li>
@@ -177,7 +177,7 @@ export default async function AboutPage() {
                   ) : null}
                   {company.vision ? (
                     <Reveal delay={100} className="relative overflow-hidden rounded-[var(--radius-card)] bg-signal-500 p-7 text-ink-950 md:p-8">
-                      <p className="text-eyebrow text-ink-950/70">Our vision</p>
+                      <p className="text-eyebrow text-ink-950/75">Our vision</p>
                       <p className="mt-6 font-display text-2xl leading-snug tracking-[-0.03em]">{company.vision}</p>
                     </Reveal>
                   ) : null}

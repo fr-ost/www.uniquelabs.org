@@ -31,6 +31,12 @@ test.describe("public website", () => {
       await expect(page.locator("footer")).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);
+      // One main heading, and no skipped levels below it.
+      const levels = await page.locator("h1, h2, h3, h4, h5, h6").evaluateAll((all) => all.map((el) => Number(el.localName[1])));
+      expect(levels.filter((level) => level === 1)).toHaveLength(1);
+      levels.forEach((level, i) => {
+        if (i > 0) expect(level, `heading ${i + 1} of ${levels.join(" ")}`).toBeLessThanOrEqual(levels[i - 1]! + 1);
+      });
       expect(errors).toEqual([]);
     });
   }
@@ -44,6 +50,9 @@ test.describe("public website", () => {
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+    // Chrome prints a warning in every visitor's console for names it does not know.
+    expect(headers["permissions-policy"]).toContain("camera=()");
+    expect(headers["permissions-policy"]).not.toMatch(/browsing-topics|interest-cohort/);
   });
 
   test("returns a real 404 for unknown pages and items", async ({ page }) => {

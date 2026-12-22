@@ -145,6 +145,9 @@ Rules for content edits:
 - Give `width` and `height` (pixels) for logos; covers and screenshots fill
   their frames and don't need them.
 - Always add `alt` text describing the image.
+- To replace a picture, save the new one under a **new file name** and update
+  the reference. Browsers keep pictures they already have, so a changed file
+  with the old name can keep showing the old picture for a while.
 
 ## Checking your changes
 

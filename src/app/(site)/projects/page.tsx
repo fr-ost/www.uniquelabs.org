@@ -46,11 +46,11 @@ export default async function ProjectsPage() {
           projects.length > 0 ? (
             <dl className="grid grid-cols-2 gap-4">
               <div className="surface-card p-5">
-                <dt className="text-eyebrow text-ink-500">Projects</dt>
+                <dt className="text-eyebrow text-ink-400">Projects</dt>
                 <dd className="tabular mt-3 font-display text-4xl tracking-[-0.05em] text-ink-50">{projects.length}</dd>
               </div>
               <div className="surface-card p-5">
-                <dt className="text-eyebrow text-ink-500">Completed</dt>
+                <dt className="text-eyebrow text-ink-400">Completed</dt>
                 <dd className="tabular mt-3 font-display text-4xl tracking-[-0.05em] text-ink-50">{completed}</dd>
               </div>
             </dl>

@@ -4,7 +4,7 @@ import { cn, formatDate } from "@/lib/utils";
 export function LastUpdated({ date, label = "Last updated", className }: { date: string | null | undefined; label?: string; className?: string }) {
   if (!date) return null;
   return (
-    <p className={cn("text-sm text-ink-500", className)}>
+    <p className={cn("text-sm text-ink-400", className)}>
       {label} <time dateTime={date}>{formatDate(date, "DAY")}</time>
     </p>
   );

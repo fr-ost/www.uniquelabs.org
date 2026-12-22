@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PointerGlow } from "@/components/motion/pointer-glow";
 import { CapabilityIconView } from "@/components/visuals/capability-icon";
@@ -52,7 +52,7 @@ export function CollaborationCard({
               <span className="text-ink-600" aria-hidden>
                 ·
               </span>
-              <span className="whitespace-nowrap text-ink-500">
+              <span className="whitespace-nowrap text-ink-400">
                 {formatDate(collaboration.date.date, collaboration.date.precision, "short")}
               </span>
             </>
@@ -206,7 +206,7 @@ export function CapabilityCard({ capability, index }: { capability: CapabilityDT
         <span className="cap-icon">
           <CapabilityIconView name={capability.icon} className="h-5 w-5" />
         </span>
-        <span className="text-eyebrow text-ink-500">{String(index + 1).padStart(2, "0")}</span>
+        <span aria-hidden className="text-eyebrow text-ink-500">{String(index + 1).padStart(2, "0")}</span>
       </div>
       <h3 className="mt-8 font-display text-xl font-medium tracking-[-0.03em] text-ink-50">{capability.title}</h3>
       <p className="mt-3 text-[0.9375rem] text-ink-300">{capability.summary}</p>

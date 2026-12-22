@@ -23,6 +23,16 @@ const config = [
       ],
     },
   },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/link.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { name: "next/link", message: "Use @/components/ui/link: next/link downloads every linked page as soon as it scrolls into view." },
+      ],
+    },
+  },
 ];
 
 export default config;

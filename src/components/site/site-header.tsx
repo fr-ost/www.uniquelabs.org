@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
@@ -72,7 +72,17 @@ function CompanyMenu({ group, pathname }: { group: NavGroup; pathname: string })
   };
 
   return (
-    <div ref={wrapper} className="relative" onPointerEnter={hoverOpen} onPointerLeave={hoverClose}>
+    <div
+      ref={wrapper}
+      className="relative"
+      onPointerEnter={hoverOpen}
+      onPointerLeave={hoverClose}
+      onBlur={(event) => {
+        // Tabbing past the last link closes the menu, like a click elsewhere does.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setOpen(false);
+      }}
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -238,6 +248,20 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // While the menu is open, everything behind it (and the "Skip to content"
+    // link that leads there) is out of reach for the keyboard and for screen
+    // readers. The top bar with the close button stays usable.
+    const behind = document.querySelectorAll<HTMLElement>('#main, #main ~ footer, a[href="#main"]');
+    behind.forEach((element) => {
+      element.inert = true;
+    });
+    // The menu only exists below the `md` breakpoint. Turning a tablet sideways
+    // used to hide it while the page stayed locked, so it closes instead.
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const onWide = () => {
+      if (wide.matches) setOpen(false);
+    };
+    wide.addEventListener("change", onWide);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -247,6 +271,10 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      behind.forEach((element) => {
+        element.inert = false;
+      });
+      wide.removeEventListener("change", onWide);
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -260,7 +288,7 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
         className={cn(
           "fixed inset-x-0 top-0 z-50 h-[var(--header-height)] transition-[background-color,border-color] duration-500",
           scrolled || open
-            ? "border-b border-white/[0.07] bg-ink-950/80 backdrop-blur-md"
+            ? "border-b border-white/[0.07] bg-ink-950"
             : "border-b border-transparent",
         )}
       >
@@ -278,7 +306,7 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
                 "group relative hidden h-10 items-center gap-2 overflow-hidden rounded-full px-4 text-sm font-medium transition-[background-color,color,transform] duration-300 active:scale-[0.98] md:inline-flex",
                 "before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:w-[50%] before:-translate-x-[160%] before:skew-x-[-22deg] before:bg-[linear-gradient(90deg,transparent,rgba(255,107,53,0.42),transparent)] before:transition-transform before:duration-[1100ms] before:ease-[var(--ease-out-expo)] hover:before:translate-x-[320%]",
                 isActive(pathname, "/contact")
-                  ? "bg-signal-500 text-white"
+                  ? "bg-signal-500 text-ink-950"
                   : "bg-ink-50 text-ink-950 shadow-[0_8px_30px_-10px_rgba(255,107,53,0.65)] hover:bg-white",
               )}
             >
@@ -317,7 +345,6 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
       <div
         id="mobile-menu"
         role="dialog"
-        aria-modal="true"
         aria-label="Site navigation"
         hidden={!open}
         className="fixed inset-0 z-40 md:hidden"
@@ -345,7 +372,7 @@ export function SiteHeader({ companyName, socials }: { companyName: string; soci
                 );
               })}
             </ul>
-            <p className="text-eyebrow mt-6 text-ink-500">Company</p>
+            <p className="text-eyebrow mt-6 text-ink-400">Company</p>
             <ul className="mt-3 grid grid-cols-2 gap-2">
               {COMPANY_NAV.map((item) => (
                 <li key={item.href}>

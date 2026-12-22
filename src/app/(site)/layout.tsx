@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { PagePrefetch } from "@/components/site/page-prefetch";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { SmoothAnchors } from "@/components/site/smooth-anchors";
 import { getCompany, getSettings, getSocialLinks, publishedInsights, publishedProjects } from "@/lib/content/public";
 import { isIndexable, siteUrl } from "@/lib/env";
 
@@ -43,6 +45,8 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
   return (
     <>
+      <PagePrefetch />
+      <SmoothAnchors />
       <div aria-hidden className="scroll-progress" />
       <a
         href="#main"

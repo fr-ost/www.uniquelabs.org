@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { PartnerMark } from "@/components/cards/content-cards";
@@ -79,7 +79,7 @@ export default async function PartnershipPage({ params }: { params: Params }) {
               </div>
               {collaboration.partners.length > 0 ? (
                 <aside className="lg:col-span-4">
-                  <p className="text-eyebrow text-ink-500">{collaboration.partners.length > 1 ? "Partners" : "Partner"}</p>
+                  <p className="text-eyebrow text-ink-400">{collaboration.partners.length > 1 ? "Partners" : "Partner"}</p>
                   <ul className="mt-4 space-y-3">
                     {collaboration.partners.map((partner) => (
                       <li key={partner.slug} className="surface-card flex items-center gap-4 p-4">
@@ -148,7 +148,7 @@ export default async function PartnershipPage({ params }: { params: Params }) {
                   <Link href={`/partnerships/${item.slug}`} className="group flex items-center justify-between gap-6 py-5">
                     <span>
                       <span className="block font-display text-lg font-medium tracking-[-0.02em] text-ink-100 group-hover:text-white">{item.title}</span>
-                      <span className="block text-sm text-ink-500">
+                      <span className="block text-sm text-ink-400">
                         {COLLABORATION_CATEGORY_LABELS[item.category]}
                         {item.date ? ` · ${formatDate(item.date.date, item.date.precision, "short")}` : ""}
                       </span>

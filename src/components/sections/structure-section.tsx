@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Users } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionHeader } from "@/components/ui/section";
@@ -32,7 +32,7 @@ export function StructureSection({ departments, intro, index }: { departments: D
                 <div className="mt-auto flex items-center justify-between gap-4 border-t border-white/[0.07] pt-5 text-sm">
                   {department.lead ? (
                     <span className="min-w-0">
-                      <span className="block text-xs text-ink-500">Led by</span>
+                      <span className="block text-xs text-ink-400">Led by</span>
                       {department.lead.hasProfilePage ? (
                         <Link href={`/team/${department.lead.slug}`} className="block truncate text-ink-100 hover:text-white">
                           {department.lead.name}

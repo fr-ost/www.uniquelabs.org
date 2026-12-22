@@ -45,6 +45,7 @@ export default async function ProductsPage() {
       />
 
       <section className="container-site py-14 md:py-20" aria-label="Product directory">
+        <h2 className="sr-only">All products</h2>
         {products.length === 0 ? (
           <EmptyState
             title="No products published yet"

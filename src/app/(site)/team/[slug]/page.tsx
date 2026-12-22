@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { ProductLogo } from "@/components/cards/product-card";
@@ -125,13 +125,13 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
               <dl className="mt-10 grid grid-cols-1 gap-6 border-t border-white/[0.08] pt-8 sm:grid-cols-2">
                 {member.joined ? (
                   <div>
-                    <dt className="text-eyebrow text-ink-500">Joined</dt>
+                    <dt className="text-eyebrow text-ink-400">Joined</dt>
                     <dd className="mt-2 text-ink-100">{formatDate(member.joined.date, member.joined.precision)}</dd>
                   </div>
                 ) : null}
                 {member.focusAreas.length > 0 ? (
                   <div className="sm:col-span-2">
-                    <dt className="text-eyebrow text-ink-500">Focus areas</dt>
+                    <dt className="text-eyebrow text-ink-400">Focus areas</dt>
                     <dd className="mt-3 flex flex-wrap gap-2">
                       {member.focusAreas.map((item) => (
                         <span key={item} className="rounded-full border border-white/10 px-3 py-1 text-sm text-ink-200">
@@ -143,7 +143,7 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
                 ) : null}
                 {member.responsibilities.length > 0 ? (
                   <div className="sm:col-span-2">
-                    <dt className="text-eyebrow text-ink-500">Responsibilities</dt>
+                    <dt className="text-eyebrow text-ink-400">Responsibilities</dt>
                     <dd className="mt-3">
                       <ul className="space-y-2">
                         {member.responsibilities.map((item) => (
@@ -160,7 +160,7 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
 
               {developed.length > 0 ? (
                 <section aria-labelledby="developed-title" className="mt-10 border-t border-white/[0.08] pt-8">
-                  <h2 id="developed-title" className="text-eyebrow text-ink-500">
+                  <h2 id="developed-title" className="text-eyebrow text-ink-400">
                     Products developed
                   </h2>
                   <p className="mt-3 text-ink-300">

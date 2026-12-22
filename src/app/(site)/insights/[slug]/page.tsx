@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ClosingCta } from "@/components/sections/shared-sections";
@@ -63,7 +63,7 @@ export default async function InsightPage({ params }: { params: Params }) {
           aside={
             <dl className="surface-card grid grid-cols-1 gap-5 p-6 text-sm">
               <div>
-                <dt className="text-eyebrow text-ink-500">Written by</dt>
+                <dt className="text-eyebrow text-ink-400">Written by</dt>
                 <dd className="mt-2 text-ink-100">
                   {authorPath ? (
                     <Link href={authorPath} className="underline decoration-signal-500/60 underline-offset-4 hover:text-white">
@@ -76,21 +76,21 @@ export default async function InsightPage({ params }: { params: Params }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-eyebrow text-ink-500">Published</dt>
+                <dt className="text-eyebrow text-ink-400">Published</dt>
                 <dd className="mt-2 text-ink-100">
                   <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
                 </dd>
               </div>
               {post.dateModified !== post.datePublished ? (
                 <div>
-                  <dt className="text-eyebrow text-ink-500">Last updated</dt>
+                  <dt className="text-eyebrow text-ink-400">Last updated</dt>
                   <dd className="mt-2 text-ink-100">
                     <time dateTime={post.dateModified}>{formatDate(post.dateModified, "DAY")}</time>
                   </dd>
                 </div>
               ) : null}
               <div>
-                <dt className="text-eyebrow text-ink-500">Reading time</dt>
+                <dt className="text-eyebrow text-ink-400">Reading time</dt>
                 <dd className="mt-2 text-ink-100">{post.readingMinutes} min</dd>
               </div>
             </dl>
@@ -101,7 +101,7 @@ export default async function InsightPage({ params }: { params: Params }) {
           {post.toc.length >= TOC_MIN_SECTIONS ? (
             <aside className="hidden lg:col-span-3 lg:block">
               <nav aria-label="On this page" className="sticky top-[calc(var(--header-height)+2.5rem)]">
-                <p className="text-eyebrow text-ink-500">On this page</p>
+                <p className="text-eyebrow text-ink-400">On this page</p>
                 <ol className="mt-5 space-y-3 border-l border-white/[0.08]">
                   {post.toc.map((item) => (
                     <li key={item.id}>

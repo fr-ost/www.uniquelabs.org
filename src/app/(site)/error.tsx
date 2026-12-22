@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useEffect } from "react";
 import { LogoMark } from "@/components/brand/logo";
 
@@ -19,7 +19,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
         <p className="mx-auto mt-5 max-w-md text-ink-300">
           This is on us, not you. Please try again. If it keeps happening, let us know.
         </p>
-        {error.digest ? <p className="mt-4 font-mono text-xs text-ink-500">Reference: {error.digest}</p> : null}
+        {error.digest ? <p className="mt-4 font-mono text-xs text-ink-400">Reference: {error.digest}</p> : null}
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button
             type="button"

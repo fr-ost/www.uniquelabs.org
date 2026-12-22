@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { CompanyFactsDTO } from "@/lib/content/types";
 import { formatDate } from "@/lib/utils";
 

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
@@ -118,11 +117,10 @@ export function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden border-b border-white/[0.07] pt-[calc(var(--header-height)+3.5rem)] pb-16 md:pt-[calc(var(--header-height)+6rem)] md:pb-24">
-      <PauseOffscreen />
       <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-60" />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10%] h-[36rem] w-[36rem] animate-glow-pulse rounded-full bg-[radial-gradient(circle,rgba(255,107,53,0.16),transparent_66%)]"
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(255,107,53,0.13),transparent_66%)]"
       />
       <div className="container-site relative">
         {breadcrumbs ? (

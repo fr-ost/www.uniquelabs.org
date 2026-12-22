@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Fragment } from "react";
 import { ArrowRight } from "lucide-react";
 import { StatNumber } from "@/components/ui/stat-number";
@@ -133,7 +133,7 @@ export function HomeHero({
         <div className="container-site relative pb-12 md:pb-14">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/[0.08] pt-8 md:grid-cols-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
+              <div key={stat.label} className="flex flex-col-reverse justify-end">
                 <dt className="text-eyebrow mt-3 text-ink-400">{stat.label}</dt>
                 <dd className="font-display text-4xl font-medium tracking-[-0.05em] text-ink-50 md:text-5xl">
                   <StatNumber value={stat.value} />

@@ -20,8 +20,10 @@
   --color-ink-750: #1e1e24;
   --color-ink-700: #26262d;
   --color-ink-600: #34343c;
+  /* 500 and darker: lines, icons and decoration only. 400 is the darkest grey
+     that is still easy to read (at least 4.5:1 on every surface up to 800). */
   --color-ink-500: #4b4b55;
-  --color-ink-400: #6e6e79;
+  --color-ink-400: #80808b;
   --color-ink-300: #9c9ca6;
   --color-ink-200: #c5c5cc;
   --color-ink-100: #e6e6ea;
@@ -68,14 +70,11 @@
   --animate-fade-in: fade-in 1.2s var(--ease-out-expo) both;
   --animate-draw: draw 2.2s var(--ease-out-expo) both;
   --animate-orbit: orbit 28s linear infinite;
-  --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
-  --animate-marquee: marquee 40s linear infinite;
   --animate-word-rise: word-rise 1.15s var(--ease-out-expo) both;
-  --animate-aurora: aurora 22s ease-in-out infinite alternate;
-  --animate-float: float 8s ease-in-out infinite;
-  --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  /* Four pulses, then it rests. The orbiting dot moves at the other end of the
+     hero, and while both move the browser redraws everything between them. */
+  --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) 4;
   --animate-slide-down: slide-down 0.45s var(--ease-out-expo) both;
-  --animate-glow-pulse: glow-pulse 5s ease-in-out infinite;
 
   /* Transform only: text is visible from the first paint and only slides
      into place. Motion is removed entirely for reduced-motion users (see the
@@ -109,48 +108,12 @@
       transform: rotate(360deg);
     }
   }
-  @keyframes pulse-soft {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.08);
-    }
-  }
   @keyframes word-rise {
     from {
       transform: translate3d(0, 0.18em, 0);
     }
     to {
       transform: none;
-    }
-  }
-  @keyframes marquee {
-    to {
-      transform: translate3d(-50%, 0, 0);
-    }
-  }
-  @keyframes aurora {
-    0% {
-      transform: translate3d(-6%, -4%, 0) scale(1) rotate(0deg);
-    }
-    50% {
-      transform: translate3d(5%, 6%, 0) scale(1.18) rotate(22deg);
-    }
-    100% {
-      transform: translate3d(9%, -3%, 0) scale(0.94) rotate(-12deg);
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(0, -12px, 0);
     }
   }
   @keyframes ping-slow {
@@ -168,15 +131,6 @@
     to {
       opacity: 1;
       transform: none;
-    }
-  }
-  @keyframes glow-pulse {
-    0%,
-    100% {
-      opacity: 0.55;
-    }
-    50% {
-      opacity: 1;
     }
   }
 }
@@ -200,16 +154,13 @@
     scroll-padding-top: calc(var(--header-height) + 1.5rem);
   }
 
-  /* Same-page links glide to their target. Scrolling itself is the browser's
-     own (it runs off the main thread, so it stays smooth while the page works). */
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
+  /* No `scroll-behavior: smooth` here: it would also slow down the Back button,
+     searching in the page and the Tab key. See components/site/smooth-anchors.tsx. */
 
   body {
-    min-height: 100dvh;
+    /* svh, not dvh: dvh changes while the phone's address bar slides away, and
+       would re-lay out the page in the middle of a scroll. */
+    min-height: 100svh;
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01", "ss03";
     line-height: 1.6;
@@ -481,24 +432,26 @@
     left: 0;
     border-radius: 9999px;
   }
+  /* The discs end where their gradient ends: a transparent rim would still
+     have to be blended on every frame. */
   .glow-card__fill > i {
-    width: 840px;
-    height: 840px;
-    margin: -420px 0 0 -420px;
+    width: 504px;
+    height: 504px;
+    margin: -252px 0 0 -252px;
     background: radial-gradient(
       closest-side,
       color-mix(in oklab, var(--card-accent, var(--color-signal-500)) 22%, transparent),
-      transparent 60%
+      transparent
     );
   }
   .glow-card__ring > i {
-    width: 600px;
-    height: 600px;
-    margin: -300px 0 0 -300px;
+    width: 408px;
+    height: 408px;
+    margin: -204px 0 0 -204px;
     background: radial-gradient(
       closest-side,
       color-mix(in oklab, var(--card-accent, var(--color-signal-400)) 80%, white),
-      transparent 68%
+      transparent
     );
   }
   @media (hover: hover) and (pointer: fine) {
@@ -538,11 +491,11 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 1280px;
-    height: 1280px;
-    margin: -640px 0 0 -640px;
+    width: 794px;
+    height: 794px;
+    margin: -397px 0 0 -397px;
     border-radius: 9999px;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), rgba(255, 107, 53, 0.05) 35%, transparent 62%);
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), rgba(255, 107, 53, 0.05) 56.5%, transparent);
   }
   .spotlight[data-on] {
     opacity: 1;
@@ -551,14 +504,55 @@
     will-change: transform;
   }
 
+  /* Warm and violet light behind the home hero. One still background, painted
+     once together with the section. It used to be three screen-sized discs
+     that drifted slowly: the browser then had to blend every layer of the hero
+     again on every frame, and slower graphics chips dropped to 30 to 40 frames
+     a second while scrolling or moving the mouse. */
+  .aurora {
+    background-image:
+      linear-gradient(to bottom, transparent 55%, var(--color-ink-950)),
+      radial-gradient(circle 31.5vmax at calc(-15% + 32vmax) calc(-30% + 33.3vmax), rgba(255, 107, 53, 0.3), transparent),
+      radial-gradient(circle 31vmax at calc(125% - 28vmax) calc(-10% + 34.6vmax), rgba(139, 92, 246, 0.24), transparent),
+      radial-gradient(circle 26.5vmax at calc(15% + 34.4vmax) calc(145% - 29.5vmax), rgba(255, 181, 71, 0.16), transparent);
+  }
+
+  /* A soft light with the brightness curve of a blurred disc, drawn as a plain
+     gradient: a real blur filter this size cost about 200 ms of drawing before
+     the page could appear. `--glow` is its colour. */
+  .glow-soft {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--glow) 14.8%, transparent),
+      color-mix(in srgb, var(--glow) 13%, transparent) 20%,
+      color-mix(in srgb, var(--glow) 8.8%, transparent) 40%,
+      color-mix(in srgb, var(--glow) 4.3%, transparent) 60%,
+      color-mix(in srgb, var(--glow) 1.1%, transparent) 80%,
+      transparent
+    );
+  }
+
+  /* The hero drawing (see components/visuals/hero-visual.tsx) follows the
+     pointer and draws itself in. Both are for devices with a mouse: phones
+     never use the parallax layers, and the drawing sits below the first screen
+     there, so animating it would only slow the page down while it starts. */
+  @media (hover: hover) and (pointer: fine) {
+    [data-depth] {
+      will-change: transform;
+    }
+  }
+  @media not all and (hover: hover) and (pointer: fine) {
+    .animate-draw {
+      animation: none;
+    }
+  }
+
   /* Looping decoration is paused while its section is off screen
      (see components/motion/pause-offscreen.tsx). */
   /* The looping classes are listed one by one on purpose: a catch-all
      (`[data-offscreen] *`) would make the browser re-check every element in
      the section each time it enters or leaves the screen. */
   [data-offscreen] .marquee__strip,
-  [data-offscreen] .animate-aurora,
-  [data-offscreen] .animate-glow-pulse,
   [data-offscreen] .animate-orbit,
   [data-offscreen] .animate-ping-slow {
     animation-play-state: paused;
@@ -602,11 +596,28 @@
      repeated hundreds of times: long utility lists would be sent twice per
      card (HTML and React data). .pt-c is the compact grid card, .pt-d the
      larger card. */
+  /* The long partner list starts folded. The browser skips laying out tiles
+     nobody can see yet and keeps this much room for each of them. */
+  .pt-list > li {
+    @apply min-w-0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 4.25rem;
+  }
+  @media (min-width: 40rem) {
+    .pt-list > li {
+      contain-intrinsic-size: auto 81px;
+    }
+  }
+  /* Drawn inside the tile: the skipping above cuts off anything outside it. */
+  .pt-list .pt-c:focus-visible {
+    outline-offset: -2px;
+    border-radius: var(--radius-xl);
+  }
   .pt {
     @apply flex h-full items-center transition-colors duration-300;
   }
   .pt-c {
-    @apply gap-2.5 rounded-xl border border-white/[0.07] p-2.5 hover:border-white/20 hover:bg-white/[0.04] sm:gap-3 sm:p-3;
+    @apply gap-2 rounded-xl border border-white/[0.07] p-2 hover:border-white/20 hover:bg-white/[0.04] min-[360px]:gap-2.5 min-[360px]:p-2.5 sm:gap-3 sm:p-3;
   }
   .pt-d {
     @apply surface-card gap-4 p-5 hover:border-white/20;
@@ -615,7 +626,7 @@
     @apply relative flex shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-ink-800 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.06];
   }
   .pt-c .pt-logo {
-    @apply h-9 w-9 rounded-lg sm:h-10 sm:w-10;
+    @apply h-8 w-8 rounded-lg min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10;
   }
   .pt-d .pt-logo {
     @apply h-14 w-14 rounded-xl;
@@ -627,13 +638,14 @@
     @apply min-w-0 flex-1;
   }
   .pt-name {
-    @apply block truncate font-display font-medium tracking-[-0.02em] text-ink-50;
+    @apply font-display font-medium tracking-[-0.02em] text-ink-50;
   }
+  /* Two lines rather than "World of…": on a phone the card is only 150px wide. */
   .pt-c .pt-name {
-    @apply text-sm sm:text-[0.9375rem];
+    @apply line-clamp-2 text-[0.8125rem] leading-tight break-words min-[360px]:text-sm sm:text-[0.9375rem];
   }
   .pt-d .pt-name {
-    @apply text-lg;
+    @apply block truncate text-lg;
   }
   .pt-handle {
     @apply hidden truncate text-xs text-ink-400 sm:block;
@@ -642,7 +654,7 @@
     @apply block;
   }
   .pt-c .pt-role {
-    @apply mt-0.5 block truncate text-[0.6875rem] text-signal-300/90 sm:mt-1 sm:text-xs;
+    @apply mt-0.5 line-clamp-2 text-[0.6875rem] leading-snug text-signal-300/90 sm:mt-1 sm:text-xs;
   }
   .pt-d .pt-role {
     @apply mt-2.5 inline-flex max-w-full truncate rounded-full border border-signal-500/30 bg-signal-500/10 px-2.5 py-0.5 text-xs;
@@ -689,7 +701,28 @@
     gap: var(--marquee-gap, 1rem);
     overflow: hidden;
     contain: content;
-    mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  }
+  /* The rows fade out at both ends. Two still gradients in the page colour lie
+     over the ends of all rows; a mask on the rows would have to be applied
+     again on every frame, because what is behind it never stops moving. */
+  .marquee-group {
+    position: relative;
+  }
+  .marquee-group::before,
+  .marquee-group::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: 1;
+    width: 7%;
+    background: linear-gradient(to right, var(--color-ink-900), transparent);
+    pointer-events: none;
+  }
+  .marquee-group::after {
+    right: 0;
+    left: auto;
+    transform: scaleX(-1);
   }
   /* The strip holds the track and its copy and is what moves: one full
      track width plus one gap per loop. */
@@ -845,28 +878,31 @@
 /* Scroll reveal (see components/motion/reveal.tsx). Only elements that were
    off-screen at hydration time ever receive data-reveal="hidden". */
 /* Only opacity and transform animate: both are handled by the compositor, so
-   reveals never cause a repaint while the page is being scrolled. */
-[data-reveal] {
+   reveals never cause a repaint while the page is being scrolled. The
+   transition belongs to the visible state alone. Hiding happens at once and
+   out of sight; as a transition it made the browser fade out about 50 blocks
+   nobody could see, just while the page was starting. `shown` has none
+   either: it is for people who scroll past quickly. */
+[data-reveal="visible"] {
   transition:
-    opacity 0.8s var(--ease-out-expo),
+    opacity 0.6s var(--ease-out-expo),
     transform 0.8s var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
+/* Flat (2D) transforms on purpose: translate3d would give every waiting element
+   a layer of its own for as long as it waits, about 50 on the home page. The
+   browser still moves them on the compositor while they animate. */
 [data-reveal="hidden"] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translateY(28px);
 }
 [data-reveal="hidden"][data-reveal-kind="soft"] {
-  transform: translate3d(0, 14px, 0);
+  transform: translateY(14px);
 }
 [data-reveal="hidden"][data-reveal-kind="scale"] {
   transform: scale(0.965);
 }
 [data-reveal="hidden"][data-reveal-kind="fade"] {
-  transform: none;
-}
-[data-reveal="visible"] {
-  opacity: 1;
   transform: none;
 }
 
@@ -884,6 +920,40 @@
   /* Half the strip (one track) plus half a gap = one track plus one gap. */
   to {
     transform: translate3d(calc(-50% - var(--marquee-gap, 1rem) / 2), 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Print and "Save as PDF"
+   -------------------------------------------------------------------------- */
+
+@media print {
+  /* Sections that are still waiting to scroll into view would print as blank space. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* A fixed bar repeats on every sheet, on top of the text. */
+  body > header {
+    position: absolute !important;
+  }
+  .scroll-progress,
+  .spotlight,
+  .marquee-group::before,
+  .marquee-group::after,
+  .marquee__track[aria-hidden="true"] {
+    display: none !important;
+  }
+  /* The moving partner rows become a plain list. */
+  .marquee__strip {
+    flex-shrink: 1;
+    animation: none !important;
+  }
+  .marquee__track {
+    flex-flow: row wrap;
+    flex-shrink: 1;
+    min-width: 0;
   }
 }
 
@@ -906,7 +976,10 @@
   /* Marquees become plain, scrollable rows. */
   .marquee {
     overflow-x: auto;
-    mask-image: none;
+  }
+  .marquee-group::before,
+  .marquee-group::after {
+    display: none;
   }
   .marquee__strip {
     animation: none !important;

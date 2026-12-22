@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { MediaDTO } from "@/lib/content/types";
 
@@ -14,11 +15,14 @@ interface Shot {
 /** Scroll-snapping screenshot rail with an accessible lightbox (<dialog>). */
 export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; productName: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState<number | null>(null);
 
   const open = (index: number) => {
-    setActive(index);
+    // Render the picture and its buttons first, so the viewer never opens empty and focus lands on a real button.
+    flushSync(() => setActive(index));
     dialogRef.current?.showModal();
+    closeRef.current?.focus();
   };
   const close = useCallback(() => {
     dialogRef.current?.close();
@@ -43,6 +47,17 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
       dialog.removeEventListener("keydown", onKey);
     };
   }, [step]);
+
+  // The page behind the viewer stays where it is while the viewer is open.
+  const viewing = active !== null;
+  useEffect(() => {
+    if (!viewing) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [viewing]);
 
   const current = active === null ? null : shots[active];
 
@@ -70,7 +85,7 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
               </button>
               {shot.caption ? (
                 <figcaption className="mt-3 flex items-center gap-3 text-sm text-ink-400">
-                  <span className="font-mono text-xs text-ink-600">{String(index + 1).padStart(2, "0")}</span>
+                  <span aria-hidden className="font-mono text-xs text-ink-500">{String(index + 1).padStart(2, "0")}</span>
                   {shot.caption}
                 </figcaption>
               ) : null}
@@ -100,7 +115,7 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
             />
             <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm text-ink-300">
               <span>{current.caption ?? `${productName} screenshot ${(active ?? 0) + 1}`}</span>
-              <span className="font-mono text-xs text-ink-500">
+              <span className="font-mono text-xs text-ink-400">
                 {(active ?? 0) + 1} / {shots.length}
               </span>
             </figcaption>
@@ -115,7 +130,7 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
                   </button>
                 </>
               ) : null}
-              <button type="button" onClick={close} className="flex h-10 w-10 items-center justify-center rounded-full bg-ink-50 text-ink-950 hover:bg-white" aria-label="Close">
+              <button ref={closeRef} type="button" onClick={close} className="flex h-10 w-10 items-center justify-center rounded-full bg-ink-50 text-ink-950 hover:bg-white" aria-label="Close">
                 <X className="h-4 w-4" />
               </button>
             </div>

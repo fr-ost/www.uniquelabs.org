@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { buttonClasses } from "@/components/ui/button";
@@ -125,9 +125,9 @@ export default async function ContactPage() {
                               {member.photo ? <MediaImage media={member.photo} alt="" fill sizes="48px" /> : null}
                             </span>
                             <span className="min-w-0">
-                              <span className="block truncate text-[0.9375rem] font-medium text-ink-50">{member.name}</span>
-                              <span className="block truncate text-xs text-ink-400">{member.position}</span>
-                              <span className="mt-0.5 block truncate font-mono text-xs text-signal-300">@{username}</span>
+                              <span className="block text-[0.9375rem] leading-snug font-medium text-ink-50">{member.name}</span>
+                              <span className="mt-0.5 block text-xs text-ink-400">{member.position}</span>
+                              <span className="mt-0.5 block font-mono text-xs break-all text-signal-300">@{username}</span>
                             </span>
                             <ArrowUpRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-ink-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal-400" />
                             <span className="sr-only"> on Telegram (opens in a new tab)</span>
@@ -154,7 +154,7 @@ export default async function ContactPage() {
           <div className="mt-14 grid grid-cols-1 gap-10 border-t border-white/[0.07] pt-12 md:grid-cols-2">
             {socials.length > 0 ? (
               <div>
-                <p className="text-eyebrow text-ink-500">Follow {company.name}</p>
+                <p className="text-eyebrow text-ink-400">Follow {company.name}</p>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {socials.map((social) => (
                     <li key={social.id}>
@@ -174,7 +174,7 @@ export default async function ContactPage() {
             ) : null}
             {address || contact.country ? (
               <div>
-                <p className="text-eyebrow text-ink-500">Location</p>
+                <p className="text-eyebrow text-ink-400">Location</p>
                 <p className="mt-5 flex items-start gap-3 text-ink-200">
                   <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
                   <span>

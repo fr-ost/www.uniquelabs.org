@@ -1,5 +1,4 @@
 import { Reveal } from "@/components/motion/reveal";
-import { PauseOffscreen } from "@/components/motion/pause-offscreen";
 import { Spotlight } from "@/components/motion/spotlight";
 import { LogoMark } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
@@ -97,7 +96,7 @@ export function PrinciplesSection({
               delay={(i % 4) * 90}
               className="group relative bg-paper-100 p-7 transition-colors duration-200 hover:bg-paper-50 md:p-8"
             >
-              <span className="font-display text-5xl font-light tracking-[-0.05em] text-paper-400 transition-colors duration-500 group-hover:text-signal-600 md:text-6xl">
+              <span aria-hidden className="font-display text-5xl font-light tracking-[-0.05em] text-paper-400 transition-colors duration-500 group-hover:text-signal-600 md:text-6xl">
                 {indexLabel(i + 1)}
               </span>
               <h3 className="mt-10 font-display text-xl font-medium tracking-[-0.03em] text-paper-900">
@@ -126,11 +125,10 @@ export function ClosingCta({
 }) {
   return (
     <section className="relative overflow-hidden border-t border-white/[0.07]" aria-labelledby="closing-title">
-      <PauseOffscreen />
       <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-50" />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-full h-[48rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 animate-glow-pulse rounded-full bg-[radial-gradient(closest-side,rgba(255,107,53,0.22),rgba(255,107,53,0.07)_55%,transparent)]"
+        className="pointer-events-none absolute left-1/2 top-full h-[48rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,107,53,0.18),rgba(255,107,53,0.057)_55%,transparent)]"
       />
       <Spotlight />
       <div className="container-site relative py-28 text-center md:py-40">

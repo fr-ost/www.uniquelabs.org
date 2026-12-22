@@ -90,7 +90,7 @@ export function CapabilityIllustration({
         ) : null}
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-[1.4rem] border border-white/12 bg-ink-900/90 text-ink-50 shadow-[0_20px_60px_-20px_rgba(255,107,53,0.45)] backdrop-blur md:h-24 md:w-24">
+        <div className="flex h-20 w-20 items-center justify-center rounded-[1.4rem] border border-white/12 bg-ink-900/90 text-ink-50 shadow-[0_20px_60px_-20px_rgba(255,107,53,0.45)] md:h-24 md:w-24">
           <CapabilityIconView name={icon} className="h-8 w-8 md:h-9 md:w-9" />
         </div>
       </div>

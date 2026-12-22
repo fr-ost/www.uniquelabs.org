@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import { PointerGlow } from "@/components/motion/pointer-glow";
 import { MediaImage } from "@/components/ui/media-image";

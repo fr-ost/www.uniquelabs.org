@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import type { CSSProperties } from "react";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { ProductLogo } from "@/components/cards/product-card";
@@ -83,8 +84,8 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-50" />
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-48 right-[-15%] h-[44rem] w-[44rem] rounded-full blur-3xl"
-          style={{ background: `radial-gradient(circle, ${accent}33, transparent 62%)` }}
+          className="glow-soft pointer-events-none absolute -top-60 right-[calc(-15%-3rem)] h-[50rem] w-[50rem]"
+          style={{ "--glow": accent } as CSSProperties}
         />
         <div className="container-site relative">
           <Breadcrumbs items={[{ name: "Products", path: "/products" }, { name: product.name, path: `/products/${product.slug}` }]} />
@@ -125,7 +126,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/[0.08] pt-6 sm:grid-cols-4">
                   {meta.map((item) => (
                     <div key={item.label}>
-                      <dt className="text-eyebrow text-ink-500">{item.label}</dt>
+                      <dt className="text-eyebrow text-ink-400">{item.label}</dt>
                       <dd className="mt-2 text-sm text-ink-100">{item.value}</dd>
                     </div>
                   ))}
@@ -136,7 +137,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             {visual ? (
               <div className="lg:col-span-6">
                 <div className="relative">
-                  <div aria-hidden className="absolute -inset-6 rounded-[2rem] opacity-60 blur-2xl" style={{ background: `radial-gradient(60% 60% at 50% 40%, ${accent}40, transparent)` }} />
+                  <div aria-hidden className="absolute -inset-16" style={{ background: `radial-gradient(closest-side, ${accent}24, transparent)` }} />
                   <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-white/10 bg-ink-850 p-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.8)]">
                     <MediaImage
                       media={visual}
@@ -195,7 +196,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                         <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `${accent}22`, color: accent }}>
                           <Check aria-hidden className="h-3.5 w-3.5" />
                         </span>
-                        <span className="font-mono text-xs text-ink-500">{indexLabel(index + 1)}</span>
+                        <span aria-hidden className="font-mono text-xs text-ink-500">{indexLabel(index + 1)}</span>
                       </div>
                       <h3 className="mt-5 font-display text-lg font-medium tracking-[-0.02em] text-ink-50">{feature.title}</h3>
                       {feature.description ? <p className="mt-2 text-[0.9375rem] text-ink-300">{feature.description}</p> : null}
@@ -317,7 +318,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   {product.milestones.map((milestone) => (
                     <li key={milestone.slug} className="relative">
                       <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-signal-500" />
-                      <p className="text-xs text-ink-500">{formatDate(milestone.date, milestone.precision)}</p>
+                      <p className="text-xs text-ink-400">{formatDate(milestone.date, milestone.precision)}</p>
                       <p className="mt-1 text-sm text-ink-100">{milestone.title}</p>
                     </li>
                   ))}
@@ -390,8 +391,8 @@ export default async function ProductPage({ params }: { params: Params }) {
                   <Link href={`/products/${p.slug}`} className="lift group flex items-center gap-4 rounded-[var(--radius-card)] border border-white/[0.08] p-4 hover:border-white/20 hover:bg-white/[0.03]">
                     <ProductLogo logo={p.logo} name={p.name} accent={p.accentColor} size="sm" />
                     <span className="min-w-0">
-                      <span className="block truncate font-display text-base font-medium tracking-[-0.02em] text-ink-50">{p.name}</span>
-                      <span className="block truncate text-sm text-ink-400">{p.tagline ?? p.summary}</span>
+                      <span className="block font-display text-base font-medium tracking-[-0.02em] text-ink-50">{p.name}</span>
+                      <span className="line-clamp-2 text-sm text-ink-400">{p.tagline ?? p.summary}</span>
                     </span>
                   </Link>
                 </li>

@@ -31,7 +31,8 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), interest-cohort=()",
+    // Only names browsers know: each unknown one prints a warning in every visitor's console.
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   ...(isProduction ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
 ];
@@ -54,7 +55,15 @@ const nextConfig: NextConfig = {
     imageSizes: [32, 48, 64, 96, 128, 192, 256, 384],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Browsers keep pictures for a day, then refresh them in the background.
+      // Without this they asked the server about every logo on every page view.
+      {
+        source: "/:folder(images|brand)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
+      },
+    ];
   },
   async redirects() {
     return [

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { TeamCard } from "@/components/cards/content-cards";
 import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
@@ -73,7 +73,7 @@ export default async function TeamPage() {
                     Leadership
                   </h2>
                 </div>
-                <p className="text-eyebrow text-ink-500">{pluralize(team.leadership.length, "person", "people")}</p>
+                <p className="text-eyebrow text-ink-400">{pluralize(team.leadership.length, "person", "people")}</p>
               </div>
               <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-5">
                 {team.leadership.map((member, index) => (
@@ -95,7 +95,7 @@ export default async function TeamPage() {
                   </h2>
                   {group.description ? <p className="mt-3 max-w-xl text-ink-400">{group.description}</p> : null}
                 </div>
-                <p className="text-eyebrow text-ink-500">{pluralize(group.members.length, "person", "people")}</p>
+                <p className="text-eyebrow text-ink-400">{pluralize(group.members.length, "person", "people")}</p>
               </div>
               <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-5 lg:grid-cols-4">
                 {group.members.map((member, index) => (
