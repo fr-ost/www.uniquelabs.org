@@ -242,6 +242,9 @@ export interface TeamMemberDTO {
   id: string;
   slug: string;
   name: string;
+  alsoKnownAs: string | null;
+  /** Other public profiles, for structured data only. */
+  profiles: string[];
   position: string;
   shortBio: string | null;
   bio: string | null;

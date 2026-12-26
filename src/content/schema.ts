@@ -328,6 +328,15 @@ export interface TeamMemberInput {
   /** URL: /team/<slug> */
   slug: string;
   name: string;
+  /** Another name the person is known by, shown on their profile page. */
+  alsoKnownAs?: string;
+  /**
+   * The @id their own website uses for them in its structured data, so search
+   * engines read both sites as one person. Default: /team/<slug>#person.
+   */
+  personId?: string;
+  /** Other public profiles, for structured data only (not shown on the page). */
+  profiles?: string[];
   position: string;
   /** Department slug (company structure). */
   department?: string;

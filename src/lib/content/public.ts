@@ -296,6 +296,8 @@ const memberDtos: TeamMemberDTO[] = content.team.map((m) => {
     id: m.slug,
     slug: m.slug,
     name: m.name,
+    alsoKnownAs: m.alsoKnownAs ?? null,
+    profiles: m.profiles ?? [],
     position: m.position,
     shortBio: m.shortBio ?? null,
     bio: m.bio ?? null,

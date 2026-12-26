@@ -9,8 +9,7 @@ import { Markdown } from "@/components/ui/markdown";
 import { MediaImage } from "@/components/ui/media-image";
 import { SocialIcon } from "@/components/visuals/social-icon";
 import { getCompany, getProducts, getProductsByDeveloper, getTeamMember, teamProfileSlugs } from "@/lib/content/public";
-import { absoluteUrl } from "@/lib/seo/metadata";
-import { personJsonLd } from "@/lib/seo/json-ld";
+import { personId, personJsonLd } from "@/lib/seo/json-ld";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
 import { displayHost, formatDate } from "@/lib/utils";
@@ -100,6 +99,7 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
               </div>
               <h1 className="text-display-lg mt-6 text-ink-50">{member.name}</h1>
               <p className="mt-4 font-display text-xl tracking-[-0.02em] text-ink-200 md:text-2xl">{member.position}</p>
+              {member.alsoKnownAs ? <p className="mt-3 text-ink-300">Also known as {member.alsoKnownAs}</p> : null}
               {member.shortBio ? <p className="text-lede mt-6 text-ink-300">{member.shortBio}</p> : null}
 
               {socials.length > 0 ? (
@@ -201,7 +201,7 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
         name={memberSeo(member, company.name).title}
         description={memberSeo(member, company.name).description}
         breadcrumbs={[{ name: "Team", path: "/team" }, { name: member.name, path: `/team/${member.slug}` }]}
-        mainEntity={absoluteUrl(`/team/${member.slug}#person`)}
+        mainEntity={personId(member.slug)}
         nodes={[personJsonLd(member)]}
       />
     </>

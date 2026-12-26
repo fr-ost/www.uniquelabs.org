@@ -37,10 +37,21 @@ export const team: TeamMemberInput[] = [
   {
     slug: "shahriar-ahmed",
     name: "Shahriar Ahmed",
+    alsoKnownAs: "Shahriar Ahmed Tushar",
+    // Must match the person @id on www.shahriarahmed.net.
+    personId: "https://www.shahriarahmed.net/#person",
+    // The same addresses www.shahriarahmed.net lists.
+    profiles: ["https://scholar.google.com/citations?user=Z7z7L_kAAAAJ", "https://orcid.org/0009-0005-3432-7559"],
     position: "Co-Founder & COO",
     leadership: true,
     photo: { src: "/images/team/shahriar-ahmed-portrait.webp", alt: "Shahriar Ahmed, Co-Founder & COO at Unique Labs", width: 800, height: 800 },
-    links: { x: "https://x.com/0x_nation", telegram: "https://t.me/igfrostt", website: "https://www.shahriarahmed.net" },
+    links: {
+      linkedin: "https://www.linkedin.com/in/shahriar-bmb/",
+      x: "https://x.com/0x_nation",
+      telegram: "https://t.me/igfrostt",
+      github: "https://github.com/fr-ost",
+      website: "https://www.shahriarahmed.net",
+    },
   },
   {
     slug: "nazrul-islam-jibon",

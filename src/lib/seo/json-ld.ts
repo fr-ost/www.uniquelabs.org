@@ -1,5 +1,6 @@
 import { absoluteUrl, ogImagePath } from "@/lib/seo/metadata";
 import type { CompanyFactsDTO, ProductDetailDTO, ServicePageDTO, TeamMemberDTO } from "@/lib/content/types";
+import { team } from "@/content/team";
 import { PLATFORM_LABELS } from "@/lib/labels";
 
 type JsonLd = Record<string, unknown>;
@@ -10,6 +11,11 @@ const countryCode = (country: string) => COUNTRY_CODES[country.trim().toLowerCas
 
 const ORG_ID = () => absoluteUrl("/#organization");
 const WEBSITE_ID = () => absoluteUrl("/#website");
+
+const OWN_PERSON_IDS = new Map(team.flatMap((m) => (m.personId ? [[m.slug, m.personId] as const] : [])));
+
+/** A team member's Person @id: the one their own website uses, or their profile page's. */
+export const personId = (slug: string) => OWN_PERSON_IDS.get(slug) ?? absoluteUrl(`/team/${slug}#person`);
 
 /** Search engines prefer two-letter country codes (ISO 3166-1) in addresses. */
 function postalAddress(facts: CompanyFactsDTO): JsonLd | null {
@@ -51,7 +57,7 @@ export function organizationNode(facts: CompanyFactsDTO, mode: "full" | "compact
     ...(facts.email ? { email: facts.email } : {}),
     ...(facts.foundingYear ? { foundingDate: facts.foundingYear } : {}),
     ...(facts.founders.length > 0
-      ? { founder: facts.founders.map((m) => ({ "@type": "Person", "@id": absoluteUrl(`/team/${m.slug}#person`), name: m.name, jobTitle: m.position })) }
+      ? { founder: facts.founders.map((m) => ({ "@type": "Person", "@id": personId(m.slug), name: m.name, jobTitle: m.position })) }
       : {}),
     ...(facts.leadership.length > 0 ? { numberOfEmployees: { "@type": "QuantitativeValue", minValue: facts.leadership.length } } : {}),
     ...(address ? { address } : {}),
@@ -170,7 +176,7 @@ export function articleJsonLd(input: {
     image: absoluteUrl(ogImagePath(input.path)),
     inLanguage: "en",
     author: input.authorPath
-      ? { "@type": "Person", "@id": absoluteUrl(`${input.authorPath}#person`), name: input.authorName ?? undefined, url: absoluteUrl(input.authorPath) }
+      ? { "@type": "Person", "@id": personId(input.authorPath.replace("/team/", "")), name: input.authorName ?? undefined, url: absoluteUrl(input.authorPath) }
       : { "@id": ORG_ID() },
     publisher: { "@id": ORG_ID() },
     ...(input.datePublished ? { datePublished: input.datePublished } : {}),
@@ -273,7 +279,7 @@ export function productJsonLd(product: ProductDetailDTO): JsonLd {
     developer && developer.hasProfilePage
       ? {
           "@type": "Person",
-          "@id": absoluteUrl(`/team/${developer.slug}#person`),
+          "@id": personId(developer.slug),
           name: developer.name,
           jobTitle: developer.position,
           url: absoluteUrl(`/team/${developer.slug}`),
@@ -312,12 +318,13 @@ export function productJsonLd(product: ProductDetailDTO): JsonLd {
 }
 
 export function personJsonLd(member: TeamMemberDTO): JsonLd {
-  const sameAs = [member.linkedinUrl, member.xUrl, member.telegramUrl, member.githubUrl, member.websiteUrl].filter(Boolean);
+  const sameAs = [member.linkedinUrl, member.xUrl, member.telegramUrl, member.githubUrl, member.websiteUrl, ...member.profiles].filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    "@id": absoluteUrl(`/team/${member.slug}#person`),
+    "@id": personId(member.slug),
     name: member.name,
+    ...(member.alsoKnownAs ? { alternateName: member.alsoKnownAs } : {}),
     jobTitle: member.position,
     url: absoluteUrl(`/team/${member.slug}`),
     ...(member.shortBio ? { description: member.shortBio } : {}),

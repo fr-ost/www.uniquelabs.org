@@ -131,6 +131,8 @@ export function validateContent(c: ContentModule): string[] {
     checkDate(where, m.joined);
     checkImage(`${where} photo`, m.photo);
     for (const [key, url] of Object.entries(m.links ?? {})) checkUrl(`${where} ${key}`, url);
+    for (const url of m.profiles ?? []) checkUrl(`${where} profile`, url);
+    checkUrl(`${where} personId`, m.personId);
   }
 
   for (const m of c.milestones) {
