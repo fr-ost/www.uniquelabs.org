@@ -128,7 +128,13 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
 }
 
-/** Two-digit index label, e.g. 1 → "01". */
-export function indexLabel(index: number): string {
-  return String(index).padStart(2, "0");
+/** Up to two letters for people and partners without a picture. */
+export function initials(name: string): string {
+  return name
+    .replace(/[^\p{L}\p{N} ]/gu, "")
+    .split(/\s+/)
+    .map((word) => word.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 }

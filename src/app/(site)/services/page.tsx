@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
-import Link from "@/components/ui/link";
-import { ArrowRight } from "lucide-react";
-import { ProductCard } from "@/components/cards/product-card";
-import { Reveal } from "@/components/motion/reveal";
-import { ClosingCta, DirectionStrip } from "@/components/sections/shared-sections";
+import { ProductPoster } from "@/components/cards/product-card";
+import { DIRECTION } from "@/components/sections/build-launch-grow";
+import { ClosingCta } from "@/components/sections/shared-sections";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { TextLink } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
-import { Eyebrow, PageHero, SectionHeader } from "@/components/ui/section";
-import { CapabilityIconView } from "@/components/visuals/capability-icon";
-import { CapabilityIllustration } from "@/components/visuals/capability-illustration";
+import { LinkRows } from "@/components/ui/rows";
+import { Headline, PageHero, SectionHeader } from "@/components/ui/section";
+import { Pictogram } from "@/components/visuals/pictograms";
 import { getCapabilities, getCompany, getFeaturedProducts, getServicePages } from "@/lib/content/public";
-import { pageMetadata } from "@/lib/seo/metadata";
 import { servicesJsonLd } from "@/lib/seo/json-ld";
-import { PageJsonLd } from "@/components/seo/page-json-ld";
-import { cn, indexLabel } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 function servicesSeo(name: string) {
   return {
@@ -39,154 +36,101 @@ export default async function ServicesPage() {
     <>
       <PageHero
         breadcrumbs={[{ name: "Services", path: "/services" }]}
-        eyebrow="Services"
-        title={
-          <>
-            Web3 marketing and development services<span className="text-signal-500">.</span>
-          </>
-        }
+        title={<Headline text="Web3 marketing and development services." />}
         description={`${company.whatWeDoIntro} From our office in ${[company.contact.address?.city, company.contact.country].filter(Boolean).join(", ")}, we work with projects worldwide.`}
       />
 
-      {servicePages.length > 0 ? (
-        <section className="container-site py-16 md:py-24" aria-labelledby="all-services-title">
-          <Eyebrow>All services</Eyebrow>
-          <h2 id="all-services-title" className="text-display-sm mt-5 max-w-[22ch] text-ink-50">
-            Choose a service to see how we work.
-          </h2>
-          <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {servicePages.map((page, index) => (
-              <Reveal as="li" key={page.slug} delay={(index % 4) * 70}>
-                <Link href={`/services/${page.slug}`} className="surface-card lift group flex h-full flex-col p-6 hover:border-white/20">
-                  <span className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-ink-800 text-ink-50 transition-colors group-hover:text-signal-400">
-                      <CapabilityIconView name={page.icon} className="h-5 w-5" />
-                    </span>
-                    <span aria-hidden className="font-mono text-[0.6875rem] text-ink-500">{indexLabel(index + 1)}</span>
-                  </span>
-                  <span className="mt-6 font-display text-lg font-medium tracking-[-0.02em] text-ink-50">{page.name}</span>
-                  <span className="mt-2 text-sm text-ink-300">{page.summary}</span>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm text-ink-200 group-hover:text-ink-50">
-                    Learn more
-                    <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {capabilities.length > 0 ? (
-        <section className="container-site border-t border-white/[0.07] py-16 md:py-24" aria-label="What we do">
-          <div className="space-y-20 md:space-y-32">
-            {capabilities.map((capability, index) => {
-              const flip = index % 2 === 1;
-              return (
-                <article
-                  key={capability.id}
-                  id={capability.slug}
-                  className="grid grid-cols-1 scroll-mt-32 items-center gap-10 lg:grid-cols-12 lg:gap-16"
-                  aria-labelledby={`${capability.slug}-title`}
-                >
-                  <Reveal className={cn("lg:col-span-6", flip && "lg:order-2 lg:col-start-7")}>
-                    <CapabilityIllustration icon={capability.icon} variant={index} />
-                  </Reveal>
-                  <Reveal delay={120} className={cn("lg:col-span-5", flip ? "lg:order-1 lg:col-start-1" : "lg:col-start-8")}>
-                    <div className="flex items-center gap-3">
-                      <p className="text-eyebrow text-signal-400">{indexLabel(index + 1)}</p>
-                    </div>
-                    <h2 id={`${capability.slug}-title`} className="text-display-sm mt-5 text-ink-50">
-                      {capability.title}
-                    </h2>
-                    <p className="text-lede mt-5 text-ink-200">{capability.summary}</p>
-                    {capability.description ? <Markdown source={capability.description} className="mt-5 text-base text-ink-300" /> : null}
-                    {capability.page ? (
-                      <div className="mt-6">
-                        <TextLink href={`/services/${capability.page.slug}`}>More about {capability.page.name}</TextLink>
-                      </div>
-                    ) : null}
-                    {capability.products.length > 0 ? (
-                      <div className="mt-8">
-                        <p className="text-eyebrow text-ink-400">Related products</p>
-                        <ul className="mt-3 flex flex-wrap gap-2">
-                          {capability.products.map((product) => (
-                            <li key={product.slug}>
-                              <Link
-                                href={`/products/${product.slug}`}
-                                className="inline-flex h-9 items-center rounded-full border border-white/10 px-4 text-sm text-ink-200 transition-colors hover:border-signal-500/60 hover:text-ink-50"
-                              >
-                                {product.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-                  </Reveal>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="border-t border-white/[0.07] py-20 md:py-32" aria-labelledby="direction-title">
-        <div className="container-site">
-          <SectionHeader
-            eyebrow="How we help"
-            title={<span id="direction-title">Build. Launch. Grow.</span>}
-            description={company.longTermDirection}
-          />
-          <div className="mt-16 lg:grid lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-9 lg:col-start-4">
-              <DirectionStrip />
-            </div>
-          </div>
+      {/* The three steps, each with the services that belong to it. */}
+      <div className="tone-paper cup">
+        <div className="container-site py-section space-y-[clamp(5rem,3rem+8vw,10rem)]">
+          {DIRECTION.map((step) => (
+            <section key={step.kind} id={step.kind} aria-labelledby={`${step.kind}-title`} className="grid gap-x-12 gap-y-8 lg:grid-cols-12">
+              <div className="w-[min(15rem,60%)] lg:col-span-4 lg:w-auto">
+                <Pictogram kind={step.kind} />
+              </div>
+              <div className="lg:col-span-7 lg:col-start-6">
+                <h2 id={`${step.kind}-title`} className="text-h1">
+                  {step.label}
+                </h2>
+                <p className="text-lede mt-5 max-w-xl text-fg-2">
+                  <span className="font-semibold text-fg">{step.title}.</span> {step.body}
+                </p>
+                <LinkRows
+                  className="mt-9 lg:mt-12"
+                  rows={step.services.flatMap((slug) => {
+                    const page = servicePages.find((other) => other.slug === slug);
+                    return page ? [{ href: `/services/${slug}`, title: page.name, text: page.summary }] : [];
+                  })}
+                />
+              </div>
+            </section>
+          ))}
         </div>
-      </section>
+      </div>
 
       {company.approach ? (
-        <section className="relative overflow-hidden bg-paper-100 text-paper-900" aria-labelledby="how-title">
-          <div aria-hidden className="grid-lines-paper mask-fade-radial pointer-events-none absolute inset-0 opacity-70" />
-          <div className="container-site relative grid grid-cols-1 gap-12 py-20 md:py-32 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-5">
-              <Eyebrow tone="paper">How we work</Eyebrow>
-              <h2 id="how-title" className="text-display-md mt-6 max-w-[14ch] text-paper-900">
-                Our approach.
-              </h2>
-            </div>
-            <div className="lg:col-span-6 lg:col-start-7">
-              <Markdown source={company.approach} className="prose-paper text-lg" />
-            </div>
+        <section className="tone-ink cup" aria-labelledby="how-title">
+          <div className="container-site py-section grid gap-x-12 gap-y-8 lg:grid-cols-12">
+            <h2 id="how-title" className="text-h2 lg:col-span-5">
+              <Headline text="Our approach." />
+            </h2>
+            <Markdown source={company.approach} className="text-[clamp(1.1875rem,1rem+0.7vw,1.625rem)] leading-normal lg:col-span-7" />
           </div>
         </section>
       ) : null}
 
-      {products.length > 0 ? (
-        <section className="py-20 md:py-28" aria-labelledby="wwd-products">
-          <div className="container-site">
-            <div className="flex items-end justify-between gap-6">
-              <div>
-                <Eyebrow>Built in-house</Eyebrow>
-                <h2 id="wwd-products" className="text-display-sm mt-5 text-ink-50">
-                  Our own products
-                </h2>
-              </div>
-              <TextLink href="/products">All products</TextLink>
-            </div>
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
-              {products.map((product) => (
-                <li key={product.id}>
-                  <ProductCard product={product} />
+      <div className="tone-paper cup">
+        {capabilities.length > 0 ? (
+          <section className="container-site py-section" aria-labelledby="focus-title">
+            <h2 id="focus-title" className="text-h2 max-w-[16ch]">
+              <Headline text="What you can ask us for." />
+            </h2>
+            <ul className="mt-12 grid gap-x-8 gap-y-12 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-16">
+              {capabilities.map((capability) => (
+                <li key={capability.id} id={capability.slug} className="flex flex-col items-start border-t-2 border-fg pt-6">
+                  <h3 className="text-h3">{capability.title}</h3>
+                  <p className="mt-3 text-lg font-medium">{capability.summary}</p>
+                  {capability.description ? <p className="mt-3 text-fg-2">{capability.description}</p> : null}
+                  {capability.page ? (
+                    <p className="mt-5">
+                      <TextLink href={`/services/${capability.page.slug}`}>More about {capability.page.name}</TextLink>
+                    </p>
+                  ) : null}
+                  {/* The six services with a page of their own show our products there. */}
+                  {!capability.page && capability.products.length > 0 ? (
+                    <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5">
+                      {capability.products.map((product) => (
+                        <TextLink key={product.slug} href={`/products/${product.slug}`}>
+                          {product.name}
+                        </TextLink>
+                      ))}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-      ) : null}
+          </section>
+        ) : null}
 
-      <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
+        {products.length > 0 ? (
+          <section className="container-site py-section pt-0" aria-labelledby="wwd-products">
+            <SectionHeader
+              id="wwd-products"
+              title={<Headline text="Our own products." />}
+              action={<TextLink href="/products">All products</TextLink>}
+            />
+            <ul className="mt-12 grid gap-x-6 gap-y-10 md:mt-16 md:grid-cols-3">
+              {products.map((product) => (
+                <li key={product.id}>
+                  <ProductPoster product={product} sizes="(min-width: 768px) 33vw, 92vw" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+
+      <ClosingCta headline={company.closingHeadline} body={company.closingBody} secondary={{ href: "/partnerships", label: "See our partners" }} />
       <PageJsonLd
         path="/services"
         type="CollectionPage"

@@ -14,7 +14,7 @@ How to read this document:
 | Crawl finding | Status now |
 |---|---|
 | Home mobile LCP 3.1 s | Two below-the-fold preloads removed (a product banner with an 11-size `srcset`, five partner logos) and the LCP element (hero label) no longer fades in. Throttled phone test, cold cache: first paint ~2.8 s → ~1.3 s, LCP ~3.4 s → ~1.6 s (**our test, not Lighthouse** — re-run Lighthouse to confirm). |
-| Marquee renders 43 decorative duplicate logos | The duplicate copy is now added in the browser **without links** (plain elements, lazy images, `aria-hidden`). Server HTML has each partner once; the rendered DOM has each partner *link* once. The decorative images remain (needed for the seamless loop). |
+| Marquee renders 43 decorative duplicate logos | The duplicate copy is now added in the browser **without links** (plain elements, lazy images, `aria-hidden`). Server HTML has each partner once; the rendered DOM has each partner *link* once. The decorative images remain (needed for the seamless loop). *The redesign of 31 December replaced the marquee with a plain list: each partner is there once.* |
 | No visible location on home/services | "Based in Dhaka, Bangladesh" in the home introduction, "From our office in Dhaka, Bangladesh" on /services, and the full address in the footer of every page. |
 | Service pages 660–1,084 words | Each page gained two general sections and two FAQs (main-content word counts now ~770–1,250; 6–8 FAQs each). Reaching 1,500+ needs process and case material — §5. |
 | 2 dead X links on /partnerships | Removed from the code on 22 Nov (`1517eb0`); the current build contains neither `x.com/ToncashNetwork` nor `x.com/zaddrnet`. If a crawler still reports them, it is reading a cached copy — re-crawl after the next deploy. |
@@ -48,14 +48,14 @@ How to read this document:
 | 6 | Team profiles ~135 words | Medium | Bios, expertise, highlights, LinkedIn in `src/content/team.ts` (§9) | M | To do **[needs owner input]** |
 | 7 | 5 product sites don't link back | Medium | Footer "A product of Unique Labs" link on growxapp.org, unfollowx.com, pdf, twofold, scorex sites | S | To do (product repos; owner approval) |
 | 8 | Home mobile LCP 3.1 s | Low | Remove below-the-fold preloads; no fade on LCP element | S | **Done** (`8ab2c44`) |
-| 9 | Marquee duplicates | Low | Copy added client-side without links, lazy images | S | **Done** (`8ab2c44`) |
+| 9 | Marquee duplicates | Low | Copy added client-side without links, lazy images. The marquee is gone since the redesign (31 December) | S | **Done** (`8ab2c44`) |
 | 10 | No visible location on home/services | Medium | Intro copy, /services hero, footer address | S | **Done** (`8ab2c44`) |
 | 11 | Dead X links | Low | Removed in code | S | **Done** (`1517eb0`) — re-crawl |
 | 12 | Titles/metas | High | Keyword titles ≤ 60, metas 120–160 | S | **Done** |
 | 13 | Schema | High | Organization + ProfessionalService, WebSite, Service, FAQPage, ItemList, BreadcrumbList, SoftwareApplication, Person | S | **Done** |
 | 14 | robots `Host`, sitemap `lastmod`, favicon, `/projects` noindex, `?status=` | Low | — | S | **Done** |
 | 15 | /partnerships page weight (~700 KB) | Low | Optional: Tier 2 as a lighter list; logos on expand | M | Optional |
-| 16 | Header has no service links | Medium | Services dropdown listing the 8 pages (like Company) | S | To do |
+| 16 | Header has no service links | Medium | Solved without a dropdown: the redesign (31 December) has a flat menu, and links all 8 service pages from "What we do" on the home page and from the footer of every page | S | **Done** |
 | 17 | No FAQ/HowTo on blog (future) | Low | FAQPage on posts with visible Q&A | S | With the blog |
 
 ### 2a. Next.js metadata examples
@@ -309,28 +309,12 @@ Note on Vercel: the sitemap dates come from git. If a deployment's clone is too 
 
 | Item | What was done / to do |
 |---|---|
-| Marquee duplication | **Done.** `Marquee` renders each item once on the server; `MarqueeClone` (`src/components/motion/marquee-clone.tsx`) adds the decorative copy in the browser: `aria-hidden`, links turned into plain elements, images `alt=""` and lazy. Both copies sit in one animated strip so they can never drift. |
+| Marquee duplication | **Done, and gone.** The redesign of 31 December replaced the marquee with a plain list of partners, each one once, without a copy and without endless movement. |
 | Home LCP | **Done.** No `priority` on the home product banner (far below the fold), partner logos in the hero not preloaded, and no fade-in on the hero label (the LCP element). |
 | Partner logo weight | **Done.** `PartnerLogo` (`src/components/ui/partner-logo.tsx`) serves the 128 px WebP logos with a plain `<img loading="lazy">`: no `srcset`, which was ~330 KB of the Partnerships HTML. |
 | Partnerships page | Remaining weight is mostly the React payload for 243 tiles. Next step if needed: render Tier 2 as a lighter list (name + role, no logo) and load logos on expand. |
 | Unused JS (~30 KiB) | Earlier work already removed `motion` and `lenis`. Remaining: check `npx next build --profile` output; most is the framework runtime. Low priority. |
-| Render-blocking CSS | One small Tailwind CSS file. Acceptable: Lighthouse performance is 93–99. Optional experiment: `experimental: { inlineCss: true }` in `next.config.ts`, which inlines it into the HTML — measure LCP and HTML size before keeping it. |
-
-```tsx
-// src/components/motion/marquee.tsx (excerpt)
-<div className="marquee" data-reverse={reverse ? "" : undefined} style={style}>
-  <div className="marquee__strip">
-    <ul className="marquee__track" aria-label={label}>{items.map((item) => <li key={getKey(item)}>{renderItem(item)}</li>)}</ul>
-    <MarqueeClone /> {/* replaced in the browser by an aria-hidden copy of the track, without links */}
-  </div>
-</div>
-```
-
-```css
-/* src/app/globals.css (excerpt) */
-.marquee__strip { display: flex; gap: var(--marquee-gap); animation: marquee-x var(--marquee-duration) linear infinite; }
-@keyframes marquee-x { to { transform: translate3d(calc(-50% - var(--marquee-gap) / 2), 0, 0); } }
-```
+| Render-blocking CSS | One small Tailwind CSS file. Acceptable: Lighthouse performance is 93–99. `experimental: { inlineCss: true }` was measured on 30 December: faster on a slow phone network (first text after 552 ms instead of 904), slower on a normal one (492 instead of 436) and on a computer (212 instead of 164), and the replacement font shows for longer. Not used. |
 
 ---
 
@@ -407,7 +391,7 @@ www.uniquelabs.org/
 | Blog URLs | Flat `/blog/{slug}` (no dates) so posts can be refreshed |
 | Case studies | Own section, not inside `/blog`; link from the matching service page and the partner's tile |
 | Location section | Not a separate page yet. The office is on Contact, About, the footer and in schema (done). Build `/bangladesh` only if local clients become a goal (§11) |
-| Header | Add a Services dropdown (8 links), like the Company menu |
+| Header | A flat menu with one click to every section (since 31 December). The 8 service pages are linked from the home page and from every footer |
 | Content model | Add `src/content/posts.ts` and `src/content/case-studies.ts` with the same validation approach as `service-pages.ts` |
 
 ---
@@ -643,7 +627,7 @@ Home ──► /services (hub) ──► /services/{8 pages} ──► /case-stu
 | Service pages | Each links up (hub), across (2–3 siblings), down (case studies, posts) and to contact |
 | Blog | Every post: 1 link to its money page in the first 150 words, 1–2 to related posts, author box to team profile |
 | Partners | Proposed "by role" groups on /partnerships link to the matching service page (KOC partners → KOC marketing, launchpads → token launch marketing) |
-| Header | Services becomes a dropdown listing the 8 service pages (like Company today) — to do |
+| Header | Flat menu, no dropdowns (since 31 December). The 8 service pages are linked from "What we do" on the home page and from every footer (**done**) |
 | Footer | "Services" column with the 8 pages (**done**); address (**done**); "Resources" column with Blog and Case studies (with the blog); LinkedIn (done) + company X and Telegram [needs owner input] |
 | Products ↔ product sites | Product page → product site (done: "Product Page" button). Product site → `https://www.uniquelabs.org/products/{slug}` and the home page in its footer: "A product of Unique Labs" (anchor: "Unique Labs") — missing on growxapp.org, unfollowx.com, pdf.uniquelabs.org, twofold.uniquelabs.org and scorex.uniquelabs.org (23 Nov crawl) |
 | Home body copy | Link "KOC and consultancy services" in the home introduction to `/services/koc-marketing` and "blockchain development" to `/services/blockchain-development` (needs Markdown support in the intro, S) |
@@ -729,7 +713,7 @@ Starts the week of 24 Nov 2026. Roles: **Dev** (site changes — Claude/maintain
 | Weeks | Deliverables | Owner | KPI |
 |---|---|---|---|
 | 1 | GSC Domain property + Bing verified; sitemap submitted; indexing requested for 11 core URLs; Lighthouse re-run on home | Owner + Dev | All 33 sitemap URLs "Discovered"; ≥ 15 indexed by end of week 2 (**estimate**) |
-| 1–2 | `sameAs` (X, Telegram, Chrome Web Store publisher, Crunchbase); header Services dropdown; product-site footer links on 5 sites; GBP created | Owner + Dev | Rich Results Test passes; GBP verification postcard requested |
+| 1–2 | `sameAs` (X, Telegram, Chrome Web Store publisher, Crunchbase); product-site footer links on 5 sites; GBP created | Owner + Dev | Rich Results Test passes; GBP verification postcard requested |
 | 2 | Directory profiles: Clutch, GoodFirms, DesignRush, Crunchbase; LinkedIn page completed | Marketing | 4–5 profiles live |
 | 3–4 | Upgrade service pages 5.1–5.3 (KOC, KOL, token launch) with process, campaign notes, deliverables | Owner + Dev | 3 pages ≥ 1,600 words; indexed |
 | 3–6 | Upgrade 5.4–5.8; team bios (5 profiles to 300+ words) | Owner + Dev | All 8 service pages ≥ 1,500 words |

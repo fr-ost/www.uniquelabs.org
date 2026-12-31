@@ -1,56 +1,24 @@
-import Link from "@/components/ui/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { PointerGlow } from "@/components/motion/pointer-glow";
+import { Poster } from "@/components/cards/poster";
 import { StageBadge } from "@/components/ui/badges";
+import { Icon } from "@/components/ui/icons";
 import { MediaImage } from "@/components/ui/media-image";
 import type { MediaDTO, ProductCardDTO } from "@/lib/content/types";
 import { PLATFORM_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
-export function ProductLogo({
-  logo,
-  name,
-  accent,
-  size = "md",
-  className,
-}: {
-  logo: MediaDTO | null;
-  name: string;
-  accent?: string | null;
-  size?: "sm" | "md" | "lg" | "xl";
-  className?: string;
-}) {
-  const dims = {
-    sm: "h-10 w-10 rounded-xl text-base",
-    md: "h-14 w-14 rounded-2xl text-xl",
-    lg: "h-20 w-20 rounded-[1.4rem] text-3xl",
-    xl: "h-24 w-24 rounded-[1.75rem] text-4xl md:h-28 md:w-28",
-  }[size];
-  const pixel = { sm: 40, md: 56, lg: 80, xl: 112 }[size];
+const LOGO = {
+  sm: { box: "h-12 w-12 rounded-[0.85rem] text-xl", pixels: 48 },
+  lg: { box: "h-20 w-20 rounded-[1.4rem] text-3xl md:h-24 md:w-24 md:rounded-[1.65rem]", pixels: 96 },
+};
+
+export function ProductLogo({ logo, name, size = "sm", className }: { logo: MediaDTO | null; name: string; size?: keyof typeof LOGO; className?: string }) {
+  const { box, pixels } = LOGO[size];
   return (
-    <div
-      className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-ink-800",
-        dims,
-        className,
-      )}
-      style={
-        !logo
-          ? {
-              background: `radial-gradient(120% 120% at 20% 10%, ${accent ?? "#ff6b35"}55, transparent 60%), #18181d`,
-            }
-          : undefined
-      }
-    >
+    <div className={cn("flex shrink-0 items-center justify-center overflow-hidden bg-raised", box, className)}>
       {logo ? (
-        <MediaImage
-          media={logo}
-          alt={`${name} logo`}
-          sizes={`${pixel}px`}
-          className="h-full w-full object-contain p-[14%]"
-        />
+        <MediaImage media={logo} alt={`${name} logo`} sizes={`${pixels}px`} className="h-full w-full object-contain p-[12%]" />
       ) : (
-        <span aria-hidden className="font-display font-semibold tracking-[-0.04em] text-ink-50">
+        <span aria-hidden className="font-display font-semibold">
           {name.trim().charAt(0).toUpperCase()}
         </span>
       )}
@@ -58,131 +26,73 @@ export function ProductLogo({
   );
 }
 
-/** External "Product Page" button: opens the product's own website. */
-export function ProductPageLink({
-  href,
-  name,
-  className,
-  tabIndex,
-}: {
-  href: string;
-  name: string;
-  className?: string;
-  tabIndex?: number;
-}) {
+/** External "Product Page" link: opens the product's own website. */
+export function ProductPageLink({ href, name, className }: { href: string; name: string; className?: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      tabIndex={tabIndex}
-      className={cn(
-        "group/pp ppl",
-        className,
-      )}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cn("btn btn-sm btn-secondary", className)}>
       Product Page
-      <ArrowUpRight
-        aria-hidden
-        className="ppl-icon"
-      />
+      <Icon name="external" className="h-4 w-4" />
       <span className="sr-only"> for {name} (opens in a new tab)</span>
     </a>
   );
 }
 
-/**
- * Product card: store banner on top, then logo, name, one-line pitch and two
- * actions, the whole card opens the product's page on this site, and the
- * "Product Page" button opens the product's own website.
- */
-export function ProductCard({
+/** The store banner of a product with its name and one line about it. */
+export function ProductPoster({
   product,
-  variant = "default",
-  priority = false,
+  sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw",
+  priority,
 }: {
   product: ProductCardDTO;
-  /** `feature` is a larger stacked card; `wide` puts the banner beside the text on large screens. */
-  variant?: "default" | "feature" | "wide";
+  sizes?: string;
   priority?: boolean;
 }) {
-  const platforms = product.platforms.slice(0, 2).map((p) => PLATFORM_LABELS[p]);
-  const feature = variant !== "default";
-  const wide = variant === "wide";
-  const accent = product.accentColor ?? "#ff6b35";
-  const cover = product.cover;
   return (
-    <PointerGlow
-      as="article"
-      accent={product.accentColor}
-      className={cn("surface-card lift group relative flex h-full flex-col overflow-hidden hover:border-white/20", wide && "lg:flex-row")}
+    <Poster
+      href={`/products/${product.slug}`}
+      linkLabel={`Learn more about ${product.name}`}
+      cover={product.cover}
+      color={product.accentColor}
+      sizes={sizes}
+      priority={priority}
     >
-      {/* Banner. In the wide layout it sits in a tinted frame at its own proportions, so it is never cropped. */}
-      <div
-        className={cn(
-          "relative shrink-0 border-b border-white/[0.07]",
-          wide ? "lg:flex lg:w-[60%] lg:items-center lg:border-r lg:border-b-0 lg:p-6" : "",
-        )}
-        style={wide ? { background: `radial-gradient(90% 120% at 0% 0%, ${accent}2e, transparent 62%)` } : undefined}
-      >
-        <div
-          className={cn("relative w-full overflow-hidden bg-ink-800", wide && "lg:rounded-2xl lg:border lg:border-white/10 lg:shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]")}
-          // Keep the banner's own proportions (store banners are 1400×560).
-          style={{ aspectRatio: cover?.width && cover?.height ? `${cover.width} / ${cover.height}` : "5 / 2" }}
-        >
-          {cover ? (
-            <MediaImage
-              media={cover}
-              fill
-              priority={priority}
-              sizes={feature ? "(min-width: 1024px) 58vw, 100vw" : "(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"}
-              className="transition-transform duration-[1100ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.045]"
-            />
-          ) : (
-            <div className="absolute inset-0" style={{ background: `radial-gradient(120% 120% at 15% 10%, ${accent}55, transparent 60%), #121216` }}>
-              <div aria-hidden className="grid-lines mask-fade-radial absolute inset-0 opacity-50" />
-            </div>
-          )}
-        </div>
+      <div className="mt-5 flex items-baseline justify-between gap-4">
+        <h3 className="text-h3">{product.name}</h3>
+        {product.stage === "AVAILABLE" ? null : <StageBadge stage={product.stage} />}
       </div>
+      {product.tagline ? <p className="mt-1.5 text-lg text-fg-2">{product.tagline}</p> : null}
+    </Poster>
+  );
+}
 
-      <div className={cn("flex flex-1 flex-col", feature ? "p-7 md:p-9" : "p-6", wide && "lg:justify-center lg:p-10")}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-5">
-          <ProductLogo logo={product.logo} name={product.name} accent={product.accentColor} size={feature ? "md" : "sm"} />
-          {/* `min-w-min` keeps words whole: when the longest one has no space beside the badge, the badge moves to the next row. */}
-          <div className={cn("flex-1", feature ? "min-w-0" : "min-w-min")}>
-            <h3
-              className={cn(
-                "font-display font-medium tracking-[-0.035em] break-words text-ink-50",
-                feature ? "text-[1.75rem] leading-tight sm:text-3xl md:text-4xl" : "text-xl",
-              )}
-            >
-              {product.name}
-            </h3>
-            {/* The platform says it best and fits every card; "Browser Extensions · Chrome extension" was always cut off. */}
-            <p className="text-eyebrow mt-2 text-ink-400">{platforms.join(" · ") || product.category?.name || "Product"}</p>
-          </div>
-          {/* On narrow screens a large name needs the full row, so its badge sits above it. */}
-          <span className={cn("flex self-start", feature && "order-first basis-full sm:order-none sm:basis-auto")}>
+/** Everything somebody needs to choose between our products. */
+export function ProductCard({ product, priority }: { product: ProductCardDTO; priority?: boolean }) {
+  return (
+    <Poster
+      href={`/products/${product.slug}`}
+      linkLabel={`Learn more about ${product.name}`}
+      cover={product.cover}
+      color={product.accentColor}
+      sizes="(min-width: 1024px) 50vw, 92vw"
+      priority={priority}
+    >
+      <div className="mt-6 flex items-center gap-4">
+        <ProductLogo logo={product.logo} name={product.name} />
+        <div className="min-w-0">
+          <h3 className="text-h3">{product.name}</h3>
+          <p className="flex flex-wrap items-center gap-x-4 text-[0.9375rem] text-fg-3">
+            {product.platforms.map((platform) => PLATFORM_LABELS[platform]).join(", ") || product.category?.name}
             <StageBadge stage={product.stage} />
-          </span>
-        </div>
-        {product.tagline ? <p className={cn("text-ink-100", feature ? "mt-7 text-lg" : "mt-5")}>{product.tagline}</p> : null}
-        <p className={cn("mt-2 text-ink-300", feature ? "text-lede max-w-xl" : "line-clamp-2 text-[0.9375rem]")}>{product.summary}</p>
-
-        <div className={cn("flex items-center justify-between gap-3 pt-7", wide ? "mt-auto lg:mt-4" : "mt-auto")}>
-          {product.websiteUrl ? <ProductPageLink href={product.websiteUrl} name={product.name} /> : <span />}
-          <span aria-hidden className="inline-flex items-center gap-1.5 text-sm text-ink-300 transition-colors duration-300 group-hover:text-ink-50">
-            Details
-            <ArrowRight className="h-4 w-4 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1" />
-          </span>
+          </p>
         </div>
       </div>
-
-      {/* Full-card link to this product's page on the site */}
-      <Link href={`/products/${product.slug}`} className="absolute inset-0 z-0 rounded-[inherit]">
-        <span className="sr-only">Learn more about {product.name}</span>
-      </Link>
-    </PointerGlow>
+      {product.tagline ? <p className="mt-5 text-lg font-semibold">{product.tagline}</p> : null}
+      <p className="mt-1.5 max-w-xl text-fg-2">{product.summary}</p>
+      {product.websiteUrl ? (
+        <div className="mt-auto pt-6">
+          <ProductPageLink href={product.websiteUrl} name={product.name} className="relative z-10" />
+        </div>
+      ) : null}
+    </Poster>
   );
 }

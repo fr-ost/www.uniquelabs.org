@@ -14,6 +14,10 @@ const ROUTES = [
   "/terms",
   "/press",
   "/insights",
+  // One of each kind of detail page
+  "/services/koc-marketing",
+  "/products/growx",
+  "/team/shahriar-ahmed",
 ];
 
 test.describe("public website", () => {
@@ -164,14 +168,28 @@ test.describe("public website", () => {
     await expect(page.locator("h1")).toContainText(/people behind/);
   });
 
-  test("company menu reaches the About page", async ({ page, isMobile }) => {
-    test.skip(isMobile, "The dropdown is a desktop control");
+  test("the top menu opens every page and the ball marks where you are", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The top menu only exists on wide screens");
     await page.goto("/");
-    const primary = page.getByRole("navigation", { name: "Primary" });
-    await primary.getByRole("button", { name: /Company/ }).click();
-    // The link inside the dropdown itself (not the footer link), so this fails if the menu closes on click.
-    await primary.getByRole("link", { name: /^About/ }).click();
-    await expect(page).toHaveURL(/\/about$/);
+    const menu = page.getByRole("navigation", { name: "Primary" });
+    const pages = await menu.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+    expect(pages.length).toBeGreaterThanOrEqual(6);
+    for (const path of pages) {
+      const link = menu.locator(`a[href="${path}"]`);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      await expect(link).toHaveAttribute("aria-current", "page");
+      // Away from the menu the ball comes to rest under the open page.
+      await page.mouse.move(400, 500);
+      await expect
+        .poll(() =>
+          menu.evaluate((nav) => {
+            const middle = (el: Element) => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2;
+            return Math.abs(middle(nav.querySelector("[aria-current]")!) - middle(nav.querySelector('li[role="presentation"]')!));
+          }),
+        )
+        .toBeLessThan(1.5);
+    }
   });
 
   test("products link to their own site with a Product Page button", async ({ page }) => {
@@ -192,8 +210,9 @@ test.describe("public website", () => {
     expect(total).toBeGreaterThan(1);
     await page.getByRole("group", { name: "Filter by status" }).getByRole("link", { name: "Beta" }).click();
     await expect(page).toHaveURL(/\/products\?status=BETA$/);
-    await expect(page.getByText(/· filtered/)).toBeVisible();
+    await expect(cards).not.toHaveCount(total);
     const filtered = await cards.count();
+    await expect(page.getByText(`${filtered} of ${total} products`)).toBeVisible();
     expect(filtered).toBeGreaterThan(0);
     expect(filtered).toBeLessThan(total);
     // The same view opens from the address alone.

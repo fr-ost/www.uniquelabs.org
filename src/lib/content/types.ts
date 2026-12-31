@@ -302,7 +302,6 @@ export interface CapabilityDTO {
   title: string;
   summary: string;
   description: string | null;
-  icon: string;
   featured: boolean;
   products: Array<{ slug: string; name: string }>;
   /** The service's own page, when it has one. */
@@ -315,14 +314,13 @@ export interface ServicePageDTO {
   title: string;
   summary: string;
   quickAnswer: string;
-  icon: string;
   audience: string[];
   sections: Array<{ id: string; heading: string; body: string }>;
   /** Partners whose role matches the page, Tier 1 first. */
   proof: PartnerDTO[];
   products: ProductCardDTO[];
   faqs: Array<{ question: string; answer: string }>;
-  related: Array<{ slug: string; name: string; summary: string; icon: string }>;
+  related: Array<{ slug: string; name: string; summary: string }>;
   seoTitle: string;
   seoDescription: string;
   /** YYYY-MM-DD */

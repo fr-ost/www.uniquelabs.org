@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, Mail, Plus } from "lucide-react";
 import { PartnerTile } from "@/components/cards/content-cards";
-import { ProductCard } from "@/components/cards/product-card";
-import { Reveal } from "@/components/motion/reveal";
+import { ProductPoster } from "@/components/cards/product-card";
+import { DIRECTION } from "@/components/sections/build-launch-grow";
 import { ClosingCta } from "@/components/sections/shared-sections";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ButtonLink, TextLink } from "@/components/ui/button";
+import { FaqList } from "@/components/ui/faq-list";
 import { LastUpdated } from "@/components/ui/last-updated";
 import { Markdown } from "@/components/ui/markdown";
-import { Eyebrow } from "@/components/ui/section";
-import { CapabilityIconView } from "@/components/visuals/capability-icon";
+import { LinkRows } from "@/components/ui/rows";
+import { Headline, PageHero } from "@/components/ui/section";
+import { Split, Splits } from "@/components/ui/split";
+import { Pictogram } from "@/components/visuals/pictograms";
 import { getCompany, getPartners, getServicePage, getServicePages, insightsForService } from "@/lib/content/public";
 import { faqJsonLd, servicePageJsonLd } from "@/lib/seo/json-ld";
-import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { formatDate, indexLabel } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 
@@ -48,6 +48,7 @@ export default async function ServicePage({ params }: { params: Params }) {
   if (!page) notFound();
   const email = company.contact.contactEmail;
   const guides = insightsForService(page.slug);
+  const step = DIRECTION.find((other) => other.services.includes(page.slug));
 
   const toc = [
     ...page.sections.map((section) => ({ id: section.id, title: section.heading })),
@@ -60,232 +61,143 @@ export default async function ServicePage({ params }: { params: Params }) {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/[0.07] pt-[calc(var(--header-height)+2.5rem)] pb-16 md:pb-24">
-        <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-50" />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 right-[-10%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(255,107,53,0.16),rgba(255,107,53,0.05)_60%,transparent)]"
-        />
-        <div className="container-site relative">
-          <Breadcrumbs items={[{ name: "Services", path: "/services" }, { name: page.name, path: `/services/${page.slug}` }]} />
-          <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-8">
-              <div className="flex items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-ink-800 text-signal-400">
-                  <CapabilityIconView name={page.icon} className="h-5 w-5" />
-                </span>
-                <Eyebrow>Service</Eyebrow>
-              </div>
-              <h1 className="text-display-lg mt-8 max-w-[18ch] animate-fade-up text-ink-50">
-                {page.title}
-                <span className="text-signal-500">.</span>
-              </h1>
-              <p className="text-lede mt-7 max-w-2xl animate-fade-up text-ink-200 [animation-delay:120ms]">{page.quickAnswer}</p>
-              <div className="mt-9 flex animate-fade-up flex-col gap-3 [animation-delay:200ms] sm:flex-row">
-                <ButtonLink href="/contact" size="lg" arrow>
-                  Discuss your project
-                </ButtonLink>
-                {email ? (
-                  <a href={`mailto:${email}`} className="group inline-flex h-13 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-7 text-base font-medium text-ink-50 transition-colors hover:border-white/25 hover:bg-white/[0.07]">
-                    <Mail aria-hidden className="h-4 w-4 text-ink-300" />
-                    {email}
+      <PageHero
+        breadcrumbs={[{ name: "Services", path: "/services" }, { name: page.name, path: `/services/${page.slug}` }]}
+        title={<Headline text={`${page.title}.`} />}
+        description={page.quickAnswer}
+        aside={step ? <Pictogram kind={step.kind} className="ml-auto hidden max-w-[23rem] lg:block" /> : undefined}
+      >
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/contact" size="lg">
+            Discuss your project
+          </ButtonLink>
+          {email ? (
+            <ButtonLink href={`mailto:${email}`} size="lg" variant="secondary">
+              {email}
+            </ButtonLink>
+          ) : null}
+        </div>
+      </PageHero>
+
+      <div className="tone-paper cup">
+        <Splits>
+          <nav aria-label="On this page" className="grid gap-x-12 gap-y-4 border-t-2 border-fg pt-6 lg:grid-cols-12 lg:pt-8">
+            <p className="text-h3 lg:col-span-4">On this page</p>
+            <ul className="grid content-start gap-x-10 gap-y-1 sm:grid-cols-2 lg:col-span-8">
+              {toc.map((item) => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`} className="inline-block py-1 text-lg underline-offset-4 hover:underline">
+                    {item.title}
                   </a>
-                ) : null}
-              </div>
-            </div>
-            {page.audience.length > 0 ? (
-              <aside className="lg:col-span-4 lg:self-end" aria-labelledby="audience-title">
-                <div className="surface-card p-6 md:p-7">
-                  <h2 id="audience-title" className="text-eyebrow text-ink-400">
-                    Who it&apos;s for
-                  </h2>
-                  <ul className="mt-5 space-y-3">
-                    {page.audience.map((item) => (
-                      <li key={item} className="flex gap-3 text-[0.9375rem] text-ink-100">
-                        <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-signal-400" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </aside>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <div className="container-site">
-        <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-12 lg:py-16">
-          <aside className="hidden lg:col-span-3 lg:block">
-            <nav aria-label="On this page" className="sticky top-[calc(var(--header-height)+2.5rem)]">
-              <p className="text-eyebrow text-ink-400">On this page</p>
-              <ol className="mt-5 space-y-3 border-l border-white/[0.08]">
-                {toc.map((item, index) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      className="-ml-px flex gap-3 border-l border-transparent pl-4 text-sm text-ink-400 transition-colors hover:border-signal-500 hover:text-ink-50"
-                    >
-                      <span aria-hidden className="font-mono text-xs text-ink-500">{indexLabel(index + 1)}</span>
-                      {item.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </aside>
-
-          <div className="min-w-0 lg:col-span-8 lg:col-start-5">
-            {page.sections.map((section, index) => (
-              <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="scroll-mt-32 border-t border-white/[0.07] py-12 first:border-t-0 first:pt-0 md:py-16">
-                <Reveal>
-                  <p className="text-eyebrow text-signal-400">{indexLabel(index + 1)}</p>
-                  <h2 id={`${section.id}-title`} className="text-display-sm mt-4 text-ink-50">
-                    {section.heading}
-                  </h2>
-                  <Markdown source={section.body} className="mt-6" />
-                </Reveal>
-              </section>
-            ))}
-
-            {page.proof.length > 0 ? (
-              <section id="partners" aria-labelledby="partners-title" className="scroll-mt-32 border-t border-white/[0.07] py-12 md:py-16">
-                <p className="text-eyebrow text-signal-400">Proof</p>
-                <h2 id="partners-title" className="text-display-sm mt-4 text-ink-50">
-                  Partners we&apos;ve worked with
-                </h2>
-                <p className="mt-4 text-ink-300">
-                  {page.proof.length} of our {allPartners.length} partners worked with us in this kind of role.
-                </p>
-                <ul className="mt-8 grid grid-cols-2 gap-2 sm:gap-2.5 xl:grid-cols-3">
-                  {page.proof.slice(0, PROOF_LIMIT).map((partner) => (
-                    <li key={partner.slug} className="min-w-0">
-                      <PartnerTile partner={partner} size="compact" />
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6">
-                  <TextLink href="/partnerships">See all {allPartners.length} partners</TextLink>
-                </div>
-              </section>
-            ) : null}
-
-            {page.products.length > 0 ? (
-              <section id="products" aria-labelledby="products-title" className="scroll-mt-32 border-t border-white/[0.07] py-12 md:py-16">
-                <p className="text-eyebrow text-signal-400">Proof</p>
-                <h2 id="products-title" className="text-display-sm mt-4 text-ink-50">
-                  Our own extensions
-                </h2>
-                <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {page.products.map((product) => (
-                    <li key={product.slug}>
-                      <ProductCard product={product} />
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6">
-                  <TextLink href="/products">See all our products</TextLink>
-                </div>
-              </section>
-            ) : null}
-
-            <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-32 border-t border-white/[0.07] py-12 md:py-16">
-              <p className="text-eyebrow text-signal-400">Pricing</p>
-              <h2 id="pricing-title" className="text-display-sm mt-4 text-ink-50">
-                Priced per project
-              </h2>
-              <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="surface-card p-6 md:p-7">
-                  <h3 className="font-display text-lg font-medium text-ink-50">Scoped to your goals</h3>
-                  <p className="mt-3 text-[0.9375rem] text-ink-300">
-                    There are no fixed packages. Tell us what you are building or launching, and when, and we will price the work for your project.
-                  </p>
-                </div>
-                <div className="surface-card p-6 md:p-7">
-                  <h3 className="font-display text-lg font-medium text-ink-50">Results, privately</h3>
-                  <p className="mt-3 text-[0.9375rem] text-ink-300">
-                    We don&apos;t publish campaign results, out of respect for our partners. Get in touch to talk about the work closest to yours.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section id="faq" aria-labelledby="faq-title" className="scroll-mt-32 border-t border-white/[0.07] py-12 md:py-16">
-              <p className="text-eyebrow text-signal-400">Questions</p>
-              <h2 id="faq-title" className="text-display-sm mt-4 text-ink-50">
-                {page.name}: common questions
-              </h2>
-              <div className="mt-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                {page.faqs.map((faq) => (
-                  <details key={faq.question} className="group py-5">
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-left font-display text-lg font-medium tracking-[-0.02em] text-ink-50 [&::-webkit-details-marker]:hidden">
-                      <h3>{faq.question}</h3>
-                      <Plus aria-hidden className="mt-1 h-5 w-5 shrink-0 text-ink-400 transition-transform duration-300 group-open:rotate-45" />
-                    </summary>
-                    <p className="mt-3 max-w-2xl text-ink-300">{faq.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-
-            {guides.length > 0 ? (
-              <section id="guides" aria-labelledby="guides-title" className="scroll-mt-32 border-t border-white/[0.07] py-12 md:py-16">
-                <p className="text-eyebrow text-signal-400">Insights</p>
-                <h2 id="guides-title" className="text-display-sm mt-4 text-ink-50">
-                  Guides from our team
-                </h2>
-                <ul className="mt-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                  {guides.map((post) => (
-                    <li key={post.slug} className="py-5">
-                      <Link href={`/insights/${post.slug}`} className="font-display text-lg font-medium tracking-[-0.02em] text-ink-50 hover:text-white">
-                        {post.title}
-                      </Link>
-                      <p className="mt-1 text-sm text-ink-400">
-                        {post.author.name}, <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            <LastUpdated date={page.updatedAt} className="border-t border-white/[0.07] pt-8" />
-          </div>
-        </div>
-      </div>
-
-      {page.related.length > 0 ? (
-        <section className="border-t border-white/[0.07] py-16 md:py-24" aria-labelledby="related-title">
-          <div className="container-site">
-            <Eyebrow>Related services</Eyebrow>
-            <h2 id="related-title" className="text-display-sm mt-5 text-ink-50">
-              Often combined with
-            </h2>
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {page.related.map((other) => (
-                <li key={other.slug}>
-                  <Link href={`/services/${other.slug}`} className="surface-card lift group flex h-full flex-col p-6 hover:border-white/20">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-ink-800 text-ink-50 transition-colors group-hover:text-signal-400">
-                      <CapabilityIconView name={other.icon} className="h-5 w-5" />
-                    </span>
-                    <span className="mt-6 font-display text-lg font-medium tracking-[-0.02em] text-ink-50">{other.name}</span>
-                    <span className="mt-2 text-sm text-ink-300">{other.summary}</span>
-                    <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm text-ink-200 group-hover:text-ink-50">
-                      Learn more
-                      <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </Link>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-      ) : null}
+          </nav>
+
+          {page.audience.length > 0 ? (
+            <Split id="audience" title="Who it's for">
+              <ul className="grid gap-x-10 gap-y-3 text-lg sm:grid-cols-2">
+                {page.audience.map((item) => (
+                  <li key={item} className="flex gap-3.5">
+                    <span aria-hidden className="mt-[0.55em] h-2.5 w-2.5 shrink-0 rounded-full bg-signal" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Split>
+          ) : null}
+
+          {page.sections.map((section) => (
+            <Split key={section.id} id={section.id} title={section.heading}>
+              <Markdown source={section.body} className="max-w-3xl" />
+            </Split>
+          ))}
+
+          {page.proof.length > 0 ? (
+            <Split id="partners" title="Partners we've worked with">
+              <p className="text-lg text-fg-2">
+                {page.proof.length} of our {allPartners.length} partners worked with us in this kind of role.
+              </p>
+              <ul className="pt-list mt-6 grid grid-cols-2 gap-x-6 gap-y-1 xl:grid-cols-3">
+                {page.proof.slice(0, PROOF_LIMIT).map((partner) => (
+                  <li key={partner.slug}>
+                    <PartnerTile partner={partner} />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-7">
+                <TextLink href="/partnerships">See all {allPartners.length} partners</TextLink>
+              </p>
+            </Split>
+          ) : null}
+
+          {page.products.length > 0 ? (
+            <Split id="products" title="Our own extensions">
+              <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2">
+                {page.products.map((product) => (
+                  <li key={product.slug}>
+                    <ProductPoster product={product} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 92vw" />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-9">
+                <TextLink href="/products">See all our products</TextLink>
+              </p>
+            </Split>
+          ) : null}
+
+          <Split id="pricing" title="Priced per project">
+            <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+              <div>
+                <h3 className="text-xl">Scoped to your goals</h3>
+                <p className="mt-2.5 text-lg text-fg-2">
+                  There are no fixed packages. Tell us what you are building or launching, and when, and we will price the work for your project.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-xl">Results, privately</h3>
+                <p className="mt-2.5 text-lg text-fg-2">
+                  We don&apos;t publish campaign results, out of respect for our partners. Get in touch to talk about the work closest to yours.
+                </p>
+              </div>
+            </div>
+          </Split>
+
+          <Split id="faq" title={`${page.name}: common questions`}>
+            <FaqList faqs={page.faqs} />
+          </Split>
+
+          {guides.length > 0 ? (
+            <Split id="guides" title="Guides from our team">
+              <LinkRows
+                flush
+                rows={guides.map((post) => ({
+                  href: `/insights/${post.slug}`,
+                  title: post.title,
+                  text: (
+                    <>
+                      {post.author.name}, <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
+                    </>
+                  ),
+                }))}
+              />
+            </Split>
+          ) : null}
+
+          {page.related.length > 0 ? (
+            <Split id="related" title="Often combined with">
+              <LinkRows flush rows={page.related.map((other) => ({ href: `/services/${other.slug}`, title: other.name, text: other.summary }))} />
+              <LastUpdated date={page.updatedAt} className="mt-10" />
+            </Split>
+          ) : (
+            <LastUpdated date={page.updatedAt} />
+          )}
+        </Splits>
+      </div>
 
       <ClosingCta
         headline={`Ready to talk about ${page.name}?`}
         body="Tell us what you're working on. Every project is priced for its scope."
-        primary={{ href: "/contact", label: "Get in touch" }}
         secondary={{ href: "/services", label: "All services" }}
       />
       <PageJsonLd

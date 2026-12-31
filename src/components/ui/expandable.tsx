@@ -2,8 +2,8 @@
 
 import { useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { ChevronDown } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,7 +58,7 @@ export function Expandable({
       >
         {children}
         {open ? null : (
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-[linear-gradient(to_top,var(--color-ink-900)_8%,transparent)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-[linear-gradient(to_top,var(--surface)_8%,transparent)]" />
         )}
       </div>
       <div className={cn("flex justify-center", open ? "mt-10" : "-mt-2")}>
@@ -68,10 +68,10 @@ export function Expandable({
           aria-expanded={open}
           aria-controls={id}
           onClick={toggle}
-          className={cn(buttonClasses("secondary", "md"), "relative z-10")}
+          className={cn(buttonClasses("primary", "lg"), "relative z-10")}
         >
           {open ? lessLabel : moreLabel}
-          <ChevronDown aria-hidden className={cn("h-4 w-4 transition-transform duration-500 ease-[var(--ease-out-expo)]", open && "rotate-180")} />
+          <Icon name="down" className={cn("h-5 w-5 transition-transform duration-500 ease-out-expo", open && "rotate-180")} />
         </button>
       </div>
     </div>

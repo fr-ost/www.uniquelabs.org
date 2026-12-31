@@ -58,11 +58,7 @@ function textOf(node: ReactNode): string {
 const componentsWithIds: Components = {
   ...components,
   h2({ children }) {
-    return (
-      <h2 id={slugify(textOf(children))} className="scroll-mt-32">
-        {children}
-      </h2>
-    );
+    return <h2 id={slugify(textOf(children))}>{children}</h2>;
   },
 };
 

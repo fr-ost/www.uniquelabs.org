@@ -2,20 +2,23 @@ import { cn } from "@/lib/utils";
 
 /**
  * The Unique Labs mark: a geometric "U" whose right arm releases a single
- * signal-coloured dot, the one distinct element. Built on a 40-unit grid.
+ * signal-coloured ball, the one distinct element. Built on a 40-unit grid.
  */
 export function LogoMark({
   className,
   dotClassName,
   title,
+  tight = false,
 }: {
   className?: string;
   dotClassName?: string;
   title?: string;
+  /** Without the empty margin around it, to line it up with other things. */
+  tight?: boolean;
 }) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox={tight ? "7 6.25 26.35 27.75" : "0 0 40 40"}
       fill="none"
       className={cn("shrink-0", className)}
       role={title ? "img" : undefined}
@@ -23,39 +26,21 @@ export function LogoMark({
       aria-label={title}
     >
       {title ? <title>{title}</title> : null}
-      <path
-        d="M9.5 6.5V21a10.5 10.5 0 0 0 21 0v-3.75"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="butt"
-        strokeLinejoin="round"
-      />
-      <circle cx="30" cy="9.6" r="3.35" className={cn("fill-signal-500", dotClassName)} />
+      <path d="M9.5 6.5V21a10.5 10.5 0 0 0 21 0v-3.75" stroke="currentColor" strokeWidth="5" />
+      <circle cx="30" cy="9.6" r="3.35" className={dotClassName ?? "fill-signal"} />
     </svg>
   );
 }
 
-export function Wordmark({
-  className,
-  markClassName,
-  showText = true,
-  name = "Unique Labs",
-}: {
-  className?: string;
-  markClassName?: string;
-  showText?: boolean;
-  name?: string;
-}) {
+export function Wordmark({ className, name = "Unique Labs" }: { className?: string; name?: string }) {
   const [first, ...rest] = name.split(" ");
   return (
-    <span className={cn("inline-flex items-center gap-2.5 text-ink-50", className)}>
-      <LogoMark className={cn("h-7 w-7", markClassName)} />
-      {showText ? (
-        <span className="font-display text-[1.1875rem] leading-none tracking-[-0.04em]">
-          <span className="font-semibold">{first}</span>
-          {rest.length > 0 ? <span className="font-normal text-ink-300"> {rest.join(" ")}</span> : null}
-        </span>
-      ) : null}
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      <LogoMark className="h-7 w-7" />
+      <span className="font-display text-[1.1875rem] leading-none font-semibold tracking-[-0.04em]">
+        {first}
+        {rest.length > 0 ? <span className="wordmark-light text-fg-2"> {rest.join(" ")}</span> : null}
+      </span>
     </span>
   );
 }

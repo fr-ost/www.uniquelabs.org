@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ClosingCta } from "@/components/sections/shared-sections";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { TextLink } from "@/components/ui/button";
+import { FactList } from "@/components/ui/fact-list";
 import { Markdown } from "@/components/ui/markdown";
 import { PageHero } from "@/components/ui/section";
 import { getCompany, getInsight, insightSlugs } from "@/lib/content/public";
@@ -57,95 +57,81 @@ export default async function InsightPage({ params }: { params: Params }) {
       <article>
         <PageHero
           breadcrumbs={crumbs}
-          eyebrow="Insights"
           title={post.title}
           description={post.description}
           aside={
-            <dl className="surface-card grid grid-cols-1 gap-5 p-6 text-sm">
-              <div>
-                <dt className="text-eyebrow text-ink-400">Written by</dt>
-                <dd className="mt-2 text-ink-100">
-                  {authorPath ? (
-                    <Link href={authorPath} className="underline decoration-signal-500/60 underline-offset-4 hover:text-white">
-                      {post.author.name}
-                    </Link>
-                  ) : (
-                    post.author.name
-                  )}
-                  {post.author.position ? <span className="block text-ink-400">{post.author.position}</span> : null}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-eyebrow text-ink-400">Published</dt>
-                <dd className="mt-2 text-ink-100">
-                  <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time>
-                </dd>
-              </div>
-              {post.dateModified !== post.datePublished ? (
-                <div>
-                  <dt className="text-eyebrow text-ink-400">Last updated</dt>
-                  <dd className="mt-2 text-ink-100">
-                    <time dateTime={post.dateModified}>{formatDate(post.dateModified, "DAY")}</time>
-                  </dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="text-eyebrow text-ink-400">Reading time</dt>
-                <dd className="mt-2 text-ink-100">{post.readingMinutes} min</dd>
-              </div>
-            </dl>
+            <FactList
+              facts={[
+                {
+                  term: "Written by",
+                  detail: (
+                    <>
+                      {authorPath ? <TextLink href={authorPath}>{post.author.name}</TextLink> : post.author.name}
+                      {post.author.position ? `, ${post.author.position}` : null}
+                    </>
+                  ),
+                },
+                { term: "Published", detail: <time dateTime={post.datePublished}>{formatDate(post.datePublished, "DAY")}</time> },
+                ...(post.dateModified !== post.datePublished
+                  ? [{ term: "Last updated", detail: <time dateTime={post.dateModified}>{formatDate(post.dateModified, "DAY")}</time> }]
+                  : []),
+                { term: "Reading time", detail: `${post.readingMinutes} min` },
+              ]}
+            />
           }
         />
 
-        <div className="container-site grid grid-cols-1 gap-10 py-14 md:py-20 lg:grid-cols-12">
-          {post.toc.length >= TOC_MIN_SECTIONS ? (
-            <aside className="hidden lg:col-span-3 lg:block">
-              <nav aria-label="On this page" className="sticky top-[calc(var(--header-height)+2.5rem)]">
-                <p className="text-eyebrow text-ink-400">On this page</p>
-                <ol className="mt-5 space-y-3 border-l border-white/[0.08]">
-                  {post.toc.map((item) => (
-                    <li key={item.id}>
-                      <a href={`#${item.id}`} className="-ml-px block border-l border-transparent pl-4 text-sm text-ink-400 transition-colors hover:border-signal-500 hover:text-ink-50">
-                        {item.heading}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            </aside>
-          ) : null}
+        <div className="tone-paper cup">
+          <div className="container-site py-section grid gap-x-12 gap-y-10 lg:grid-cols-12">
+            {post.toc.length >= TOC_MIN_SECTIONS ? (
+              <aside className="hidden lg:col-span-4 lg:block">
+                <nav aria-label="On this page" className="sticky top-[calc(var(--header-height)+2.5rem)]">
+                  <p className="font-semibold">On this page</p>
+                  <ol className="mt-3">
+                    {post.toc.map((item) => (
+                      <li key={item.id}>
+                        <a href={`#${item.id}`} className="block max-w-[34ch] py-1.5 text-fg-2 underline-offset-4 hover:text-fg hover:underline">
+                          {item.heading}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              </aside>
+            ) : null}
 
-          <div className="lg:col-span-8 lg:col-start-5">
-            {post.draft ? (
-              <p className="mb-10 rounded-[var(--radius-card)] border border-signal-500/40 p-4 text-sm text-signal-400">
-                Draft: this article is not published and is visible in development only.
+            <div className="min-w-0 max-w-3xl lg:col-span-8 lg:col-start-5">
+              {post.draft ? (
+                <p className="mb-10 rounded-[var(--radius-tile)] bg-signal p-5 font-medium text-ink">
+                  Draft: this article is not published and is visible in development only.
+                </p>
+              ) : null}
+              <Markdown source={post.body} headingIds />
+
+              {post.servicePages.length > 0 || post.products.length > 0 ? (
+                <section aria-labelledby="related-title" className="mt-16 border-t-2 border-fg pt-6">
+                  <h2 id="related-title" className="text-h3">
+                    Related from {company.name}
+                  </h2>
+                  <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 text-lg">
+                    {post.servicePages.map((service) => (
+                      <li key={service.slug}>
+                        <TextLink href={`/services/${service.slug}`}>{service.name}</TextLink>
+                      </li>
+                    ))}
+                    {post.products.map((product) => (
+                      <li key={product.slug}>
+                        <TextLink href={`/products/${product.slug}`}>{product.name}</TextLink>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              <p className="mt-12">
+                <TextLink href="/insights">All insights</TextLink>
               </p>
-            ) : null}
-            <Markdown source={post.body} headingIds className="text-lg" />
-
-            {post.servicePages.length > 0 || post.products.length > 0 ? (
-              <section aria-labelledby="related-title" className="mt-16 border-t border-white/[0.07] pt-10">
-                <h2 id="related-title" className="text-display-sm text-ink-50">
-                  Related from {company.name}
-                </h2>
-                <ul className="mt-6 flex flex-col gap-3">
-                  {post.servicePages.map((service) => (
-                    <li key={service.slug}>
-                      <TextLink href={`/services/${service.slug}`}>{service.name}</TextLink>
-                    </li>
-                  ))}
-                  {post.products.map((product) => (
-                    <li key={product.slug}>
-                      <TextLink href={`/products/${product.slug}`}>{product.name}</TextLink>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            <p className="mt-12 text-ink-300">
-              <TextLink href="/insights">All insights</TextLink>
-            </p>
+            </div>
           </div>
         </div>
       </article>

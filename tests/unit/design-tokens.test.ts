@@ -1,13 +1,20 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-/** Text greys must stay readable: WCAG AA asks for a contrast of at least 4.5:1. */
+/** Text must stay readable on every tone: WCAG AA asks for a contrast of at least 4.5:1. */
 const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 
-function token(name: string): string {
-  const match = css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`));
-  if (!match?.[1]) throw new Error(`--color-${name} not found in globals.css`);
-  return match[1];
+const colours = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value!]));
+
+/** The colours a tone sets on the screen (the first block; printing has its own further down). */
+function tone(name: string) {
+  const block = css.match(new RegExp(`\\.tone-${name} \\{([^}]*)\\}`))?.[1];
+  if (!block) throw new Error(`.tone-${name} not found in globals.css`);
+  const found = colours(block);
+  return (key: string) => {
+    if (!found[key]) throw new Error(`--${key} not found in .tone-${name}`);
+    return found[key];
+  };
 }
 
 function luminance(hex: string): number {
@@ -23,15 +30,27 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-describe("text colours", () => {
-  it.each(["ink-400", "ink-300", "ink-200", "ink-100", "ink-50"])("%s is readable on every dark surface", (text) => {
-    for (const surface of ["ink-950", "ink-900", "ink-850", "ink-800"]) {
-      expect(contrast(token(text), token(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+describe.each(["ink", "paper", "signal"])("the %s tone", (name) => {
+  const colour = tone(name);
+
+  it.each(["fg", "fg-2", "fg-3", "accent"])("%s is readable on everything it can stand on", (text) => {
+    for (const surface of ["surface", "card", "raised"]) {
+      expect(contrast(colour(text), colour(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it("dark text is used on the signal colour, because white is not readable there", () => {
-    expect(contrast(token("ink-950"), token("signal-500"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("#ffffff", token("signal-500"))).toBeLessThan(4.5);
+  it("has readable buttons", () => {
+    for (const button of ["button", "button-hover"]) {
+      expect(contrast(colour("on-button"), colour(button)), button).toBeGreaterThanOrEqual(4.5);
+    }
   });
+});
+
+it("the three tones are the three brand colours", () => {
+  const brand = colours(css.match(/@theme \{([^]*?)\n\}/)![1]!);
+  for (const name of ["ink", "paper", "signal"]) expect(tone(name)("surface"), name).toBe(brand[`color-${name}`]);
+});
+
+it("the orange carries dark text, because white is not readable on it", () => {
+  expect(contrast("#ffffff", tone("signal")("surface"))).toBeLessThan(4.5);
 });

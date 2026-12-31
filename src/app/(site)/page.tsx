@@ -1,35 +1,31 @@
 import type { Metadata } from "next";
-import { CapabilityCard, CollaborationCard, PartnerMark, TeamCard } from "@/components/cards/content-cards";
-import { ProductCard } from "@/components/cards/product-card";
+import { CollaborationCard, TeamCard } from "@/components/cards/content-cards";
+import { ProductPoster } from "@/components/cards/product-card";
 import { ProjectCard } from "@/components/cards/project-card";
-import { StatNumber } from "@/components/ui/stat-number";
-import { Marquee } from "@/components/motion/marquee";
-import { PauseOffscreen } from "@/components/motion/pause-offscreen";
-import { Reveal } from "@/components/motion/reveal";
-import { PartnerLogo } from "@/components/ui/partner-logo";
+import { BuildLaunchGrow } from "@/components/sections/build-launch-grow";
 import { HomeHero } from "@/components/sections/home-hero";
-import { ClosingCta, DirectionStrip, PrinciplesSection } from "@/components/sections/shared-sections";
+import { JourneyPreview } from "@/components/sections/journey-preview";
+import { ClosingCta, PrinciplesSection } from "@/components/sections/shared-sections";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { ButtonLink, TextLink } from "@/components/ui/button";
-import { SectionHeader } from "@/components/ui/section";
+import { PartnerLogo } from "@/components/ui/partner-logo";
+import { Headline, SectionHeader } from "@/components/ui/section";
+import { StatNumber } from "@/components/ui/stat-number";
 import {
-  getCapabilities,
   getCompany,
+  getCompanyFacts,
   getFeaturedCollaborations,
   getFeaturedProducts,
   getFeaturedProjects,
+  getHomeCoins,
   getPartnerTiers,
-  getPartners,
   getPrinciples,
   getRecentMilestones,
   getSettings,
-  getCompanyFacts,
   getTeamPreview,
 } from "@/lib/content/public";
-import type { MilestoneDTO, PartnerDTO, ProductCardDTO } from "@/lib/content/types";
-import { MILESTONE_KIND_LABELS } from "@/lib/labels";
+import type { PartnerDTO, ProductCardDTO } from "@/lib/content/types";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { cn, formatDate, indexLabel, yearOf } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
@@ -41,337 +37,209 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-function splitFirstSentence(text: string): [string, string] {
-  const match = text.match(/^(.+?[.!?])\s+(.*)$/s);
-  return match ? [match[1]!, match[2]!] : [text, ""];
-}
-
-/** One wide lead product, then the rest in an even grid. */
-function ProductsBento({ products }: { products: ProductCardDTO[] }) {
-  const [first, ...rest] = products;
-  if (!first) return null;
-  const columns =
-    rest.length === 1 ? "" : rest.length === 2 || rest.length === 4 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
+/** Every Tier 1 partner by name, set like one large paragraph. */
+function PartnerWall({ partners }: { partners: PartnerDTO[] }) {
   return (
-    <div className="space-y-4 md:space-y-5">
-      <Reveal kind="scale">
-        <ProductCard product={first} variant="wide" />
-      </Reveal>
-      {rest.length > 0 ? (
-        <div className={cn("grid grid-cols-1 gap-4 md:gap-5", columns)}>
-          {rest.map((product, index) => (
-            <Reveal key={product.id} delay={(index % 3) * 90}>
-              <ProductCard product={product} />
-            </Reveal>
-          ))}
-        </div>
-      ) : null}
-    </div>
+    <ul className="pw">
+      {partners.map((partner) => {
+        const content = (
+          <>
+            {partner.logo ? <PartnerLogo logo={partner.logo} alt="" /> : null}
+            {partner.name}
+          </>
+        );
+        return (
+          <li key={partner.slug}>
+            {partner.xHandle ? (
+              <a href={`https://x.com/${partner.xHandle}`} target="_blank" rel="noopener noreferrer">
+                {content}
+              </a>
+            ) : (
+              content
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-/** A partner as it appears in the moving rows on the home page. */
-function PartnerChip({ partner }: { partner: PartnerDTO }) {
-  const external = Boolean(partner.xHandle);
+/** Two large banners, then the others in rows of three. */
+function ProductWall({ products }: { products: ProductCardDTO[] }) {
   return (
-    <a
-      href={partner.xHandle ? `https://x.com/${partner.xHandle}` : "/partnerships"}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className="group pc"
-    >
-      <span className="pc-logo">
-        {partner.logo ? (
-          <PartnerLogo logo={partner.logo} alt="" />
-        ) : (
-          <span aria-hidden className="pt-initials">
-            {partner.name.slice(0, 2).toUpperCase()}
-          </span>
-        )}
-      </span>
-      <span className="whitespace-nowrap">
-        <span className="pc-name">{partner.name}</span>
-        {partner.role ? <span className="pc-role">{partner.role}</span> : null}
-      </span>
-    </a>
-  );
-}
-
-function JourneyPreview({ milestones }: { milestones: MilestoneDTO[] }) {
-  return (
-    <ol className="relative grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-panel)] border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2 lg:grid-cols-4">
-      {milestones.map((milestone, index) => (
-        <Reveal as="li" key={milestone.id} delay={index * 90} className="relative bg-ink-900 p-7 md:p-8">
-          <span className="font-display text-5xl font-light tracking-[-0.05em] text-ink-300">{yearOf(milestone.date)}</span>
-          <p className="text-eyebrow mt-8 text-signal-400">{MILESTONE_KIND_LABELS[milestone.kind]}</p>
-          <h3 className="mt-3 font-display text-lg font-medium tracking-[-0.03em] text-ink-50">{milestone.title}</h3>
-          <p className="mt-2 text-sm text-ink-400">{formatDate(milestone.date, milestone.precision)}</p>
-        </Reveal>
+    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-6 lg:gap-y-14">
+      {products.map((product, index) => (
+        <li key={product.id} className={index < 2 ? "rise lg:col-span-3" : "rise lg:col-span-2"}>
+          <ProductPoster
+            product={product}
+            sizes={index < 2 ? "(min-width: 640px) 50vw, 92vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw"}
+          />
+        </li>
       ))}
-    </ol>
+    </ul>
   );
 }
 
 export default async function HomePage() {
-  const [company, principles, products, projects, capabilities, collaborations, partners, milestones, team, settings, partnerTiers, facts] = await Promise.all([
+  const [company, principles, products, projects, collaborations, coins, partnerTiers, milestones, team, settings, facts] = await Promise.all([
     getCompany(),
     getPrinciples(),
-    getFeaturedProducts(7),
-    getFeaturedProjects(3),
-    getCapabilities(),
+    getFeaturedProducts(5),
+    getFeaturedProjects(2),
     getFeaturedCollaborations(3),
-    getPartners(),
+    getHomeCoins(),
+    getPartnerTiers(),
     getRecentMilestones(4),
     getTeamPreview(5),
     getSettings(),
-    getPartnerTiers(),
     getCompanyFacts(),
   ]);
-
-  let counter = 0;
-  const next = () => indexLabel(++counter);
-  const [introLead, introRest] = splitFirstSentence(company.introBody ?? company.shortDescription);
-  const featuredCapabilities = (capabilities.some((c) => c.featured) ? capabilities.filter((c) => c.featured) : capabilities).slice(0, 6);
-  const partnersWithLogos = partners.filter((partner) => partner.logo);
-  const partnerCount = partnerTiers.tier1.length + partnerTiers.tier2.length;
   // Every figure below is counted from the content files, nothing is typed in by hand.
-  const stats = [
-    { label: "Partners worked with", value: facts.counts.partners },
-    { label: "Tier 1 partners", value: facts.counts.tier1Partners },
-    { label: "Products built in-house", value: facts.counts.products },
-    { label: "Services", value: facts.counts.services },
-  ].filter((stat) => stat.value > 0);
-  const partnerRows = [0, 1, 2].map((row) => partnerTiers.tier1.filter((_, index) => index % 3 === row));
+  const figures = [
+    { label: "partners in total", value: facts.counts.partners },
+    { label: "Tier 1 partners", value: partnerTiers.tier1.length },
+    { label: "Tier 2 partners", value: partnerTiers.tier2.length },
+  ].filter((figure) => figure.value > 0);
 
   return (
     <>
-      <HomeHero company={company} stats={stats} partners={partnerTiers.tier1.filter((partner) => partner.logo).slice(0, 5)} partnerCount={partnerCount} />
+      <HomeHero company={company} coins={coins} partnerCount={facts.counts.partners} />
 
-      {/* Introduction */}
-      <section className="relative py-24 md:py-36" aria-labelledby="intro-title">
-        <div className="container-site">
+      <section className="tone-paper cup" aria-labelledby="services-title">
+        <div className="container-site py-section">
           <SectionHeader
-            index={next()}
-            eyebrow="Introduction"
-            title={<span id="intro-title">{company.introHeading ?? `About ${company.name}`}</span>}
+            id="services-title"
+            title={<Headline text="What we do." />}
+            description={company.whatWeDoIntro}
+            action={<TextLink href="/services">All services</TextLink>}
           />
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 lg:gap-10">
-            <Reveal className="lg:col-span-8 lg:col-start-4">
-              <p className="text-display-sm text-ink-400">
-                <span className="text-ink-50">{introLead}</span> {introRest}
-              </p>
-              <div className="mt-10">
-                <TextLink href="/about">More about {company.name}</TextLink>
-              </div>
-            </Reveal>
-          </div>
-          <div className="mt-20 md:mt-28 lg:grid lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-9 lg:col-start-4">
-              <DirectionStrip />
-            </div>
+          <div className="mt-12 md:mt-20">
+            <BuildLaunchGrow />
           </div>
         </div>
       </section>
 
-      {/* Services */}
-      {featuredCapabilities.length > 0 ? (
-        <section className="relative border-t border-white/[0.07] py-24 md:py-32" aria-labelledby="capabilities-title">
-          <div className="container-site">
-            <SectionHeader
-              index={next()}
-              eyebrow="Services"
-              title={<span id="capabilities-title">What we do.</span>}
-              description={company.whatWeDoIntro}
-              action={<TextLink href="/services">All services</TextLink>}
-            />
-            <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 md:mt-20 md:gap-5 lg:grid-cols-3">
-              {featuredCapabilities.map((capability, index) => (
-                <Reveal key={capability.id} delay={(index % 3) * 90}>
-                  <CapabilityCard capability={capability} index={index} />
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* Partners */}
       {partnerTiers.tier1.length > 0 ? (
-        <section className="relative overflow-hidden border-t border-white/[0.07] py-24 md:py-32" aria-labelledby="partners-title">
-          <PauseOffscreen />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-1/2 h-[40rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.08),transparent)]"
-          />
-          <div className="container-site relative">
+        <section className="tone-ink cup" aria-labelledby="partners-title">
+          <div className="container-site py-section">
             <SectionHeader
-              index={next()}
-              eyebrow="Partners"
-              title={<span id="partners-title">Trusted across Web3.</span>}
+              id="partners-title"
+              title={<Headline text="Trusted across Web3." />}
               description="Exchanges, launchpads and ecosystems we've worked with, as ambassadors, KOC and KOL partners and campaign partners."
-              action={<TextLink href="/partnerships">All partners</TextLink>}
             />
-          </div>
-
-          <Reveal kind="fade" className="marquee-group mt-14 space-y-3 md:mt-20 md:space-y-4">
-            {partnerRows.map((row, index) => (
-              <Marquee
-                key={index}
-                items={row}
-                getKey={(partner) => partner.slug}
-                label={`Tier 1 partners, row ${index + 1}`}
-                reverse={index === 1}
-                duration={[78, 92, 84][index]}
-                gap="0.875rem"
-                renderItem={(partner) => <PartnerChip partner={partner} />}
-              />
-            ))}
-          </Reveal>
-
-          <div className="container-site relative mt-14 md:mt-20">
-            <Reveal className="grid grid-cols-3 items-start gap-x-4 gap-y-8 rounded-[var(--radius-panel)] border border-white/[0.08] bg-white/[0.02] p-6 md:p-9 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-center">
-              {[
-                { label: "Partners in total", value: partnerCount },
-                { label: "Tier 1 partners", value: partnerTiers.tier1.length },
-                { label: "Tier 2 partners", value: partnerTiers.tier2.length },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <p className="font-display text-4xl font-medium tracking-[-0.05em] text-ink-50 sm:text-5xl md:text-6xl">
-                    <StatNumber value={stat.value} />
-                  </p>
-                  <p className="text-eyebrow mt-3 leading-normal text-ink-400">{stat.label}</p>
-                </div>
-              ))}
-              <div className="col-span-3 lg:col-span-1">
-                <ButtonLink href="/partnerships" variant="secondary" arrow>
-                  See every partner
-                </ButtonLink>
-              </div>
-            </Reveal>
-            <p className="mt-6 max-w-3xl text-sm text-ink-400">{facts.partnersNote}</p>
-          </div>
-        </section>
-      ) : null}
-
-      {/* Featured products */}
-      {products.length > 0 ? (
-        <section className="relative border-t border-white/[0.07] py-24 md:py-32" aria-labelledby="products-title">
-          <div className="container-site">
-            <SectionHeader
-              index={next()}
-              eyebrow="Products"
-              title={<span id="products-title">Software we build in-house.</span>}
-              description="Our own products: Chrome extensions built by the Unique Labs team."
-              action={<TextLink href="/products">View all products</TextLink>}
-            />
-            <div className="mt-14 md:mt-20">
-              <ProductsBento products={products} />
+            <div className="mt-12 md:mt-16">
+              <PartnerWall partners={partnerTiers.tier1} />
             </div>
+            <div className="mt-14 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 md:mt-20">
+              <dl className="grid grid-cols-3 gap-x-6 sm:gap-x-12">
+                {figures.map((figure) => (
+                  <div key={figure.label} className="flex flex-col-reverse">
+                    <dt className="mt-1 text-fg-2">{figure.label}</dt>
+                    <dd className="text-h2">
+                      <StatNumber value={figure.value} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <ButtonLink href="/partnerships" size="lg">
+                See every partner
+              </ButtonLink>
+            </div>
+            <p className="mt-10 max-w-3xl text-[0.9375rem] text-fg-3">{facts.partnersNote}</p>
           </div>
         </section>
       ) : null}
 
-      {/* Selected work */}
-      {projects.length > 0 ? (
-        <section className="relative border-t border-white/[0.07] py-24 md:py-32" aria-labelledby="projects-title">
-          <div className="container-site">
+      <div className="tone-paper cup">
+        {products.length > 0 ? (
+          <section className="container-site py-section" aria-labelledby="products-title">
             <SectionHeader
-              index={next()}
-              eyebrow="Projects"
-              title={<span id="projects-title">Selected work.</span>}
+              id="products-title"
+              title={<Headline text="Software we build in-house." />}
+              description="Our own products: Chrome extensions built by the Unique Labs team."
+              action={<TextLink href="/products">View all {facts.counts.products} products</TextLink>}
+            />
+            <div className="mt-12 md:mt-16">
+              <ProductWall products={products} />
+            </div>
+          </section>
+        ) : null}
+
+        {projects.length > 0 ? (
+          <section className="container-site py-section pt-8 md:pt-0" aria-labelledby="projects-title">
+            <SectionHeader
+              id="projects-title"
+              title={<Headline text="Selected work." />}
               description="Projects we have designed, built and shipped."
               action={<TextLink href="/projects">All projects</TextLink>}
             />
-            <div className={cn("mt-14 grid grid-cols-1 gap-4 md:mt-20 md:gap-5", projects.length === 2 ? "md:grid-cols-2" : projects.length > 2 ? "md:grid-cols-2 lg:grid-cols-3" : "")}>
-              {projects.map((project, index) => (
-                <Reveal key={project.id} delay={index * 90}>
-                  <ProjectCard project={project} variant={projects.length === 1 ? "wide" : "default"} />
-                </Reveal>
+            <ul className="mt-12 grid gap-x-6 gap-y-10 md:mt-16 md:grid-cols-2">
+              {projects.map((project) => (
+                <li key={project.id}>
+                  <ProjectCard project={project} />
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
+            </ul>
+          </section>
+        ) : null}
 
-
-      <PrinciplesSection index={next()} principles={principles} intro={company.philosophyIntro} />
-
-      {/* Collaborations */}
-      {collaborations.length > 0 ? (
-        <section className="relative py-24 md:py-32" aria-labelledby="collaborations-title">
-          <div className="container-site">
+        {collaborations.length > 0 ? (
+          <section className="container-site py-section pt-8 md:pt-0" aria-labelledby="collaborations-title">
             <SectionHeader
-              index={next()}
-              eyebrow="Partnerships"
-              title={<span id="collaborations-title">Partnerships & collaborations.</span>}
+              id="collaborations-title"
+              title={<Headline text="Partnerships and collaborations." />}
               description="The organisations and people we work with, each partnership linked to its original source."
               action={<TextLink href="/partnerships">All partnerships</TextLink>}
             />
-            {partnersWithLogos.length >= 3 ? (
-              <ul className="mask-fade-x mt-14 flex flex-wrap items-center gap-x-12 gap-y-6 md:mt-16">
-                {partnersWithLogos.slice(0, 8).map((partner) => (
-                  <li key={partner.slug} className="flex h-10 w-32 items-center opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0">
-                    <PartnerMark partner={partner} />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div
-              className={cn(
-                "mt-14 grid gap-4 md:mt-20 md:gap-5",
-                collaborations.length === 1 ? "lg:grid-cols-1" : collaborations.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3",
-              )}
-            >
-              {collaborations.map((collaboration, index) => (
-                <Reveal key={collaboration.id} delay={index * 90}>
+            <ul className="mt-12 grid gap-6 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
+              {collaborations.map((collaboration) => (
+                <li key={collaboration.id}>
                   <CollaborationCard collaboration={collaboration} />
-                </Reveal>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
+            </ul>
+          </section>
+        ) : null}
 
-      {/* Journey */}
+        <PrinciplesSection principles={principles} intro={company.philosophyIntro} className="pt-8 md:pt-0" />
+      </div>
+
       {milestones.length > 0 ? (
-        <section className="relative border-t border-white/[0.07] py-24 md:py-32" aria-labelledby="journey-title">
-          <div className="container-site">
+        <section className="tone-ink cup" aria-labelledby="story-title">
+          <div className="container-site py-section">
             <SectionHeader
-              index={next()}
-              eyebrow="Our journey"
-              title={<span id="journey-title">The story so far.</span>}
+              id="story-title"
+              title={<Headline text={company.introHeading ?? `About ${company.name}.`} />}
+              description={company.introBody ?? company.shortDescription}
               action={<TextLink href="/journey">See the full timeline</TextLink>}
             />
-            <div className="mt-14 md:mt-20">
+            <div className="mt-14">
               <JourneyPreview milestones={milestones} />
             </div>
           </div>
         </section>
       ) : null}
 
-      {/* Team */}
       {team.length > 0 ? (
-        <section className="relative border-t border-white/[0.07] py-24 md:py-32" aria-labelledby="team-title">
-          <div className="container-site">
+        <section className="tone-paper cup" aria-labelledby="team-title">
+          <div className="container-site py-section">
             <SectionHeader
-              index={next()}
-              eyebrow="Our team"
-              title={<span id="team-title">The people behind {company.name}.</span>}
+              id="team-title"
+              title={<Headline text={`The people behind ${company.name}.`} />}
               action={<TextLink href="/team">Meet the team</TextLink>}
             />
-            <div className={cn("mt-14 grid grid-cols-2 gap-x-4 gap-y-12 md:mt-20 md:gap-x-5", team.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4")}>
-              {team.map((member, index) => (
-                <Reveal key={member.id} delay={index * 90}>
-                  <TeamCard member={member} />
-                </Reveal>
+            <ul className="swipe mt-12 grid gap-x-5 gap-y-10 [--swipe:44vw] sm:grid-cols-3 md:mt-16 lg:grid-cols-5">
+              {team.map((member) => (
+                <li key={member.id}>
+                  <TeamCard member={member} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 60vw" />
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
       ) : null}
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
-
       <PageJsonLd path="/" name={settings.seoTitleDefault} description={settings.seoDescription} organization="full" />
     </>
   );

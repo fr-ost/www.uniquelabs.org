@@ -1,4 +1,4 @@
-import { Globe } from "lucide-react";
+import { Icon } from "@/components/ui/icons";
 import type { SocialPlatform } from "@/lib/content/enums";
 
 /** Minimal monochrome brand glyphs for social links. */
@@ -29,6 +29,6 @@ export function SocialIcon({ platform, className }: { platform: SocialPlatform |
         </svg>
       );
     default:
-      return <Globe aria-hidden className={className} strokeWidth={1.6} />;
+      return <Icon name="website" className={className} strokeWidth={1.75} />;
   }
 }

@@ -39,7 +39,7 @@ The site only shows what the content files contain. Empty collections render a q
 | **Content in files** | Company, structure and team, services, products, projects, partnerships, milestones, principles, SEO and legal all live in `src/content/*.ts`. Field docs: `src/content/schema.ts`. Guide: **[docs/CONTENT.md](docs/CONTENT.md)**. |
 | **Safe edits** | Content is type-checked and validated on every build and in the tests. Duplicate slugs, broken references, bad dates or URLs, and missing images fail loudly instead of shipping a broken page. |
 | **Static by default** | Pages, the sitemap, `robots.txt`, the web manifest and social share images are produced at build time. Detail pages use `generateStaticParams` with `dynamicParams = false`, so unknown slugs are real 404s. |
-| **Motion, quietly** | CSS only (`transform` / `opacity`). Animations respect `prefers-reduced-motion`. |
+| **Motion, quietly** | CSS only (`transform` / `opacity`). Partner logos fall into the "U" of the logo on the home page; everything else stays calm. Animations respect `prefers-reduced-motion`. |
 | **Tight surface** | No user input, forms, cookies, database or third-party scripts. `next.config.ts` sets a Content-Security-Policy, HSTS in production, `nosniff`, frame denial, and referrer and permissions policies. Markdown is rendered without raw HTML; links are limited to `http`, `https`, `mailto` and same-site paths. |
 
 ## 📄 Pages
@@ -94,9 +94,9 @@ Preview deployments are excluded from search engines (`noindex` and a disallow-a
 | --- | --- |
 | Framework | Next.js 16 (App Router, static generation), React 19 |
 | Language | TypeScript 6 (strict) |
-| Styling | Tailwind CSS 4, self-hosted Sora / Inter / JetBrains Mono |
+| Styling | Tailwind CSS 4, self-hosted Sora and Inter, design rules in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#design-system) |
 | Content Markdown | `react-markdown` and `remark-gfm` |
-| Icons | `lucide-react` |
+| Icons | Plain SVG in `src/components/ui/icons.tsx`, no package |
 | Motion | CSS only (`transform` / `opacity`), respects `prefers-reduced-motion` |
 | Tests | Vitest (content validation and adapters), Playwright (desktop + mobile) |
 | CI | GitHub Actions: lint, typecheck, unit tests, production build, then Playwright |

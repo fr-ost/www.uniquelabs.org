@@ -26,7 +26,8 @@ vi.mock("@/content", async (importOriginal) => {
       { slug: "redesign", title: "Redesign", summary: "A redesign.", status: "COMPLETED", date: "2025", products: ["tab-tool"], partners: ["acme"] },
       { slug: "concept", title: "Concept", summary: "An idea.", status: "CONCEPT" },
     ],
-    partners: [{ slug: "acme", name: "Acme", website: "https://acme.example" }],
+    partners: [{ slug: "acme", name: "Acme", website: "https://acme.example", logo: { src: "/images/partners/acme.webp", alt: "Acme logo", width: 128, height: 128 } }],
+    homeCoins: ["acme"],
     partnerships: [
       { slug: "acme-integration", title: "Acme integration", summary: "Integration.", category: "PRODUCT_INTEGRATION", date: "2025-09-01", partners: [{ slug: "acme", role: "Partner" }], products: ["tab-tool"] },
     ],
@@ -92,6 +93,10 @@ describe("content adapter", () => {
     const partnership = await api.getCollaboration("acme-integration");
     expect(partnership?.partners[0]).toMatchObject({ name: "Acme", role: "Partner" });
     expect(api.projectSlugs()).toEqual(["redesign", "concept"]);
+  });
+
+  it("finds the partners whose logos are on the first screen", async () => {
+    expect((await api.getHomeCoins()).map((p) => [p.name, p.logo?.url])).toEqual([["Acme", "/images/partners/acme.webp"]]);
   });
 
   it("groups the team by department and builds the company structure", async () => {

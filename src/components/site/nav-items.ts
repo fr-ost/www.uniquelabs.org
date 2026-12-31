@@ -1,31 +1,16 @@
 export interface NavItem {
   href: string;
   label: string;
-  description?: string;
 }
 
-export interface NavGroup {
-  label: string;
-  items: NavItem[];
-}
-
-export type NavEntry = NavItem | NavGroup;
-
-export function isGroup(entry: NavEntry): entry is NavGroup {
-  return "items" in entry;
-}
-
-export const COMPANY_NAV: NavItem[] = [
-  { href: "/about", label: "About", description: "Who we are, why we exist, how we're organised" },
-  { href: "/journey", label: "Journey", description: "Milestones, in order" },
-];
-
-export const PRIMARY_NAV: NavEntry[] = [
+/** The menu at the top of every page. "Contact" is the button beside it. */
+export const PRIMARY_NAV: NavItem[] = [
   { href: "/services", label: "Services" },
   { href: "/products", label: "Products" },
   { href: "/partnerships", label: "Partnerships" },
   { href: "/team", label: "Team" },
-  { label: "Company", items: COMPANY_NAV },
+  { href: "/journey", label: "Journey" },
+  { href: "/about", label: "About" },
 ];
 
 export const FOOTER_NAV: Array<{ title: string; items: NavItem[] }> = [

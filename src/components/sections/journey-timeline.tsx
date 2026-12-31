@@ -1,96 +1,56 @@
-import Link from "@/components/ui/link";
-import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
-import { Reveal } from "@/components/motion/reveal";
+import { TextLink } from "@/components/ui/button";
+import { MediaImage } from "@/components/ui/media-image";
 import type { MilestoneDTO } from "@/lib/content/types";
 import { MILESTONE_KIND_LABELS } from "@/lib/labels";
-import { cn, formatDate, yearOf } from "@/lib/utils";
+import { formatDate, yearOf } from "@/lib/utils";
 
 /**
- * Vertical timeline: a progress line fills as you scroll (pure CSS, see
- * `.timeline-progress` in globals.css) and year markers anchor each period.
- * Single column on mobile, alternating columns on desktop.
+ * The story year by year. The year stays in sight while its milestones scroll
+ * by, and the ball travels down the line with the reader (pure CSS, see
+ * `.timeline-progress` in globals.css).
  */
 export function JourneyTimeline({ milestones }: { milestones: MilestoneDTO[] }) {
+  const years = [...new Set(milestones.map((milestone) => yearOf(milestone.date)))].map((year) => ({
+    year,
+    items: milestones.filter((milestone) => yearOf(milestone.date) === year),
+  }));
   return (
     <ol className="relative">
-      {/* Track + animated progress */}
-      <div aria-hidden className="absolute top-0 bottom-0 left-[0.6875rem] w-px bg-white/10 md:left-1/2 md:-translate-x-1/2" />
-      <div
-        aria-hidden
-        className="timeline-progress absolute top-0 bottom-0 left-[0.6875rem] w-px bg-gradient-to-b from-signal-500 via-signal-400 to-signal-500/40 md:left-1/2 md:-translate-x-1/2"
-      />
-
-      {milestones.map((milestone, index) => {
-        const year = yearOf(milestone.date);
-        const previous = milestones[index - 1];
-        const showYear = !previous || yearOf(previous.date) !== year;
-        const right = index % 2 === 1;
-        return (
-          <li key={milestone.id} id={showYear ? `year-${year}` : undefined} className="relative scroll-mt-40">
-            {showYear ? (
-              <div className="relative z-10 mb-8 pl-10 md:mb-12 md:pl-0 md:text-center">
-                <span className="inline-flex items-center rounded-full border border-white/12 bg-ink-900 px-4 py-1.5 font-display text-lg tracking-[-0.03em] text-ink-50">
-                  {year}
-                </span>
-              </div>
-            ) : null}
-            <div className="relative grid grid-cols-1 pb-14 md:grid-cols-2 md:gap-16 md:pb-20">
-              <span
-                aria-hidden
-                className="absolute top-2 left-[0.6875rem] z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full border border-signal-500/60 bg-ink-900 md:left-1/2"
-              >
-                <span className="h-2 w-2 rounded-full bg-signal-500" />
-              </span>
-              <Reveal
-                as="article"
-                className={cn("pl-10 md:pl-0", right ? "md:col-start-2" : "md:col-start-1 md:text-right")}
-              >
-                <p className="text-eyebrow text-ink-400">
-                  <span className="text-signal-400">{MILESTONE_KIND_LABELS[milestone.kind]}</span>
-                  <span aria-hidden className="mx-2 text-ink-500">/</span>
-                  <time dateTime={milestone.date.slice(0, 10)}>{formatDate(milestone.date, milestone.precision)}</time>
+      <div aria-hidden className="absolute inset-y-0 left-0 w-[3px] rounded-full bg-line lg:left-[calc(33.333%-1.5rem)]">
+        <div className="timeline-progress h-full rounded-full bg-signal" />
+      </div>
+      {years.map(({ year, items }) => (
+        <li key={year} id={`year-${year}`} className="grid gap-x-12 gap-y-5 pb-16 pl-7 last:pb-0 md:pb-24 md:pl-10 lg:grid-cols-12 lg:pl-0">
+          <p className="text-h1 tabular lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-4 lg:self-start">{year}</p>
+          <ol className="space-y-14 lg:col-span-8 lg:space-y-20 lg:pt-3">
+            {items.map((milestone) => (
+              <li key={milestone.id}>
+                <p className="text-fg-3">
+                  {MILESTONE_KIND_LABELS[milestone.kind]}, <time dateTime={milestone.date.slice(0, 10)}>{formatDate(milestone.date, milestone.precision)}</time>
                 </p>
-                <h2 className="mt-4 font-display text-2xl font-medium tracking-[-0.035em] text-ink-50 md:text-3xl">
-                  {milestone.title}
-                </h2>
-                {milestone.description ? <p className="mt-3 text-ink-300">{milestone.description}</p> : null}
+                <h2 className="text-h3 mt-2 max-w-[24ch]">{milestone.title}</h2>
+                {milestone.description ? <p className="mt-3 max-w-2xl text-lg text-fg-2">{milestone.description}</p> : null}
                 {milestone.image ? (
-                  <div className={cn("mt-6 overflow-hidden rounded-2xl border border-white/10", right ? "" : "md:ml-auto")}>
-                    <Image
-                      src={milestone.image.url}
-                      alt={milestone.image.alt}
-                      width={milestone.image.width ?? 1200}
-                      height={milestone.image.height ?? 800}
-                      sizes="(min-width: 768px) 40vw, 90vw"
-                      unoptimized={milestone.image.mimeType === "image/svg+xml"}
-                      className="h-auto w-full"
-                    />
-                  </div>
+                  <MediaImage media={milestone.image} sizes="(min-width: 1024px) 45vw, 90vw" className="mt-7 w-full max-w-2xl rounded-[var(--radius-tile)]" />
                 ) : null}
-                <div className={cn("mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm", right ? "" : "md:justify-end")}>
-                  {milestone.product ? (
-                    <Link href={`/products/${milestone.product.slug}`} className="text-ink-200 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-signal-500">
-                      {milestone.product.name}
-                    </Link>
-                  ) : null}
-                  {milestone.collaboration ? (
-                    <Link href={`/partnerships/${milestone.collaboration.slug}`} className="text-ink-200 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-signal-500">
-                      {milestone.collaboration.title}
-                    </Link>
-                  ) : null}
-                  {milestone.sourceUrl ? (
-                    <a href={milestone.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink-400 hover:text-ink-50">
-                      {milestone.sourceLabel ?? "Source"} <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  ) : null}
-                </div>
-              </Reveal>
-            </div>
-          </li>
-        );
-      })}
+                {milestone.product || milestone.collaboration || milestone.sourceUrl ? (
+                  <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                    {milestone.product ? <TextLink href={`/products/${milestone.product.slug}`}>{milestone.product.name}</TextLink> : null}
+                    {milestone.collaboration ? (
+                      <TextLink href={`/partnerships/${milestone.collaboration.slug}`}>{milestone.collaboration.title}</TextLink>
+                    ) : null}
+                    {milestone.sourceUrl ? (
+                      <TextLink href={milestone.sourceUrl} external>
+                        {milestone.sourceLabel ?? "Source"}
+                      </TextLink>
+                    ) : null}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
     </ol>
   );
 }

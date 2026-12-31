@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
-import Link from "@/components/ui/link";
-import { ArrowRight, ArrowUpRight, Mail, MapPin } from "lucide-react";
-import { Reveal } from "@/components/motion/reveal";
-import { buttonClasses } from "@/components/ui/button";
+import { ButtonLink, TextLink } from "@/components/ui/button";
 import { MediaImage } from "@/components/ui/media-image";
-import { PageHero } from "@/components/ui/section";
+import { LinkRows } from "@/components/ui/rows";
+import { Headline, PageHero } from "@/components/ui/section";
+import { Split, Splits } from "@/components/ui/split";
 import { SocialIcon } from "@/components/visuals/social-icon";
 import { getCompany, getSocialLinks, getTeam } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { initials } from "@/lib/utils";
 
 function pageSeo(name: string) {
   return {
@@ -43,170 +43,126 @@ export default async function ContactPage() {
   // Admins you can message directly: the leadership team's Telegram accounts (from team.ts).
   const admins = team.leadership.filter((member) => member.telegramUrl);
   const address = contact.address;
+  const location = address
+    ? [address.line1, address.line2, [address.city, address.postalCode].filter(Boolean).join(" "), address.region, address.country].filter(Boolean).join(", ")
+    : contact.country;
 
   return (
     <>
       <PageHero
         breadcrumbs={[{ name: "Contact", path: "/contact" }]}
-        eyebrow="Contact"
-        title={
-          <>
-            Contact Unique Labs<span className="text-signal-500">.</span>
-          </>
-        }
+        title={<Headline text={`Contact ${company.name}.`} />}
         description={contact.intro ?? "Tell us what you're working on. We read every message."}
       />
 
-      <section className="container-site py-16 md:py-24">
-        {mainEmail || admins.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-12">
-            {mainEmail ? (
-              <Reveal className={admins.length > 0 ? "lg:col-span-5" : "lg:col-span-12"}>
-                <div className="ring-gradient glass flex h-full flex-col rounded-[var(--radius-panel)] p-7 md:p-9">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.06] text-signal-400">
-                    <Mail aria-hidden className="h-5 w-5" />
-                  </span>
-                  <h2 className="text-eyebrow mt-8 text-ink-400">Email</h2>
-                  <a
-                    href={`mailto:${mainEmail}`}
-                    className="group mt-4 inline-flex items-center gap-2 font-display text-2xl font-medium tracking-[-0.03em] break-all text-ink-50 transition-colors hover:text-signal-400 sm:text-3xl"
-                  >
-                    {mainEmail}
-                    <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal-400" />
-                  </a>
-                  <p className="mt-4 max-w-sm text-ink-300">
-                    The main {company.name} inbox for business, partnerships, press and general questions.
-                  </p>
-                  {otherEmails.length > 0 ? (
-                    <ul className="mt-8 space-y-3 border-t border-white/[0.08] pt-6 text-sm">
-                      {otherEmails.map((item) => (
-                        <li key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                          <span className="text-ink-400">{item.label}</span>
-                          <a href={`mailto:${item.email}`} className="break-all text-ink-100 hover:text-white">
-                            {item.email}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  <div className="mt-auto pt-8">
-                    <a href={`mailto:${mainEmail}`} className={buttonClasses("primary", "md")}>
-                      Send an email
-                      <ArrowRight aria-hidden className="h-4 w-4" />
-                    </a>
-                  </div>
-                </div>
-              </Reveal>
-            ) : null}
-
-            {admins.length > 0 ? (
-              <Reveal delay={90} className={mainEmail ? "lg:col-span-7" : "lg:col-span-12"}>
-                <div className="surface-card h-full rounded-[var(--radius-panel)] p-7 md:p-9">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.06] text-signal-400">
-                    <SocialIcon platform="TELEGRAM" className="h-5 w-5" />
-                  </span>
-                  <h2 className="text-eyebrow mt-8 text-ink-400">Telegram</h2>
-                  <p className="mt-4 font-display text-2xl font-medium tracking-[-0.03em] text-ink-50 sm:text-3xl">Message an admin directly</p>
-                  <p className="mt-4 max-w-md text-ink-300">
-                    Reach the team directly. These are the official {company.name} admin accounts.
-                  </p>
-                  <ul className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {admins.map((member) => {
-                      const username = telegramUsername(member.telegramUrl!);
-                      return (
-                        <li key={member.id}>
-                          <a
-                            href={member.telegramUrl!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-3 transition-colors hover:border-white/20 hover:bg-white/[0.06]"
-                          >
-                            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-ink-800">
-                              {member.photo ? <MediaImage media={member.photo} alt="" fill sizes="48px" /> : null}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block text-[0.9375rem] leading-snug font-medium text-ink-50">{member.name}</span>
-                              <span className="mt-0.5 block text-xs text-ink-400">{member.position}</span>
-                              <span className="mt-0.5 block font-mono text-xs break-all text-signal-300">@{username}</span>
-                            </span>
-                            <ArrowUpRight aria-hidden className="ml-auto h-4 w-4 shrink-0 text-ink-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-signal-400" />
-                            <span className="sr-only"> on Telegram (opens in a new tab)</span>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </Reveal>
-            ) : null}
-          </div>
-        ) : (
-          <div className="glass mx-auto max-w-2xl rounded-[var(--radius-panel)] px-6 py-12 text-center md:px-10">
-            <Mail aria-hidden className="mx-auto h-6 w-6 text-ink-400" />
-            <p className="mt-4 font-display text-2xl font-medium tracking-[-0.03em] text-ink-50">Our contact details are on their way</p>
-            <p className="mx-auto mt-3 max-w-md text-ink-400">
-              {socials.length > 0 ? "In the meantime, you can reach us on the channels below." : `${company.name} will publish its contact addresses here shortly.`}
-            </p>
-          </div>
-        )}
-
-        {socials.length > 0 || address || contact.country ? (
-          <div className="mt-14 grid grid-cols-1 gap-10 border-t border-white/[0.07] pt-12 md:grid-cols-2">
-            {socials.length > 0 ? (
-              <div>
-                <p className="text-eyebrow text-ink-400">Follow {company.name}</p>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {socials.map((social) => (
-                    <li key={social.id}>
-                      <a
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer me"
-                        className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-ink-200 transition-colors hover:border-white/25 hover:text-ink-50"
-                      >
-                        <SocialIcon platform={social.platform} className="h-4 w-4" />
-                        {social.label}
+      {mainEmail ? (
+        <section className="tone-signal cup" aria-labelledby="email-title">
+          <div className="container-site py-[clamp(3.5rem,2rem+5vw,7rem)]">
+            <h2 id="email-title" className="text-h3">
+              Email
+            </h2>
+            <div className="@container mt-3">
+              {/* As wide as the page. A letter of Sora takes about 0.535 of the font size at this spacing. */}
+              <a
+                href={`mailto:${mainEmail}`}
+                className="inline-block font-display leading-[1.2] font-semibold tracking-[-0.055em] whitespace-nowrap decoration-[0.05em] underline-offset-[0.12em] hover:underline"
+                style={{ fontSize: `calc(100cqw / ${(mainEmail.length * 0.535).toFixed(2)})` }}
+              >
+                {mainEmail}
+              </a>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-6">
+              <ButtonLink href={`mailto:${mainEmail}`} size="lg">
+                Send an email
+              </ButtonLink>
+              <p className="max-w-md text-lg text-fg-2">The main {company.name} inbox for business, partnerships, press and general questions.</p>
+            </div>
+            {otherEmails.length > 0 ? (
+              <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-4 text-lg">
+                {otherEmails.map((item) => (
+                  <div key={item.label}>
+                    <dt className="text-fg-2">{item.label}</dt>
+                    <dd>
+                      <a href={`mailto:${item.email}`} className="link break-all">
+                        {item.email}
                       </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-            {address || contact.country ? (
-              <div>
-                <p className="text-eyebrow text-ink-400">Location</p>
-                <p className="mt-5 flex items-start gap-3 text-ink-200">
-                  <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
-                  <span>
-                    {address
-                      ? [address.line1, address.line2, [address.city, address.postalCode].filter(Boolean).join(" "), address.region, address.country]
-                          .filter(Boolean)
-                          .join(", ")
-                      : contact.country}
-                  </span>
-                </p>
-              </div>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             ) : null}
           </div>
-        ) : null}
+        </section>
+      ) : null}
 
-        <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-          <Link href="/partnerships" className="surface-card group flex items-center justify-between gap-6 p-6 transition-colors hover:border-white/20 md:p-7">
-            <span>
-              <span className="block font-display text-lg font-medium tracking-[-0.02em] text-ink-50">Interested in partnering?</span>
-              <span className="mt-1 block text-sm text-ink-400">See how we work with partners.</span>
-            </span>
-            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-signal-400" />
-          </Link>
-          <Link href="/products" className="surface-card group flex items-center justify-between gap-6 p-6 transition-colors hover:border-white/20 md:p-7">
-            <span>
-              <span className="block font-display text-lg font-medium tracking-[-0.02em] text-ink-50">Looking for a product?</span>
-              <span className="mt-1 block text-sm text-ink-400">Browse everything we build.</span>
-            </span>
-            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-signal-400" />
-          </Link>
-        </div>
-      </section>
+      <div className="tone-paper cup">
+        <Splits>
+          {admins.length > 0 ? (
+            <Split
+              id="telegram"
+              title="Message an admin on Telegram"
+              note={`Reach the team directly. These are the official ${company.name} admin accounts.`}
+            >
+              <ul className="divide-y divide-line">
+                {admins.map((member) => (
+                  <li key={member.id} className="py-4 first:pt-0 last:pb-0">
+                    <a href={member.telegramUrl!} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 md:gap-6">
+                      <span className="portrait block w-14 shrink-0 md:w-[4.5rem]">
+                        {member.photo ? (
+                          <MediaImage media={member.photo} alt="" fill sizes="72px" />
+                        ) : (
+                          <span aria-hidden className="absolute inset-0 flex items-center justify-center font-display text-xl font-semibold">
+                            {initials(member.name)}
+                          </span>
+                        )}
+                      </span>
+                      <span className="grid min-w-0 flex-1 gap-x-6 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                        <span>
+                          <span className="block font-display text-xl leading-tight font-semibold tracking-[-0.03em] md:text-2xl">{member.name}</span>
+                          <span className="mt-0.5 block text-fg-2">{member.position}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-2 font-medium group-hover:underline group-hover:underline-offset-4">
+                          <SocialIcon platform="TELEGRAM" className="h-5 w-5 shrink-0" />
+                          <span className="break-all">@{telegramUsername(member.telegramUrl!)}</span>
+                        </span>
+                      </span>
+                      <span className="sr-only"> on Telegram (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Split>
+          ) : null}
+
+          {location ? (
+            <Split id="location" title="Location">
+              <address className="max-w-2xl text-[clamp(1.1875rem,1.05rem+0.5vw,1.5rem)] leading-normal not-italic">{location}</address>
+            </Split>
+          ) : null}
+
+          {socials.length > 0 ? (
+            <Split id="follow" title={`Follow ${company.name}`}>
+              <ul className="flex flex-wrap gap-x-7 gap-y-2.5 text-lg">
+                {socials.map((social) => (
+                  <li key={social.id}>
+                    <TextLink href={social.url} external>
+                      {social.label}
+                    </TextLink>
+                  </li>
+                ))}
+              </ul>
+            </Split>
+          ) : null}
+
+          <LinkRows
+            heading="h2"
+            rows={[
+              { href: "/partnerships", title: "Interested in partnering?", text: "See how we work with partners." },
+              { href: "/products", title: "Looking for a product?", text: "Browse everything we build." },
+            ]}
+          />
+        </Splits>
+      </div>
       <PageJsonLd
         path="/contact"
         type="ContactPage"

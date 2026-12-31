@@ -1,150 +1,109 @@
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { Reveal } from "@/components/motion/reveal";
+import { MediaImage } from "@/components/ui/media-image";
+import type { MediaDTO } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
-/** Mono label with an index number, e.g. "01 / Products". */
-export function Eyebrow({
-  index,
-  children,
-  className,
-  tone = "dark",
-  as: Tag = "p",
-}: {
-  index?: string;
-  children: ReactNode;
-  className?: string;
-  tone?: "dark" | "paper";
-  /** Render as a heading where the label names a section. */
-  as?: "p" | "h2" | "h3";
-}) {
+/** The full stop at the end of a headline is the ball of the logo. */
+export function Stop() {
+  return <span className="stop">.</span>;
+}
+
+/** A headline whose final full stop, if it has one, becomes the ball. */
+export function Headline({ text }: { text: string }) {
+  const trimmed = text.trim();
+  if (!trimmed.endsWith(".")) return trimmed;
   return (
-    <Tag
-      className={cn(
-        "text-eyebrow flex items-center gap-3",
-        tone === "dark" ? "text-ink-300" : "text-paper-600",
-        className,
-      )}
-    >
-      {index ? (
-        <span className={tone === "dark" ? "text-signal-500" : "text-signal-700"}>{index}</span>
-      ) : (
-        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal-500" />
-      )}
-      <span
-        aria-hidden
-        className={cn("h-px w-8", tone === "dark" ? "bg-white/15" : "bg-paper-900/15")}
-      />
-      <span>{children}</span>
-    </Tag>
+    <>
+      {trimmed.slice(0, -1)}
+      <Stop />
+    </>
   );
 }
 
-/**
- * Asymmetric section header: label column on the left (desktop), statement
- * and supporting copy on the right.
- */
+/** Title of a section, with the supporting text and the link beside it on wide screens. */
 export function SectionHeader({
-  index,
-  eyebrow,
+  id,
   title,
   description,
   action,
-  tone = "dark",
   className,
-  titleAs: TitleTag = "h2",
 }: {
-  index?: string;
-  eyebrow: string;
+  /** The section points here with `aria-labelledby`. */
+  id?: string;
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
-  tone?: "dark" | "paper";
   className?: string;
-  titleAs?: "h1" | "h2";
 }) {
   return (
-    <div className={cn("grid gap-6 lg:grid-cols-12 lg:gap-10", className)}>
-      <div className="lg:col-span-3 lg:pt-3">
-        <Eyebrow index={index} tone={tone}>
-          {eyebrow}
-        </Eyebrow>
-      </div>
-      <div className="lg:col-span-9">
-        <Reveal kind="soft">
-          <TitleTag
-            className={cn("text-display-md max-w-[18ch]", tone === "dark" ? "text-ink-50" : "text-paper-900")}
-          >
-            {title}
-          </TitleTag>
-        </Reveal>
-        {description || action ? (
-          <Reveal kind="soft" delay={120} className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            {description ? (
-              <div
-                className={cn(
-                  "text-lede max-w-2xl",
-                  tone === "dark" ? "text-ink-300" : "text-paper-600",
-                )}
-              >
-                {description}
-              </div>
-            ) : null}
-            {action ? <div className="shrink-0">{action}</div> : null}
-          </Reveal>
-        ) : null}
-      </div>
+    <div className={cn("grid gap-x-12 gap-y-6 lg:grid-cols-12", className)}>
+      <h2 id={id} className="text-h2 max-w-[16ch] lg:col-span-7">
+        {title}
+      </h2>
+      {description ? (
+        <div className="lg:col-span-5 lg:pt-2">
+          <div className="text-lede max-w-xl text-fg-2">{description}</div>
+          {action ? <div className="mt-4">{action}</div> : null}
+        </div>
+      ) : action ? (
+        <div className="lg:col-span-5 lg:self-end lg:pb-2 lg:text-right">{action}</div>
+      ) : null}
     </div>
   );
 }
 
-/** Page-level hero used by inner pages. */
+/** The large picture at the bottom of a page's top. */
+export function HeroMedia({ media, color }: { media: MediaDTO; color?: string | null }) {
+  return (
+    <div
+      className="mt-[clamp(2.5rem,1.5rem+4vw,4.5rem)] overflow-hidden rounded-[var(--radius-tile)]"
+      style={{ backgroundColor: color ?? undefined }}
+    >
+      <MediaImage media={media} priority quality={85} sizes="(min-width: 1600px) 1472px, 92vw" className="w-full" />
+    </div>
+  );
+}
+
+/** The dark top of every page except the home page. */
 export function PageHero({
-  eyebrow,
   title,
   description,
   children,
   aside,
+  media,
   breadcrumbs,
+  hang = false,
 }: {
-  eyebrow: string;
   title: ReactNode;
   description?: ReactNode;
   children?: ReactNode;
   aside?: ReactNode;
+  /** A large picture under the text. */
+  media?: MediaDTO | null;
   /** The trail after "Home", e.g. [{ name: "Contact", path: "/contact" }]. */
   breadcrumbs?: Array<{ name: string; path: string }>;
+  /** Leaves room at the bottom for something of the next section that reaches up by `--hang`. */
+  hang?: boolean;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-white/[0.07] pt-[calc(var(--header-height)+3.5rem)] pb-16 md:pt-[calc(var(--header-height)+6rem)] md:pb-24">
-      <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-60" />
+    <section className="tone-ink cup">
       <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(255,107,53,0.13),transparent_66%)]"
-      />
-      <div className="container-site relative">
-        {breadcrumbs ? (
-          <div className="mb-10">
-            <Breadcrumbs items={breadcrumbs} />
+        className={cn(
+          "container-site pt-[calc(var(--header-height)+1.75rem)]",
+          hang ? "pb-[calc(var(--hang)+clamp(3rem,2rem+3vw,5rem))]" : "pb-[clamp(3.5rem,2rem+5vw,7rem)]",
+        )}
+      >
+        {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
+        <div className="mt-[clamp(2.5rem,1rem+5vw,6rem)] grid gap-x-12 gap-y-12 lg:grid-cols-12 lg:items-end">
+          <div className={aside ? "lg:col-span-8" : "lg:col-span-11"}>
+            <h1 className="text-h1 max-w-[15ch]">{title}</h1>
+            {description ? <div className="text-lede mt-7 max-w-2xl text-fg-2">{description}</div> : null}
+            {children ? <div className="mt-9">{children}</div> : null}
           </div>
-        ) : null}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className={aside ? "lg:col-span-8" : "lg:col-span-10"}>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <h1 className="text-display-lg mt-7 max-w-[16ch] animate-fade-up text-ink-50 [animation-delay:80ms]">
-              {title}
-            </h1>
-            {description ? (
-              <div className="text-lede mt-7 max-w-2xl animate-fade-up text-ink-300 [animation-delay:180ms]">
-                {description}
-              </div>
-            ) : null}
-            {children ? <div className="mt-9 animate-fade-up [animation-delay:260ms]">{children}</div> : null}
-          </div>
-          {aside ? (
-            <div className="lg:col-span-4 lg:self-end">{aside}</div>
-          ) : null}
+          {aside ? <div className="lg:col-span-4">{aside}</div> : null}
         </div>
+        {media ? <HeroMedia media={media} /> : null}
       </div>
     </section>
   );

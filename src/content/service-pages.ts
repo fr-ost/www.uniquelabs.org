@@ -30,7 +30,6 @@ export const servicePages: ServicePageInput[] = [
     summary: "Real users and creators recommending your exchange, wallet or token to audiences that trust them.",
     quickAnswer:
       "KOC (key opinion consumer) marketing uses real users with small, engaged audiences to try a product and share an honest recommendation. Unique Labs plans and runs KOC campaigns for exchanges, wallets and Web3 projects: we find the right voices, shape the message and coordinate each campaign so authentic recommendations reach the right people.",
-    icon: "sparkles",
     audience: [
       "Exchanges launching a product, feature or campaign",
       "Wallets and Web3 apps that need people to try them",
@@ -142,7 +141,6 @@ Agreeing on these measures before the campaign starts makes the results easy to 
     summary: "Crypto KOL and influencer campaigns on X and Telegram, matched to your audience and timed to your milestones.",
     quickAnswer:
       "KOL (key opinion leader) marketing puts your project in front of established crypto voices and their audiences. Unique Labs runs KOL campaigns for exchanges and Web3 projects: we match you with KOLs whose audience fits, write the brief, time the posts around your milestones and keep the campaign coordinated from start to finish.",
-    icon: "zap",
     audience: [
       "Projects announcing a launch, listing or major update",
       "Exchanges promoting campaigns and new products",
@@ -250,7 +248,6 @@ Measuring each KOL separately makes the next campaign better: you keep the voice
     summary: "KOC and KOL campaigns, community and launchpad experience brought together around your launch date.",
     quickAnswer:
       "Token launch marketing builds awareness, a real community and demand before a token generation event (TGE), then keeps momentum after listing. Unique Labs brings KOC and KOL campaigns, community work and experience with launchpads and IDO platforms together into one plan around your launch date.",
-    icon: "gauge",
     audience: [
       "Teams preparing an IDO, launchpad sale or TGE",
       "Projects heading to a centralised exchange listing",
@@ -361,7 +358,6 @@ The timeline shortens or stretches with your launchpad schedule and listing date
     summary: "Positioning, go-to-market and growth plans, and help putting them into action.",
     quickAnswer:
       "Unique Labs advises Web3 founders and teams on positioning, go-to-market and growth, then helps put the plan into action. From product and growth strategy to launch planning, we work alongside you to turn ideas into a clear plan, drawing on years of running campaigns with exchanges, launchpads and ecosystems.",
-    icon: "compass",
     audience: [
       "Founders preparing a first launch",
       "Teams whose growth has stalled",
@@ -454,7 +450,6 @@ The timeline shortens or stretches with your launchpad schedule and listing date
     summary: "Social media, content, community and campaigns on the channels where your audience spends its time.",
     quickAnswer:
       "Unique Labs runs digital marketing for brands and Web3 projects: social media, content, community and campaign management on the channels where your audience spends its time. The goal is simple: reach the right people, launch with momentum and keep growing after the launch.",
-    icon: "globe",
     audience: ["Web3 projects that need a steady presence", "Brands reaching crypto-native audiences", "Teams without an in-house marketing team"],
     sections: [
       {
@@ -537,7 +532,6 @@ The right measures depend on the stage: awareness early on, conversions closer t
     summary: "Telegram and X communities, ambassador programmes and AMAs, run by a team that grew up in Web3 communities.",
     quickAnswer:
       "Crypto community management keeps a project's Telegram, X and other channels active, safe and on-message: moderation, announcements, AMAs and ambassador programmes. Unique Labs' team started as community members and ambassadors, and now runs community work for Web3 projects.",
-    icon: "layers",
     audience: ["Projects launching a community from scratch", "Communities that have gone quiet", "Teams preparing for a launch or listing"],
     sections: [
       {
@@ -625,7 +619,6 @@ We know these programmes from the inside: one of us was part of the Seedify amba
     summary: "Smart contracts, decentralised applications and the websites and tools around them.",
     quickAnswer:
       "Unique Labs designs and develops blockchain solutions for Web3 projects, from smart contracts to decentralised applications and the websites and tools around them. The same team builds our own software, so a project gets one partner for the contracts, the product and the launch.",
-    icon: "boxes",
     audience: ["Web3 projects that need contracts, a dApp or a site", "Teams that want development and marketing in one place", "Founders turning an idea into a first product"],
     sections: [
       {
@@ -710,7 +703,6 @@ Every project is priced per project once the scope is clear.`,
     summary: "The team behind nine of its own Chrome extensions, building yours from idea to Chrome Web Store.",
     quickAnswer:
       "Unique Labs builds Chrome extensions end to end: design, development, privacy policy and Chrome Web Store listing. We have shipped nine extensions of our own, from a PDF editor and a screen recorder to a 2FA authenticator and an on-device AI reply generator, and bring the same care to extensions we build for others.",
-    icon: "puzzle",
     audience: ["Companies that want a browser extension for their product", "Founders with an extension idea", "Teams moving an old extension to Manifest V3"],
     sections: [
       {

@@ -1,154 +1,112 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Unique Labs, design tokens
-   Deep charcoal canvas, warm off-white "paper" surfaces, a single warm
-   signal accent, and quiet status colours. Display type: Sora. Text: Inter.
-   Technical labels: JetBrains Mono.
+   Unique Labs, design system
+
+   Everything is built from the logo: a "U" and a ball.
+   - The "U" (flat top, round bottom) is the shape of sections and portraits.
+   - The ball is the only accent: a dot, a pill, a coin.
+   - Three tones: ink, paper and signal. A tone sets the colours below, and
+     every component uses those, so each one works on every tone.
+   Headings: Sora 600. Text: Inter.
    ========================================================================== */
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Ink, the charcoal canvas */
-  --color-ink-950: #08080a;
-  --color-ink-900: #0d0d10;
-  --color-ink-850: #121216;
-  --color-ink-800: #18181d;
-  --color-ink-750: #1e1e24;
-  --color-ink-700: #26262d;
-  --color-ink-600: #34343c;
-  /* 500 and darker: lines, icons and decoration only. 400 is the darkest grey
-     that is still easy to read (at least 4.5:1 on every surface up to 800). */
-  --color-ink-500: #4b4b55;
-  --color-ink-400: #80808b;
-  --color-ink-300: #9c9ca6;
-  --color-ink-200: #c5c5cc;
-  --color-ink-100: #e6e6ea;
-  --color-ink-50: #f5f5f7;
+  /* The brand colours, as listed on the press page */
+  --color-ink: #0d0d10;
+  --color-paper: #f5f5f7;
+  --color-signal: #ff6b35;
 
-  /* Paper, warm off-white editorial surfaces */
-  --color-paper-50: #fbfaf7;
-  --color-paper-100: #f4f2ec;
-  --color-paper-200: #eae7df;
-  --color-paper-300: #dcd8cd;
-  --color-paper-400: #b9b3a5;
-  --color-paper-600: #6f6a5f;
-  --color-paper-800: #2c2a25;
-  --color-paper-900: #17161a;
-
-  /* Signal, the single brand accent */
-  --color-signal-300: #ffb196;
-  --color-signal-400: #ff8a62;
-  --color-signal-500: #ff6b35;
-  --color-signal-600: #ec4e17;
-  --color-signal-700: #b83a0c;
-
-  /* Quiet status colours */
-  --color-live: #74d9b6;
-  --color-beta: #f2c45a;
-  --color-soon: #9cb8f2;
-  --color-archived: #a3a3ad;
-  --color-danger: #ff6b6b;
-
-  /* Secondary glows used only inside gradients */
-  --color-ember-400: #ffb547;
-  --color-rose-glow: #ff7ab6;
-  --color-iris-400: #a78bfa;
-  --color-iris-500: #8b5cf6;
+  /* Product stages (a dot beside the word, never the word itself) */
+  --color-live: #19b37d;
+  --color-beta: #f0a92b;
+  --color-soon: #4f8cff;
+  --color-private: #9a7bff;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 
-  --radius-card: 1.25rem;
-  --radius-panel: 1.75rem;
+  --radius-tile: 1.25rem;
+}
 
-  --animate-fade-up: fade-up 0.9s var(--ease-out-expo) both;
-  --animate-fade-in: fade-in 1.2s var(--ease-out-expo) both;
-  --animate-draw: draw 2.2s var(--ease-out-expo) both;
-  --animate-orbit: orbit 28s linear infinite;
-  --animate-word-rise: word-rise 1.15s var(--ease-out-expo) both;
-  /* Four pulses, then it rests. The orbiting dot moves at the other end of the
-     hero, and while both move the browser redraws everything between them. */
-  --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) 4;
-  --animate-slide-down: slide-down 0.45s var(--ease-out-expo) both;
-
-  /* Transform only: text is visible from the first paint and only slides
-     into place. Motion is removed entirely for reduced-motion users (see the
-     motion preferences block at the end of this file). */
-  @keyframes fade-up {
-    from {
-      transform: translate3d(0, 14px, 0);
-    }
-    to {
-      transform: none;
-    }
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes draw {
-    from {
-      stroke-dashoffset: var(--dash, 1200);
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes orbit {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes word-rise {
-    from {
-      transform: translate3d(0, 0.18em, 0);
-    }
-    to {
-      transform: none;
-    }
-  }
-  @keyframes ping-slow {
-    75%,
-    100% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
-  @keyframes slide-down {
-    from {
-      opacity: 0;
-      transform: translate3d(0, -12px, 0);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
+@theme inline {
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
 }
 
 /* --------------------------------------------------------------------------
-   Base
+   Tones. `fg-3` is the quietest text colour: all three stay above 4.5:1 on
+   the surface, the card and the raised colour (tests/unit/design-tokens).
    -------------------------------------------------------------------------- */
 
 @layer base {
+  :root,
+  .tone-ink {
+    --surface: #0d0d10;
+    --card: #18181c;
+    --raised: #25252b;
+    --fg: #f5f5f7;
+    --fg-2: #c8c8d0;
+    --fg-3: #a0a0ab;
+    --line: #2d2d35;
+    --accent: #ff6b35;
+    --button: #ff6b35;
+    --button-hover: #ff8352;
+    --on-button: #0d0d10;
+  }
+  .tone-paper {
+    --surface: #f5f5f7;
+    --card: #ffffff;
+    --raised: #e8e8ed;
+    --fg: #0d0d10;
+    --fg-2: #41414a;
+    --fg-3: #5f5f69;
+    --line: #d9d9e0;
+    --accent: #b83a0c;
+    --button: #0d0d10;
+    --button-hover: #33333c;
+    --on-button: #f5f5f7;
+  }
+  .tone-signal {
+    --surface: #ff6b35;
+    --card: #ff8352;
+    --raised: #ff9a70;
+    --fg: #0d0d10;
+    --fg-2: #2e1409;
+    --fg-3: #2e1409;
+    --line: #d9521f;
+    --accent: #0d0d10;
+    --button: #0d0d10;
+    --button-hover: #33333c;
+    --on-button: #f5f5f7;
+  }
+  .tone-ink,
+  .tone-paper,
+  .tone-signal {
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+
   :root {
     color-scheme: dark;
     --header-height: 4.5rem;
-    --gutter: clamp(1rem, 4vw, 3rem);
+    --gutter: clamp(1.25rem, 4.4vw, 4rem);
+    /* How round the bottom of a section is. */
+    --cup: clamp(2rem, 5vw, 4.5rem);
+    /* How far the portraits on /team reach into the section above. */
+    --hang: clamp(6rem, 13vw, 11rem);
   }
 
   html {
-    background-color: var(--color-ink-900);
-    color: var(--color-ink-100);
+    background-color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-height) + 1.5rem);
@@ -162,7 +120,6 @@
        would re-lay out the page in the middle of a scroll. */
     min-height: 100svh;
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01", "ss03";
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -170,8 +127,8 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklab, var(--color-signal-500) 80%, transparent);
-    color: var(--color-ink-950);
+    background-color: var(--color-signal);
+    color: var(--color-ink);
   }
 
   h1,
@@ -179,8 +136,9 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    font-weight: 600;
     letter-spacing: -0.03em;
-    line-height: 1.05;
+    line-height: 1.15;
     text-wrap: balance;
   }
 
@@ -191,22 +149,18 @@
   a,
   button,
   [role="button"],
-  input,
-  select,
-  textarea,
   summary {
     -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-signal-500);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 6px;
   }
 
   img,
-  svg,
-  video {
+  svg {
     display: block;
     max-width: 100%;
   }
@@ -222,535 +176,443 @@
 
 @utility container-site {
   width: 100%;
-  max-width: 88rem;
+  max-width: 100rem;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-@utility container-narrow {
-  width: 100%;
-  max-width: 52rem;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+/* The room above and below a section. */
+@utility py-section {
+  padding-block: clamp(4.5rem, 2.6rem + 7vw, 9rem);
 }
 
-@utility text-display-xl {
+@utility text-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 1.2rem + 6.6vw, 7.25rem);
-  line-height: 0.98;
+  font-size: clamp(3.25rem, 18.2vw, 6.5rem);
+  font-weight: 600;
+  line-height: 0.93;
+  letter-spacing: -0.06em;
+  /* Large letters have room on their left: pull them back to the edge of the text. */
+  text-indent: -0.05em;
+  /* Beside the cup the height of the window counts too, so that the buttons
+     are on the first screen of a laptop. */
+  @media (width >= 64rem) {
+    font-size: min(10.2vw, 16.2svh, 11.5rem);
+  }
+  /* Phones held sideways */
+  @media (width < 64rem) and (height < 32rem) {
+    font-size: clamp(3rem, 19svh, 6.5rem);
+  }
+}
+
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.35rem + 4.9vw, 5.75rem);
+  font-weight: 600;
+  line-height: 0.99;
   letter-spacing: -0.052em;
-  font-weight: 500;
 }
 
-@utility text-display-lg {
+@utility text-h2 {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.25rem + 4.2vw, 5rem);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  font-weight: 500;
+  font-size: clamp(2.125rem, 1.45rem + 2.9vw, 4.125rem);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.048em;
 }
 
-@utility text-display-md {
+@utility text-h3 {
   font-family: var(--font-display);
-  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.5rem);
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-  font-weight: 500;
-}
-
-@utility text-display-sm {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem);
+  font-size: clamp(1.5rem, 1.3rem + 0.85vw, 2.125rem);
+  font-weight: 600;
   line-height: 1.12;
-  letter-spacing: -0.032em;
-  font-weight: 500;
+  letter-spacing: -0.038em;
 }
 
 @utility text-lede {
-  font-size: clamp(1.0625rem, 0.98rem + 0.42vw, 1.3125rem);
-  line-height: 1.6;
-  letter-spacing: -0.011em;
+  font-size: clamp(1.0625rem, 0.99rem + 0.36vw, 1.3125rem);
+  line-height: 1.55;
+  letter-spacing: -0.012em;
 }
 
-@utility text-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 500;
+/* The shape of the mark: straight at the top, a half circle at the bottom.
+   `--u` is height divided by width. */
+@utility u-shape {
+  aspect-ratio: 1 / var(--u, 1.15);
+  border-radius: 0 0 50% 50% / 0 0 calc(50% / var(--u, 1.15)) calc(50% / var(--u, 1.15));
 }
 
-@utility hairline {
-  border-color: color-mix(in oklab, white 9%, transparent);
-}
-
-@utility surface-card {
-  background:
-    linear-gradient(180deg, color-mix(in oklab, white 3.5%, transparent), transparent 42%),
-    var(--color-ink-850);
-  border: 1px solid color-mix(in oklab, white 8%, transparent);
-  border-radius: var(--radius-card);
-}
-
-@utility grid-lines {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, white 5%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, white 5%, transparent) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-
-@utility grid-lines-paper {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, black 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, black 6%, transparent) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-
-@utility mask-fade-radial {
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%);
-}
-
-@utility mask-fade-b {
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
-}
-
-@utility mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+/* On phones a grid becomes one row to swipe through. `--swipe` is the width of
+   an item: part of the next one always shows. Only for items with a link in
+   them: the keyboard cannot reach the others. */
+@utility swipe {
+  @media (width < 40rem) {
+    grid-auto-flow: column;
+    grid-auto-columns: var(--swipe, 72vw);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    @media (pointer: coarse) {
+      scrollbar-width: none;
+    }
+    & > * {
+      scroll-snap-align: start;
+    }
+  }
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Brand gradient text (headlines, key figures). */
-@utility text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-signal-400) 0%,
-    var(--color-ember-400) 30%,
-    var(--color-rose-glow) 62%,
-    var(--color-iris-400) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Glass-like panel: a light tint and a bright edge. Deliberately no backdrop
-   blur: blurring whatever is behind a panel on every scrolled frame is one of
-   the most expensive things a page can ask for. */
-@utility glass {
-  /* background-image (not the shorthand) so bg-* colour utilities can sit underneath */
-  background-image: linear-gradient(180deg, color-mix(in oklab, white 7%, transparent), color-mix(in oklab, white 2.5%, transparent));
-  border: 1px solid color-mix(in oklab, white 11%, transparent);
-}
-
-/* 1px gradient border that follows the element's radius. */
-@utility ring-gradient {
-  position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(
-      140deg,
-      color-mix(in oklab, var(--color-signal-400) 70%, transparent),
-      color-mix(in oklab, white 8%, transparent) 38%,
-      color-mix(in oklab, white 4%, transparent) 62%,
-      color-mix(in oklab, var(--color-iris-400) 60%, transparent)
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-}
-
-/* Subtle film grain to keep large dark areas from banding. */
-@utility grain {
-  position: relative;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.9'/></svg>");
-  }
-}
-
 /* --------------------------------------------------------------------------
-   Components that are easier to express in CSS
+   Components
    -------------------------------------------------------------------------- */
 
 @layer components {
-  /* Pointer-following glow for interactive cards (mouse only).
-     Two fixed-size gradient discs are moved with `transform` by
-     components/motion/pointer-glow.tsx, nothing is repainted while the
-     pointer moves, the discs are only re-positioned by the compositor. */
-  .glow-card {
+  /* Sections are stacked like cups. The corners show the colour of the section
+     below, so nothing has to overlap. Between equal tones the shape is simply
+     not visible, and browsers without :has() get straight edges. */
+  .cup {
+    display: flow-root;
     position: relative;
     isolation: isolate;
+    background-color: var(--under, var(--surface));
   }
-  .glow-card__fill,
-  .glow-card__ring {
+  .cup::before {
+    content: "";
     position: absolute;
-    border-radius: inherit;
-    overflow: hidden;
-    opacity: 0;
-    /* Not rendered at all until the card is hovered. */
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity 0.5s var(--ease-out-expo),
-      visibility 0s 0.5s;
-  }
-  .glow-card__fill {
-    inset: -1px;
+    inset: 0;
     z-index: -1;
+    border-radius: 0 0 var(--cup) var(--cup);
+    background-color: var(--surface);
   }
-  /* The ring shows its disc only through a 1px frame just inside the border. */
-  .glow-card__ring {
-    inset: 0;
-    z-index: 2;
-    padding: 1px;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+  .cup:has(+ .tone-paper) {
+    --under: var(--color-paper);
   }
-  .glow-card__fill > i,
-  .glow-card__ring > i {
+  .cup:has(+ .tone-signal),
+  article:has(+ .tone-signal) > .cup:last-child {
+    --under: var(--color-signal);
+  }
+  /* The footer is ink, and so is the page behind it. */
+  .cup:has(+ .tone-ink),
+  main > .cup:not(:has(~ .cup)) {
+    --under: var(--color-ink);
+  }
+
+  .btn {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-base font-semibold tracking-[-0.015em] whitespace-nowrap transition-[background-color,border-color,color,scale] duration-200 active:scale-[0.97];
+  }
+  .btn-lg {
+    @apply h-14 px-7 text-[1.0625rem];
+  }
+  .btn-sm {
+    @apply h-10 px-4.5 text-[0.9375rem];
+  }
+  .btn-primary {
+    background-color: var(--button);
+    color: var(--on-button);
+  }
+  .btn-primary:hover {
+    background-color: var(--button-hover);
+  }
+  .btn-secondary {
+    border: 1.5px solid color-mix(in srgb, var(--fg) 28%, transparent);
+    color: var(--fg);
+  }
+  .btn-secondary:hover {
+    border-color: var(--fg);
+    background-color: var(--fg);
+    color: var(--surface);
+  }
+
+  /* The full stop of a headline: a ball on the baseline (0.29em is how far Sora
+     reaches below it). The "." itself stays in the text. */
+  .stop {
+    position: relative;
+    color: transparent;
+  }
+  .stop::before {
+    content: "";
     position: absolute;
-    top: 0;
+    bottom: 0.29em;
+    left: 0.055em;
+    width: 0.2em;
+    height: 0.2em;
+    border-radius: 50%;
+    background-color: var(--color-signal);
+    print-color-adjust: exact;
+  }
+  .tone-signal .stop::before {
+    background-color: var(--fg);
+  }
+
+  /* The "i" of the large name in the footer: a dotless letter and the ball. */
+  .giant-i {
+    position: relative;
+  }
+  .giant-i::before {
+    content: "";
+    position: absolute;
+    top: 0.12em;
+    left: 0.06em;
+    width: 0.19em;
+    height: 0.19em;
+    border-radius: 50%;
+    background-color: var(--color-signal);
+  }
+
+  /* "Labs" in the wordmark is set in the regular weight. */
+  .wordmark-light {
+    font-feature-settings: "ss01";
+  }
+
+  /* A link in running text or on its own. */
+  .link {
+    color: var(--fg);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+    transition: text-underline-offset 0.2s;
+  }
+  .link:hover {
+    text-underline-offset: 0.18em;
+  }
+
+  /* Things arrive with the scroll: they grow the last few percent into place
+     while they enter the screen. The browser does this by itself, without a
+     script, and nothing is ever hidden: where this is not supported, or motion
+     is not wanted, everything is simply in place. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rise {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+      }
+    }
+  }
+
+  /* The moving parts of the pictures (components/visuals/pictograms.tsx) and
+     the ball of the large logo at the end of each page. They follow the picture
+     as a whole: `view()` on the parts themselves would look at the clipped frame
+     around them instead of the page. Each part gets a layer of its own, without
+     that the browser redraws the picture on every frame of the scroll. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .move-stage,
+      .move-mark {
+        view-timeline: --picture;
+      }
+      .move-brick,
+      .move-launch,
+      .move-ring,
+      .move-mark circle {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --picture;
+        animation-range: cover 12% cover 46%;
+        will-change: transform;
+      }
+      .move-brick {
+        animation-name: brick;
+      }
+      .move-launch {
+        animation-name: launch;
+      }
+      .move-ring {
+        animation-name: ring;
+      }
+      .move-mark circle {
+        animation-name: land;
+      }
+    }
+  }
+
+  /* ---- The cup with the coins (components/visuals/cup) ---- */
+  .coin {
+    position: absolute;
+    max-width: none;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--raised);
+    object-fit: cover;
+    outline: 1.5px solid rgb(255 255 255 / 0.26);
+    outline-offset: -1.5px;
+    animation-timing-function: linear;
+    animation-fill-mode: backwards;
+  }
+  .cup-ball {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--color-signal);
+    animation: ball 0.65s backwards;
+  }
+  /* On small screens the cup is below the text. The coins wait until it is on
+     the screen (cup-stage.tsx), and come out of the dark right above it. */
+  @media (width < 64rem) {
+    .coins {
+      clip-path: inset(-3rem -50vw -50vw);
+    }
+    .coins::after {
+      content: "";
+      position: absolute;
+      inset: -3rem 0 auto;
+      height: 3rem;
+      background: linear-gradient(var(--surface), transparent);
+    }
+    .coins:not([data-play]) > * {
+      animation-play-state: paused;
+    }
+  }
+
+  /* ---- Rows of links (components/ui/rows.tsx) ---- */
+  .rows > li {
+    border-top: 2px solid var(--line);
+  }
+  .rows > li:last-child {
+    border-bottom: 2px solid var(--line);
+  }
+  /* Right under a line of its own */
+  .rows-flush > li:first-child {
+    border-top: 0;
+  }
+  .rows-flush > li:first-child > .row {
+    padding-top: 0;
+  }
+  .rows-flush > li:first-child > .row::before {
+    top: calc(50% - 0.75rem);
+  }
+  .row {
+    @apply relative grid gap-x-10 gap-y-1.5 py-5 md:py-6 lg:grid-cols-2 lg:items-center;
+  }
+  .row-title {
+    @apply text-h3;
+    transition: transform 0.45s var(--ease-out-expo);
+  }
+  .row-text {
+    @apply max-w-xl text-fg-2;
+  }
+  /* The ball rolls in front of the name somebody points at. */
+  .row::before {
+    content: "";
+    position: absolute;
+    top: 50%;
     left: 0;
-    border-radius: 9999px;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: -0.4375rem;
+    border-radius: 50%;
+    background-color: var(--color-signal);
+    scale: 0;
+    transition: scale 0.45s var(--ease-out-expo);
   }
-  /* The discs end where their gradient ends: a transparent rim would still
-     have to be blended on every frame. */
-  .glow-card__fill > i {
-    width: 504px;
-    height: 504px;
-    margin: -252px 0 0 -252px;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in oklab, var(--card-accent, var(--color-signal-500)) 22%, transparent),
-      transparent
-    );
-  }
-  .glow-card__ring > i {
-    width: 408px;
-    height: 408px;
-    margin: -204px 0 0 -204px;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in oklab, var(--card-accent, var(--color-signal-400)) 80%, white),
-      transparent
-    );
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .glow-card[data-glow] .glow-card__fill,
-    .glow-card[data-glow] .glow-card__ring {
-      opacity: 1;
-      visibility: visible;
-      transition-delay: 0s;
+  @media (hover: hover) and (width >= 64rem) {
+    .row:hover::before {
+      scale: 1;
     }
-    .glow-card[data-glow] .glow-card__fill > i,
-    .glow-card[data-glow] .glow-card__ring > i {
-      will-change: transform;
+    .row:hover .row-title {
+      transform: translateX(1.625rem);
     }
   }
 
-  /* Cards rise slightly on hover (pointer devices only). Only `transform`
-     animates, so the card is moved, never repainted. */
-  @media (hover: hover) and (pointer: fine) {
-    .lift {
-      transition: transform 0.6s var(--ease-out-expo);
-    }
-    .lift:hover {
-      transform: translate3d(0, -4px, 0);
-    }
-  }
-
-  /* A soft light that follows the pointer (see components/motion/spotlight.tsx). */
-  .spotlight {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.7s ease-out;
-  }
-  .spotlight > i {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 794px;
-    height: 794px;
-    margin: -397px 0 0 -397px;
-    border-radius: 9999px;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), rgba(255, 107, 53, 0.05) 56.5%, transparent);
-  }
-  .spotlight[data-on] {
-    opacity: 1;
-  }
-  .spotlight[data-on] > i {
-    will-change: transform;
-  }
-
-  /* Warm and violet light behind the home hero. One still background, painted
-     once together with the section. It used to be three screen-sized discs
-     that drifted slowly: the browser then had to blend every layer of the hero
-     again on every frame, and slower graphics chips dropped to 30 to 40 frames
-     a second while scrolling or moving the mouse. */
-  .aurora {
-    background-image:
-      linear-gradient(to bottom, transparent 55%, var(--color-ink-950)),
-      radial-gradient(circle 31.5vmax at calc(-15% + 32vmax) calc(-30% + 33.3vmax), rgba(255, 107, 53, 0.3), transparent),
-      radial-gradient(circle 31vmax at calc(125% - 28vmax) calc(-10% + 34.6vmax), rgba(139, 92, 246, 0.24), transparent),
-      radial-gradient(circle 26.5vmax at calc(15% + 34.4vmax) calc(145% - 29.5vmax), rgba(255, 181, 71, 0.16), transparent);
-  }
-
-  /* A soft light with the brightness curve of a blurred disc, drawn as a plain
-     gradient: a real blur filter this size cost about 200 ms of drawing before
-     the page could appear. `--glow` is its colour. */
-  .glow-soft {
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--glow) 14.8%, transparent),
-      color-mix(in srgb, var(--glow) 13%, transparent) 20%,
-      color-mix(in srgb, var(--glow) 8.8%, transparent) 40%,
-      color-mix(in srgb, var(--glow) 4.3%, transparent) 60%,
-      color-mix(in srgb, var(--glow) 1.1%, transparent) 80%,
-      transparent
-    );
-  }
-
-  /* The hero drawing (see components/visuals/hero-visual.tsx) follows the
-     pointer and draws itself in. Both are for devices with a mouse: phones
-     never use the parallax layers, and the drawing sits below the first screen
-     there, so animating it would only slow the page down while it starts. */
-  @media (hover: hover) and (pointer: fine) {
-    [data-depth] {
-      will-change: transform;
-    }
-  }
-  @media not all and (hover: hover) and (pointer: fine) {
-    .animate-draw {
-      animation: none;
-    }
-  }
-
-  /* Looping decoration is paused while its section is off screen
-     (see components/motion/pause-offscreen.tsx). */
-  /* The looping classes are listed one by one on purpose: a catch-all
-     (`[data-offscreen] *`) would make the browser re-check every element in
-     the section each time it enters or leaves the screen. */
-  [data-offscreen] .marquee__strip,
-  [data-offscreen] .animate-orbit,
-  [data-offscreen] .animate-ping-slow {
-    animation-play-state: paused;
-  }
-
-  /* Section dividers fade out towards the edges instead of running wall to wall. */
-  main section.border-t,
-  main section.border-b {
-    border-image: linear-gradient(
-        90deg,
-        transparent,
-        color-mix(in oklab, white 13%, transparent) 18%,
-        color-mix(in oklab, white 13%, transparent) 82%,
-        transparent
-      )
-      1;
-  }
-
-  /* Reading progress: a hairline at the very top, driven by scroll position.
-     Pure CSS; hidden where scroll-driven animations are not supported. */
-  .scroll-progress {
-    display: none;
-  }
-  @supports (animation-timeline: scroll()) {
-    .scroll-progress {
-      display: block;
-      position: fixed;
-      inset: 0 0 auto 0;
-      z-index: 60;
-      height: 2px;
-      transform: scaleX(0);
-      transform-origin: 0 50%;
-      background: linear-gradient(90deg, var(--color-signal-500), var(--color-rose-glow), var(--color-iris-400));
-      animation: scroll-progress linear both;
-      animation-timeline: scroll(root block);
-      pointer-events: none;
-    }
-  }
-
-  /* Partner cards (PartnerTile). Kept as named classes because the card is
-     repeated hundreds of times: long utility lists would be sent twice per
-     card (HTML and React data). .pt-c is the compact grid card, .pt-d the
-     larger card. */
-  /* The long partner list starts folded. The browser skips laying out tiles
-     nobody can see yet and keeps this much room for each of them. */
+  /* ---- Partners ---- */
+  /* Named classes instead of utilities: the tile is on /partnerships 243 times,
+     and long class lists would be sent twice per tile (HTML and React data).
+     The browser skips laying out tiles nobody can see yet (the long list starts
+     folded) and keeps this much room for each of them. */
   .pt-list > li {
     @apply min-w-0;
     content-visibility: auto;
-    contain-intrinsic-size: auto 4.25rem;
-  }
-  @media (min-width: 40rem) {
-    .pt-list > li {
-      contain-intrinsic-size: auto 81px;
-    }
+    contain-intrinsic-size: auto 4rem;
   }
   /* Drawn inside the tile: the skipping above cuts off anything outside it. */
-  .pt-list .pt-c:focus-visible {
+  .pt-list .pt:focus-visible {
     outline-offset: -2px;
-    border-radius: var(--radius-xl);
+    border-radius: 0.75rem;
   }
   .pt {
-    @apply flex h-full items-center transition-colors duration-300;
-  }
-  .pt-c {
-    @apply gap-2 rounded-xl border border-white/[0.07] p-2 hover:border-white/20 hover:bg-white/[0.04] min-[360px]:gap-2.5 min-[360px]:p-2.5 sm:gap-3 sm:p-3;
-  }
-  .pt-d {
-    @apply surface-card gap-4 p-5 hover:border-white/20;
+    @apply relative flex h-full items-center gap-2.5 py-2 sm:gap-3.5 sm:py-2.5;
   }
   .pt-logo {
-    @apply relative flex shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-ink-800 transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.06];
+    @apply h-10 w-10 shrink-0 rounded-full bg-raised object-cover transition-transform duration-300 ease-out-expo sm:h-12 sm:w-12;
+    outline: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+    outline-offset: -1px;
   }
-  .pt-c .pt-logo {
-    @apply h-8 w-8 rounded-lg min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10;
-  }
-  .pt-d .pt-logo {
-    @apply h-14 w-14 rounded-xl;
+  .pt:hover .pt-logo {
+    transform: scale(1.1) rotate(-8deg);
   }
   .pt-initials {
-    @apply font-display text-sm font-medium text-ink-200;
+    @apply flex items-center justify-center font-display text-sm font-semibold text-fg-2;
+  }
+  /* The Tier 1 partners, a size larger */
+  .pt-list-lg > li {
+    contain-intrinsic-size: auto 5rem;
+  }
+  .pt-list-lg .pt-logo {
+    @apply sm:h-16 sm:w-16;
+  }
+  .pt-list-lg .pt-name {
+    @apply sm:font-display sm:text-xl sm:tracking-[-0.035em];
+  }
+  .pt-list-lg .pt-role {
+    @apply sm:text-[0.9375rem];
   }
   .pt-body {
     @apply min-w-0 flex-1;
   }
+  /* Several lines rather than "World of…": on a phone there are about 100px for a name. */
   .pt-name {
-    @apply font-display font-medium tracking-[-0.02em] text-ink-50;
+    @apply line-clamp-3 text-[0.9375rem] leading-tight font-semibold tracking-[-0.015em] break-words text-fg sm:text-base;
   }
-  /* Two lines rather than "World of…": on a phone the card is only 150px wide. */
-  .pt-c .pt-name {
-    @apply line-clamp-2 text-[0.8125rem] leading-tight break-words min-[360px]:text-sm sm:text-[0.9375rem];
-  }
-  .pt-d .pt-name {
-    @apply block truncate text-lg;
-  }
-  .pt-handle {
-    @apply hidden truncate text-xs text-ink-400 sm:block;
-  }
-  .pt-d .pt-handle {
-    @apply block;
-  }
-  .pt-c .pt-role {
-    @apply mt-0.5 line-clamp-2 text-[0.6875rem] leading-snug text-signal-300/90 sm:mt-1 sm:text-xs;
-  }
-  .pt-d .pt-role {
-    @apply mt-2.5 inline-flex max-w-full truncate rounded-full border border-signal-500/30 bg-signal-500/10 px-2.5 py-0.5 text-xs;
-  }
-  /* Partner chip in the moving rows on the home page (PartnerChip). */
-  .pc {
-    @apply flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] py-2.5 pr-5 pl-2.5 transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.07];
-  }
-  .pc-logo {
-    @apply relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-ink-800;
-  }
-  .pc-name {
-    @apply block text-[0.9375rem] leading-tight font-medium text-ink-50;
-  }
-  .pc-role {
-    @apply mt-1 block text-xs leading-tight text-ink-400 transition-colors group-hover:text-signal-300;
-  }
-  /* Service card icon (CapabilityCard). */
-  .cap-icon {
-    @apply flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-ink-800 text-ink-50 transition-[color,border-color,transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] group-hover:-rotate-6 group-hover:scale-110 group-hover:border-signal-500/50 group-hover:text-signal-400 group-hover:shadow-[0_0_30px_-6px_rgba(255,107,53,0.6)];
-  }
-  /* Team card photo and social buttons (TeamCard). */
-  .tc-photo {
-    @apply grayscale-[35%] transition-[filter,transform] duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03] group-hover:grayscale-0;
-  }
-  .tc-social {
-    @apply flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-ink-300 transition-colors hover:border-white/30 hover:text-ink-50;
-  }
-  /* "Product Page" button on product cards (ProductPageLink). */
-  .ppl {
-    @apply relative z-10 inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/14 bg-white/[0.06] px-4 text-sm font-medium text-ink-50 transition-[background-color,border-color,color,transform] duration-300 ease-[var(--ease-out-expo)] hover:border-signal-500 hover:bg-signal-500 hover:text-ink-950 active:scale-[0.97];
-  }
-  .ppl-icon {
-    @apply h-4 w-4 transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover/pp:-translate-y-0.5 group-hover/pp:translate-x-0.5;
-  }
-  /* Partner logo image (PartnerLogo). */
-  .pl {
-    @apply absolute inset-0 h-full w-full object-cover;
+  .pt-role {
+    @apply mt-0.5 line-clamp-3 text-[0.8125rem] leading-snug text-fg-3 sm:text-sm;
   }
 
-  /* Infinite marquee: two identical tracks side by side (see components/motion/marquee.tsx). */
-  .marquee {
-    display: flex;
-    gap: var(--marquee-gap, 1rem);
-    overflow: hidden;
-    contain: content;
+  /* The partners on the home page, set like a paragraph. */
+  .pw {
+    @apply flex flex-wrap gap-x-[0.9em] gap-y-[0.42em] font-display text-[clamp(1.3125rem,0.9rem+1.75vw,2.5rem)] leading-tight font-semibold tracking-[-0.04em];
   }
-  /* The rows fade out at both ends. Two still gradients in the page colour lie
-     over the ends of all rows; a mask on the rows would have to be applied
-     again on every frame, because what is behind it never stops moving. */
-  .marquee-group {
-    position: relative;
+  .pw a {
+    @apply inline-flex items-center gap-[0.36em] transition-colors duration-200 hover:text-signal;
   }
-  .marquee-group::before,
-  .marquee-group::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    z-index: 1;
-    width: 7%;
-    background: linear-gradient(to right, var(--color-ink-900), transparent);
-    pointer-events: none;
+  .pw img {
+    @apply h-[1.22em] w-[1.22em] shrink-0 rounded-full transition-transform duration-300 ease-out-expo;
+    outline: 1px solid rgb(255 255 255 / 0.18);
+    outline-offset: -1px;
   }
-  .marquee-group::after {
-    right: 0;
-    left: auto;
-    transform: scaleX(-1);
-  }
-  /* The strip holds the track and its copy and is what moves: one full
-     track width plus one gap per loop. */
-  .marquee__strip {
-    display: flex;
-    flex-shrink: 0;
-    gap: var(--marquee-gap, 1rem);
-    animation: marquee-x var(--marquee-duration, 60s) linear infinite;
-    will-change: transform;
-  }
-  .marquee__track {
-    display: flex;
-    flex-shrink: 0;
-    align-items: stretch;
-    gap: var(--marquee-gap, 1rem);
-    min-width: 100vw;
-  }
-  .marquee[data-reverse] .marquee__strip {
-    animation-direction: reverse;
-  }
-  .marquee:hover .marquee__strip,
-  .marquee:focus-within .marquee__strip {
-    animation-play-state: paused;
+  .pw a:hover img {
+    transform: scale(1.18) rotate(-10deg);
   }
 
-  /* Journey timeline: the progress line fills as the list scrolls through the
-     viewport. Driven by scroll position in CSS (no script); where that is not
-     supported the line is simply shown in full. */
+  /* ---- Portraits ---- */
+  .portrait {
+    @apply u-shape relative overflow-hidden;
+    --u: 1.2;
+    /* Light on every tone: see the blending below. */
+    background-color: #e8e8ed;
+  }
+  .portrait img {
+    @apply transition-[filter,scale] duration-500 ease-out-expo;
+    filter: grayscale(1) contrast(1.04);
+    /* Photos on a white background take on the colour of the shape. */
+    mix-blend-mode: multiply;
+  }
+  a:hover > .portrait img,
+  a:focus-visible > .portrait img {
+    filter: none;
+    scale: 1.04;
+  }
+
+  /* ---- Journey: the line fills as the list scrolls by ---- */
   .timeline-progress {
     transform-origin: 50% 0;
   }
@@ -765,49 +627,43 @@
     }
   }
 
-  /* Long-form content rendered from Markdown. */
+  /* ---- Long texts written in Markdown ---- */
   .prose-ul {
-    color: var(--color-ink-200);
-    font-size: 1.0625rem;
-    line-height: 1.75;
+    color: var(--fg-2);
+    font-size: 1.125rem;
+    line-height: 1.7;
   }
   .prose-ul > * + * {
-    margin-top: 1.1em;
+    margin-top: 1.05em;
   }
   .prose-ul h2 {
-    margin-top: 2.2em;
-    color: var(--color-ink-50);
-    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
-    font-weight: 500;
+    margin-top: 2em;
+    color: var(--fg);
+    font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
   }
   .prose-ul h3 {
     margin-top: 1.8em;
-    color: var(--color-ink-50);
-    font-size: 1.25rem;
-    font-weight: 500;
+    color: var(--fg);
+    font-size: 1.3125rem;
   }
   .prose-ul h2 + *,
   .prose-ul h3 + * {
     margin-top: 0.6em;
   }
   .prose-ul a {
-    color: var(--color-ink-50);
+    color: var(--fg);
     text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--color-signal-500) 70%, transparent);
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
-    transition: text-decoration-color 0.2s;
-  }
-  .prose-ul a:hover {
-    text-decoration-color: var(--color-signal-500);
   }
   .prose-ul strong {
-    color: var(--color-ink-50);
+    color: var(--fg);
     font-weight: 600;
   }
   .prose-ul ul,
   .prose-ul ol {
-    padding-left: 1.25em;
+    padding-left: 1.35em;
   }
   .prose-ul ul {
     list-style: none;
@@ -818,38 +674,36 @@
   .prose-ul ul > li::before {
     content: "";
     position: absolute;
-    left: -1.05em;
-    top: 0.72em;
-    width: 0.38em;
-    height: 0.38em;
+    left: -1.2em;
+    top: 0.58em;
+    width: 0.5em;
+    height: 0.5em;
     border-radius: 999px;
-    background: var(--color-signal-500);
+    background: var(--color-signal);
   }
   .prose-ul ol {
     list-style: decimal;
   }
   .prose-ul li + li {
-    margin-top: 0.45em;
+    margin-top: 0.5em;
   }
   .prose-ul blockquote {
-    border-left: 2px solid var(--color-signal-500);
     padding-left: 1.25em;
-    color: var(--color-ink-100);
-    font-family: var(--font-display);
+    border-left: 3px solid var(--color-signal);
+    color: var(--fg);
     font-size: 1.25rem;
     line-height: 1.5;
   }
   .prose-ul code {
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-    background: var(--color-ink-800);
-    border: 1px solid color-mix(in oklab, white 8%, transparent);
+    padding: 0.1em 0.4em;
     border-radius: 0.375rem;
-    padding: 0.1em 0.35em;
+    background: var(--raised);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875em;
   }
   .prose-ul hr {
-    border-color: color-mix(in oklab, white 10%, transparent);
     margin-block: 2.5em;
+    border-color: var(--line);
   }
   .prose-ul table {
     width: 100%;
@@ -858,68 +712,68 @@
   }
   .prose-ul th,
   .prose-ul td {
-    border-bottom: 1px solid color-mix(in oklab, white 10%, transparent);
     padding: 0.6em 0.4em;
+    border-bottom: 1px solid var(--line);
     text-align: left;
   }
+}
 
-  /* Paper (light) variant for editorial sections. */
-  .prose-paper {
-    color: var(--color-paper-800);
+/* --------------------------------------------------------------------------
+   Movements: `transform` and `opacity` only (see docs/ARCHITECTURE.md)
+   -------------------------------------------------------------------------- */
+
+@keyframes rise {
+  from {
+    transform: translateY(3.5rem) scale(0.95);
   }
-  .prose-paper h2,
-  .prose-paper h3,
-  .prose-paper strong,
-  .prose-paper a {
-    color: var(--color-paper-900);
-  }
-}
-
-/* Scroll reveal (see components/motion/reveal.tsx). Only elements that were
-   off-screen at hydration time ever receive data-reveal="hidden". */
-/* Only opacity and transform animate: both are handled by the compositor, so
-   reveals never cause a repaint while the page is being scrolled. The
-   transition belongs to the visible state alone. Hiding happens at once and
-   out of sight; as a transition it made the browser fade out about 50 blocks
-   nobody could see, just while the page was starting. `shown` has none
-   either: it is for people who scroll past quickly. */
-[data-reveal="visible"] {
-  transition:
-    opacity 0.6s var(--ease-out-expo),
-    transform 0.8s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-/* Flat (2D) transforms on purpose: translate3d would give every waiting element
-   a layer of its own for as long as it waits, about 50 on the home page. The
-   browser still moves them on the compositor while they animate. */
-[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translateY(28px);
-}
-[data-reveal="hidden"][data-reveal-kind="soft"] {
-  transform: translateY(14px);
-}
-[data-reveal="hidden"][data-reveal-kind="scale"] {
-  transform: scale(0.965);
-}
-[data-reveal="hidden"][data-reveal-kind="fade"] {
-  transform: none;
-}
-
-@keyframes scroll-progress {
   to {
-    transform: scaleX(1);
+    transform: none;
+  }
+}
+@keyframes brick {
+  from {
+    transform: translateY(-76px) rotate(-16deg);
+  }
+}
+@keyframes launch {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+@keyframes ring {
+  from {
+    transform: scale(var(--from));
+  }
+}
+@keyframes land {
+  from {
+    transform: translateY(-46px);
+  }
+}
+/* The orange ball falls onto the right arm of the "U" and stays where the
+   bounce ends: in the air, as in the logo. */
+@keyframes ball {
+  0% {
+    transform: translateY(-420%);
+    animation-timing-function: cubic-bezier(0.333, 0.119, 0.667, 0.452);
+  }
+  68% {
+    transform: translateY(64%);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes drop-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }
 @keyframes timeline-grow {
   to {
     transform: scaleY(1);
-  }
-}
-@keyframes marquee-x {
-  /* Half the strip (one track) plus half a gap = one track plus one gap. */
-  to {
-    transform: translate3d(calc(-50% - var(--marquee-gap, 1rem) / 2), 0, 0);
   }
 }
 
@@ -928,32 +782,55 @@
    -------------------------------------------------------------------------- */
 
 @media print {
-  /* Sections that are still waiting to scroll into view would print as blank space. */
-  [data-reveal] {
-    opacity: 1 !important;
+  /* Dark text on white paper, whatever the section looks like on the screen. */
+  .tone-ink,
+  .tone-paper,
+  .tone-signal {
+    --surface: #ffffff;
+    --card: #ffffff;
+    --raised: #ededf1;
+    --fg: #0d0d10;
+    --fg-2: #41414a;
+    --fg-3: #5f5f69;
+    --line: #c9c9d2;
+    --accent: #b83a0c;
+    --under: #ffffff;
+    --button: #ffffff;
+    --on-button: #0d0d10;
+  }
+  .btn-primary {
+    border: 1.5px solid;
+  }
+  .rise,
+  [class*="move-"],
+  .timeline-progress {
     transform: none !important;
-    transition: none !important;
+    animation: none !important;
   }
   /* A fixed bar repeats on every sheet, on top of the text. */
   body > header {
     position: absolute !important;
   }
-  .scroll-progress,
-  .spotlight,
-  .marquee-group::before,
-  .marquee-group::after,
-  .marquee__track[aria-hidden="true"] {
-    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   High-contrast modes replace every background colour. What is only a coloured
+   shape needs a line instead.
+   -------------------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .btn {
+    border: 1.5px solid;
   }
-  /* The moving partner rows become a plain list. */
-  .marquee__strip {
-    flex-shrink: 1;
-    animation: none !important;
+  a[aria-current] {
+    text-decoration: underline;
   }
-  .marquee__track {
-    flex-flow: row wrap;
-    flex-shrink: 1;
-    min-width: 0;
+  .menu-line {
+    background-color: ButtonText;
+  }
+  .stop::before,
+  .giant-i::before {
+    background-color: CanvasText;
   }
 }
 
@@ -965,29 +842,14 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .scroll-progress {
-    display: none !important;
-  }
-  /* Marquees become plain, scrollable rows. */
-  .marquee {
-    overflow-x: auto;
-  }
-  .marquee-group::before,
-  .marquee-group::after {
-    display: none;
-  }
-  .marquee__strip {
+  /* The cup is simply full. */
+  .coins > * {
     animation: none !important;
-  }
-  .marquee__track {
-    min-width: 0;
-  }
-  .marquee__track[aria-hidden="true"] {
-    display: none;
   }
 }

@@ -16,6 +16,31 @@ export const partnersUpdated = "2026-11-22";
 export const partnersNote =
   "Names and logos belong to their owners. We list campaigns we took part in as ambassadors, KOC or KOL partners, or campaign partners.";
 
+/**
+ * The partners whose logos fall into the "U" at the top of the home page, by
+ * slug. The first one falls first and lies at the bottom.
+ */
+export const homeCoins = [
+  "gate",
+  "binance",
+  "bitget",
+  "solana",
+  "weex-official",
+  "base",
+  "okx",
+  "kucoincom",
+  "bybit-official",
+  "lbank-exchange",
+  "0g-labs",
+  "mexc",
+  "galxe",
+  "coinmarketcap",
+  "seedifyfund",
+  "bitmex",
+  "coinlist",
+  "cheelee-tweet",
+];
+
 export const partners: PartnerInput[] = [
   // ── Tier 1: most active relationships, plus IDO launchpads ──
   { slug: "lbank-exchange", name: "LBank", x: "LBank_Exchange", tier: 1, role: "Strategic Partnership", logo: { src: "/images/partners/lbank-exchange.webp", alt: "LBank logo", width: 128, height: 128 } },

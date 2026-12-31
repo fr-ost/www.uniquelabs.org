@@ -26,7 +26,6 @@ export default async function TermsPage() {
   return (
     <>
     <LegalPage
-      eyebrow="Legal"
       title="Terms of Use"
       body={settings.termsOfUse}
       updatedAt={settings.termsUpdatedAt}

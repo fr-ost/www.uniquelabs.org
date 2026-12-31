@@ -75,6 +75,11 @@ logo in `public/images/partners/`. Tier 1 partners appear on the home page and
 at the top of the Partnerships page; Tier 2 below. Order in the file is the
 order on the site.
 
+The logos that fall into the "U" at the top of the home page are the partners
+listed in `homeCoins` (`src/content/partnerships.ts`), by slug. Each of them
+needs a logo. The first in the list falls first and lies at the bottom. 18 fill
+the "U" nicely; `npm test` fails if a longer list no longer fits.
+
 ### A partnership
 
 1. Add the partner to `partners` (with a logo in `public/images/partners/`).

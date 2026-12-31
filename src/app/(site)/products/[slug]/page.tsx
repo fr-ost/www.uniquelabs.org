@@ -1,39 +1,45 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check, Plus } from "lucide-react";
-import { ProductLogo } from "@/components/cards/product-card";
-import { Reveal } from "@/components/motion/reveal";
-import { ScreenshotGallery } from "@/components/sections/screenshot-gallery";
+import { ProductLogo, ProductPoster } from "@/components/cards/product-card";
+import { Screenshots } from "@/components/sections/screenshots";
 import { ClosingCta } from "@/components/sections/shared-sections";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { StageBadge } from "@/components/ui/badges";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink, TextLink } from "@/components/ui/button";
+import { FactList } from "@/components/ui/fact-list";
+import { FaqList } from "@/components/ui/faq-list";
 import { LastUpdated } from "@/components/ui/last-updated";
 import { Markdown } from "@/components/ui/markdown";
-import { MediaImage } from "@/components/ui/media-image";
-import { Eyebrow } from "@/components/ui/section";
+import { Headline, HeroMedia, SectionHeader } from "@/components/ui/section";
+import { Split, Splits } from "@/components/ui/split";
 import { getCompany, getProduct, getProducts, productSlugs } from "@/lib/content/public";
+import type { ProductDetailDTO } from "@/lib/content/types";
 import { PLATFORM_LABELS, PRICING_LABELS } from "@/lib/labels";
 import { faqJsonLd, productJsonLd } from "@/lib/seo/json-ld";
-import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
-import type { ProductDetailDTO } from "@/lib/content/types";
-import { formatDate, indexLabel } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 
-const inlineLink = "text-ink-100 underline decoration-white/20 underline-offset-4 hover:text-white hover:decoration-signal-500";
-
 /** The developer's name, linking to their profile when they have one. */
 function DeveloperName({ developer }: { developer: NonNullable<ProductDetailDTO["developer"]> }) {
-  return developer.hasProfilePage ? (
-    <Link href={`/team/${developer.slug}`} className={inlineLink}>
-      {developer.name}
-    </Link>
-  ) : (
-    <>{developer.name}</>
+  return developer.hasProfilePage ? <TextLink href={`/team/${developer.slug}`}>{developer.name}</TextLink> : developer.name;
+}
+
+/** The product's own website and its store page. */
+function GetIt({ product, first }: { product: ProductDetailDTO; first: "website" | "store" }) {
+  const website = product.websiteUrl ? { href: product.websiteUrl, label: "Product Page" } : null;
+  const store = product.primaryCtaUrl ? { href: product.primaryCtaUrl, label: product.primaryCtaLabel ?? "Get it" } : null;
+  const links = (first === "website" ? [website, store] : [store, website]).filter((link) => link !== null);
+  return (
+    <div className="flex flex-wrap gap-3">
+      {links.map((link, index) => (
+        <ButtonLink key={link.href} href={link.href} external size="lg" variant={index === 0 ? "primary" : "secondary"}>
+          {link.label}
+        </ButtonLink>
+      ))}
+    </div>
   );
 }
 
@@ -64,343 +70,194 @@ export default async function ProductPage({ params }: { params: Params }) {
   if (!product) notFound();
 
   const others = (await getProducts()).filter((p) => p.id !== product.id).slice(0, 3);
-  const accent = product.accentColor ?? "#ff6b35";
   const visual = product.cover ?? product.images[0]?.media ?? null;
+  const hasLinks = Boolean(product.websiteUrl || product.primaryCtaUrl);
+  // The two buttons already open the website and the store page.
+  const otherLinks = product.links.filter((link) => link.url !== product.websiteUrl && link.url !== product.primaryCtaUrl);
 
-  const meta: Array<{ label: string; value: React.ReactNode }> = [
-    ...(product.category ? [{ label: "Category", value: product.category.name }] : []),
-    ...(product.platforms.length
-      ? [{ label: "Platform", value: product.platforms.map((p) => PLATFORM_LABELS[p]).join(", ") }]
-      : []),
-    ...(product.pricing !== "UNSPECIFIED" ? [{ label: "Pricing", value: PRICING_LABELS[product.pricing] }] : []),
-    ...(product.release
-      ? [{ label: "Released", value: formatDate(product.release.date, product.release.precision) }]
+  const meta = [
+    ...(product.category ? [{ term: "Category", detail: product.category.name }] : []),
+    ...(product.platforms.length ? [{ term: "Platform", detail: product.platforms.map((p) => PLATFORM_LABELS[p]).join(", ") }] : []),
+    ...(product.pricing !== "UNSPECIFIED" ? [{ term: "Pricing", detail: PRICING_LABELS[product.pricing] }] : []),
+    ...(product.release ? [{ term: "Released", detail: formatDate(product.release.date, product.release.precision) }] : []),
+    ...(product.developer
+      ? [
+          {
+            term: "Developed by",
+            detail: (
+              <>
+                <DeveloperName developer={product.developer} />, {product.developer.position} of {company.name}
+              </>
+            ),
+          },
+        ]
       : []),
   ];
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/[0.07] pt-[calc(var(--header-height)+2.5rem)] pb-16 md:pb-24">
-        <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-50" />
-        <div
-          aria-hidden
-          className="glow-soft pointer-events-none absolute -top-60 right-[calc(-15%-3rem)] h-[50rem] w-[50rem]"
-          style={{ "--glow": accent } as CSSProperties}
-        />
-        <div className="container-site relative">
+      <section className="tone-ink cup">
+        <div className="container-site pt-[calc(var(--header-height)+1.75rem)] pb-[clamp(3rem,2rem+4vw,5.5rem)]">
           <Breadcrumbs items={[{ name: "Products", path: "/products" }, { name: product.name, path: `/products/${product.slug}` }]} />
-
-          <div className="mt-12 grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-4">
-                <ProductLogo logo={product.logo} name={product.name} accent={product.accentColor} size="xl" />
-                <div className="flex flex-col items-start gap-2">
-                  <StageBadge stage={product.stage} />
+          <div className="mt-[clamp(2.25rem,1rem+4vw,4.5rem)] grid gap-x-12 gap-y-7 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <div className="flex items-center gap-5">
+                <ProductLogo logo={product.logo} name={product.name} size="lg" />
+                <StageBadge stage={product.stage} />
+              </div>
+              <h1 className="text-h1 mt-7">{product.name}</h1>
+              {product.tagline ? <p className="text-h3 mt-4 text-fg-2">{product.tagline}</p> : null}
+            </div>
+            <div className="lg:col-span-5 lg:pb-1.5">
+              <p className="text-lede max-w-xl text-fg-2">{product.summary}</p>
+              {hasLinks ? (
+                <div className="mt-7">
+                  <GetIt product={product} first="website" />
                 </div>
-              </div>
-              <h1 className="text-display-lg mt-8 animate-fade-up text-ink-50">{product.name}</h1>
-              {product.tagline ? (
-                <p className="mt-4 animate-fade-up font-display text-xl tracking-[-0.02em] text-ink-200 [animation-delay:80ms] md:text-2xl">
-                  {product.tagline}
-                </p>
-              ) : null}
-              <p className="text-lede mt-6 max-w-xl animate-fade-up text-ink-300 [animation-delay:160ms]">{product.summary}</p>
-              {product.developer ? (
-                <p className="mt-5 animate-fade-up text-sm text-ink-400 [animation-delay:200ms]">
-                  Developed by <DeveloperName developer={product.developer} />, {product.developer.position} of {company.name}
-                </p>
-              ) : null}
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                {product.websiteUrl ? (
-                  <ButtonLink href={product.websiteUrl} external arrow size="lg">
-                    Product Page
-                  </ButtonLink>
-                ) : null}
-                {product.primaryCtaUrl ? (
-                  <ButtonLink href={product.primaryCtaUrl} external variant={product.websiteUrl ? "secondary" : "primary"} size="lg" arrow>
-                    {product.primaryCtaLabel ?? "Get it"}
-                  </ButtonLink>
-                ) : null}
-              </div>
-              {meta.length > 0 ? (
-                <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-white/[0.08] pt-6 sm:grid-cols-4">
-                  {meta.map((item) => (
-                    <div key={item.label}>
-                      <dt className="text-eyebrow text-ink-400">{item.label}</dt>
-                      <dd className="mt-2 text-sm text-ink-100">{item.value}</dd>
-                    </div>
-                  ))}
-                </dl>
               ) : null}
             </div>
-
-            {visual ? (
-              <div className="lg:col-span-6">
-                <div className="relative">
-                  <div aria-hidden className="absolute -inset-16" style={{ background: `radial-gradient(closest-side, ${accent}24, transparent)` }} />
-                  <div className="relative overflow-hidden rounded-[var(--radius-panel)] border border-white/10 bg-ink-850 p-2 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.8)]">
-                    <MediaImage
-                      media={visual}
-                      priority
-                      quality={85}
-                      sizes="(min-width: 1024px) 45vw, 100vw"
-                      className="w-full rounded-[1.25rem]"
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : null}
           </div>
+          {visual ? <HeroMedia media={visual} color={product.accentColor} /> : null}
         </div>
       </section>
 
-      {product.images.length > 0 ? (
-        <section className="py-16 md:py-24" aria-labelledby="screens-title">
-          <div className="container-site">
-            <Eyebrow>Screenshots</Eyebrow>
-            <h2 id="screens-title" className="sr-only">
-              Screenshots
-            </h2>
-            <div className="mt-8">
-              <ScreenshotGallery shots={product.images} productName={product.name} />
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <div className="tone-paper cup">
+        <Splits>
+          <Split id="what-is" title={`What is ${product.name}?`}>
+            {product.whatIs ? <p className="text-[clamp(1.1875rem,1.05rem+0.5vw,1.5rem)] leading-normal">{product.whatIs}</p> : null}
+            {product.description ? <Markdown source={product.description} className="mt-7 max-w-3xl" /> : null}
+            {meta.length > 0 ? <FactList facts={meta} className="mt-10 border-t border-line pt-4" /> : null}
+          </Split>
 
-      <section className="border-t border-white/[0.07] py-16 md:py-24">
-        <div className="container-site grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <section aria-labelledby="what-is-title">
-              <Eyebrow as="h2">
-                <span id="what-is-title">What is {product.name}?</span>
-              </Eyebrow>
-              {product.whatIs ? <p className="text-lede mt-8 text-ink-100">{product.whatIs}</p> : null}
-              {product.description ? <Markdown source={product.description} className="mt-8 text-lg" /> : null}
-            </section>
+          {product.features.length > 0 ? (
+            <Split id="features" title="Key features">
+              <ul className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+                {product.features.map((feature) => (
+                  <li key={feature.id}>
+                    <h3 className="text-xl">{feature.title}</h3>
+                    {feature.description ? <p className="mt-2 text-lg text-fg-2">{feature.description}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            </Split>
+          ) : null}
 
-            {product.features.length > 0 ? (
-              <section aria-labelledby="features-title" className="mt-16">
-                <Eyebrow as="h2">
-                  <span id="features-title">Key features</span>
-                </Eyebrow>
-                <ol className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-card)] border border-white/[0.08] bg-white/[0.08] sm:grid-cols-2">
-                  {product.features.map((feature, index) => (
-                    <Reveal
-                      as="li"
-                      key={feature.id}
-                      delay={(index % 2) * 80}
-                      className={`bg-ink-900 p-6 md:p-7 ${index === product.features.length - 1 && product.features.length % 2 === 1 ? "sm:col-span-2" : ""}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: `${accent}22`, color: accent }}>
-                          <Check aria-hidden className="h-3.5 w-3.5" />
-                        </span>
-                        <span aria-hidden className="font-mono text-xs text-ink-500">{indexLabel(index + 1)}</span>
-                      </div>
-                      <h3 className="mt-5 font-display text-lg font-medium tracking-[-0.02em] text-ink-50">{feature.title}</h3>
-                      {feature.description ? <p className="mt-2 text-[0.9375rem] text-ink-300">{feature.description}</p> : null}
-                    </Reveal>
-                  ))}
-                </ol>
-              </section>
-            ) : null}
-
-            {product.privacy || product.privacyUrl ? (
-              <section aria-labelledby="privacy-title" className="mt-16">
-                <Eyebrow as="h2">
-                  <span id="privacy-title">Privacy</span>
-                </Eyebrow>
-                {product.privacy ? <p className="mt-6 text-lg text-ink-200">{product.privacy}</p> : null}
-                {product.privacyUrl ? (
-                  <div className="mt-5">
-                    <TextLink href={product.privacyUrl} external>
-                      Read the {product.name} privacy policy
-                    </TextLink>
-                  </div>
-                ) : null}
-              </section>
-            ) : null}
-
-            {product.faqs.length > 0 ? (
-              <section aria-labelledby="faq-title" className="mt-16">
-                <Eyebrow as="h2">
-                  <span id="faq-title">{product.name}: questions and answers</span>
-                </Eyebrow>
-                <div className="mt-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-                  {product.faqs.map((faq) => (
-                    <details key={faq.question} className="group py-5">
-                      <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-left font-display text-lg font-medium tracking-[-0.02em] text-ink-50 [&::-webkit-details-marker]:hidden">
-                        <h3>{faq.question}</h3>
-                        <Plus aria-hidden className="mt-1 h-5 w-5 shrink-0 text-ink-400 transition-transform duration-300 group-open:rotate-45" />
-                      </summary>
-                      <p className="mt-3 max-w-2xl text-ink-300">{faq.answer}</p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {product.websiteUrl || product.primaryCtaUrl ? (
-              <section aria-labelledby="get-title" className="mt-16">
-                <Eyebrow as="h2">
-                  <span id="get-title">Get {product.name}</span>
-                </Eyebrow>
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  {product.primaryCtaUrl ? (
-                    <ButtonLink href={product.primaryCtaUrl} external arrow>
-                      {product.primaryCtaLabel ?? "Get it"}
-                    </ButtonLink>
-                  ) : null}
-                  {product.websiteUrl ? (
-                    <ButtonLink href={product.websiteUrl} external arrow variant="secondary">
-                      Product Page
-                    </ButtonLink>
-                  ) : null}
-                </div>
-              </section>
-            ) : null}
-
-            <section aria-labelledby="built-by-title" className="mt-16 border-t border-white/[0.07] pt-8">
-              <h2 id="built-by-title" className="font-display text-lg font-medium tracking-[-0.02em] text-ink-50">
-                {product.developer ? `Developed by ${product.developer.name}` : `Built by ${company.name}`}
+          {product.images.length > 0 ? (
+            <section id="screenshots" aria-labelledby="screens-title" className="border-t-2 border-fg pt-6 lg:pt-8">
+              <h2 id="screens-title" className="text-h3">
+                Screenshots
               </h2>
-              <p className="mt-2 text-ink-300">
-                {product.developer ? (
-                  <>
-                    {product.name} was developed by <DeveloperName developer={product.developer} />, our {product.developer.position}, and
-                    is published by {company.name}.
-                  </>
-                ) : (
-                  <>
-                    {product.name} is made by the {company.name} team.
-                  </>
-                )}{" "}
-                We build Chrome extensions for clients too:{" "}
-                <Link href="/services/chrome-extension-development" className={inlineLink}>
-                  Chrome extension development
-                </Link>
-                .
-              </p>
-              <LastUpdated date={product.updatedAt} className="mt-6" />
-            </section>
-          </div>
-
-          <aside className="space-y-6 lg:col-span-4 lg:col-start-9">
-            {product.audience ? (
-              <div className="surface-card p-6">
-                <p className="text-eyebrow text-ink-400">Who it&apos;s for</p>
-                <p className="mt-4 text-ink-200">{product.audience}</p>
+              <div className="mt-8">
+                <Screenshots images={product.images} name={product.name} />
               </div>
-            ) : null}
-            {product.links.length > 0 ? (
-              <div className="surface-card p-6">
-                <p className="text-eyebrow text-ink-400">Links</p>
-                <ul className="mt-4 divide-y divide-white/[0.07]">
-                  {product.links.map((link) => (
+            </section>
+          ) : null}
+
+          {product.audience ? (
+            <Split id="audience" title="Who it's for">
+              <p className="max-w-3xl text-lg text-fg-2">{product.audience}</p>
+            </Split>
+          ) : null}
+
+          {product.privacy || product.privacyUrl ? (
+            <Split id="privacy" title="Privacy">
+              {product.privacy ? <p className="max-w-3xl text-lg text-fg-2">{product.privacy}</p> : null}
+              {product.privacyUrl ? (
+                <p className="mt-5">
+                  <TextLink href={product.privacyUrl} external>
+                    Read the {product.name} privacy policy
+                  </TextLink>
+                </p>
+              ) : null}
+            </Split>
+          ) : null}
+
+          {product.faqs.length > 0 ? (
+            <Split id="faq" title={`${product.name}: questions and answers`}>
+              <FaqList faqs={product.faqs} />
+            </Split>
+          ) : null}
+
+          {hasLinks || otherLinks.length > 0 ? (
+            <Split id="get" title={`Get ${product.name}`}>
+              <GetIt product={product} first="store" />
+              {otherLinks.length > 0 ? (
+                <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5">
+                  {otherLinks.map((link) => (
                     <li key={link.id}>
-                      <a href={link.url} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-3 py-3 text-sm">
-                        <span className="text-ink-100 transition-colors group-hover:text-white">
-                          {link.kind === "WEBSITE" ? "Product Page" : link.kind === "STORE_LISTING" ? "Chrome Web Store" : link.label}
-                        </span>
-                        <ArrowUpRight aria-hidden className="h-4 w-4 text-ink-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-50" />
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
+                      <TextLink href={link.url} external>
+                        {link.kind === "WEBSITE" ? "Product Page" : link.kind === "STORE_LISTING" ? "Chrome Web Store" : link.label}
+                      </TextLink>
                     </li>
                   ))}
                 </ul>
-              </div>
-            ) : null}
-            {product.milestones.length > 0 ? (
-              <div className="surface-card p-6">
-                <p className="text-eyebrow text-ink-400">Milestones</p>
-                <ol className="mt-4 space-y-4 border-l border-white/10 pl-4">
-                  {product.milestones.map((milestone) => (
-                    <li key={milestone.slug} className="relative">
-                      <span aria-hidden className="absolute -left-[1.3rem] top-1.5 h-2 w-2 rounded-full bg-signal-500" />
-                      <p className="text-xs text-ink-400">{formatDate(milestone.date, milestone.precision)}</p>
-                      <p className="mt-1 text-sm text-ink-100">{milestone.title}</p>
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-5">
-                  <TextLink href="/journey">Our journey</TextLink>
-                </div>
-              </div>
-            ) : null}
-            {product.collaborations.length > 0 || product.projects.length > 0 || product.capabilities.length > 0 ? (
-              <div className="surface-card space-y-6 p-6">
-                {product.projects.length > 0 ? (
-                  <div>
-                    <p className="text-eyebrow text-ink-400">Projects</p>
-                    <ul className="mt-3 space-y-2 text-sm">
-                      {product.projects.map((c) => (
-                        <li key={c.slug}>
-                          <Link href={`/projects/${c.slug}`} className="text-ink-200 hover:text-ink-50">
-                            {c.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-                {product.collaborations.length > 0 ? (
-                  <div>
-                    <p className="text-eyebrow text-ink-400">Partnerships</p>
-                    <ul className="mt-3 space-y-2 text-sm">
-                      {product.collaborations.map((c) => (
-                        <li key={c.slug}>
-                          <Link href={`/partnerships/${c.slug}`} className="text-ink-200 hover:text-ink-50">
-                            {c.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-                {product.capabilities.length > 0 ? (
-                  <>
-                    <p className="text-eyebrow text-ink-400">Related focus areas</p>
-                    <ul className="mt-3 flex flex-wrap gap-2">
-                      {product.capabilities.map((c) => (
-                        <li key={c.slug}>
-                          <Link href={`/services#${c.slug}`} className="inline-flex rounded-full border border-white/10 px-3 py-1 text-xs text-ink-200 hover:border-white/25">
-                            {c.title}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : null}
-              </div>
-            ) : null}
-          </aside>
-        </div>
-      </section>
+              ) : null}
+            </Split>
+          ) : null}
 
-      {others.length > 0 ? (
-        <section className="border-t border-white/[0.07] py-16 md:py-24" aria-labelledby="more-title">
-          <div className="container-site">
-            <div className="flex items-end justify-between gap-6">
-              <h2 id="more-title" className="text-display-sm text-ink-50">More from {company.name}</h2>
-              <TextLink href="/products">All products</TextLink>
-            </div>
-            <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
-              {others.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/products/${p.slug}`} className="lift group flex items-center gap-4 rounded-[var(--radius-card)] border border-white/[0.08] p-4 hover:border-white/20 hover:bg-white/[0.03]">
-                    <ProductLogo logo={p.logo} name={p.name} accent={p.accentColor} size="sm" />
-                    <span className="min-w-0">
-                      <span className="block font-display text-base font-medium tracking-[-0.02em] text-ink-50">{p.name}</span>
-                      <span className="line-clamp-2 text-sm text-ink-400">{p.tagline ?? p.summary}</span>
-                    </span>
-                  </Link>
+          {product.milestones.length > 0 ? (
+            <Split id="milestones" title="Milestones">
+              <FactList
+                className="text-lg"
+                facts={product.milestones.map((milestone) => ({ term: formatDate(milestone.date, milestone.precision), detail: milestone.title }))}
+              />
+              <p className="mt-6">
+                <TextLink href="/journey">Our journey</TextLink>
+              </p>
+            </Split>
+          ) : null}
+
+          <Split id="built-by" title={product.developer ? `Developed by ${product.developer.name}` : `Built by ${company.name}`}>
+            <p className="max-w-3xl text-lg text-fg-2">
+              {product.developer ? (
+                <>
+                  {product.name} was developed by <DeveloperName developer={product.developer} />, our {product.developer.position}, and is published
+                  by {company.name}.
+                </>
+              ) : (
+                <>
+                  {product.name} is made by the {company.name} team.
+                </>
+              )}{" "}
+              We build Chrome extensions for clients too: <TextLink href="/services/chrome-extension-development">Chrome extension development</TextLink>.
+            </p>
+            {[
+              { label: "Projects", items: product.projects, base: "/projects/" },
+              { label: "Partnerships", items: product.collaborations, base: "/partnerships/" },
+              { label: "Related focus areas", items: product.capabilities, base: "/services#" },
+            ].map((group) =>
+              group.items.length > 0 ? (
+                <p key={group.label} className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-lg">
+                  <span className="text-fg-2">{group.label}:</span>
+                  {group.items.map((item) => (
+                    <TextLink key={item.slug} href={`${group.base}${item.slug}`}>
+                      {item.title}
+                    </TextLink>
+                  ))}
+                </p>
+              ) : null,
+            )}
+            <LastUpdated date={product.updatedAt} className="mt-8" />
+          </Split>
+        </Splits>
+
+        {others.length > 0 ? (
+          <section className="container-site py-section pt-0" aria-labelledby="more-title">
+            <SectionHeader
+              id="more-title"
+              title={<Headline text={`More from ${company.name}.`} />}
+              action={<TextLink href="/products">All products</TextLink>}
+            />
+            <ul className="mt-10 grid gap-x-6 gap-y-10 md:mt-14 md:grid-cols-3">
+              {others.map((other) => (
+                <li key={other.id}>
+                  <ProductPoster product={other} sizes="(min-width: 768px) 33vw, 92vw" />
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-      ) : null}
+          </section>
+        ) : null}
+      </div>
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
       <PageJsonLd

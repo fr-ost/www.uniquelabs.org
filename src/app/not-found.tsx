@@ -1,6 +1,8 @@
-import Link from "@/components/ui/link";
 import type { Metadata } from "next";
-import { LogoMark } from "@/components/brand/logo";
+import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { ButtonLink } from "@/components/ui/button";
+import Link from "@/components/ui/link";
+import { Headline } from "@/components/ui/section";
 
 export const metadata: Metadata = {
   title: "Page not found | Unique Labs",
@@ -9,36 +11,30 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-dvh items-center overflow-hidden bg-ink-900">
-      <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-70" />
-      <div
-        aria-hidden
-        className="glow-soft pointer-events-none absolute left-1/2 top-1/2 h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 [--glow:var(--color-signal-500)]"
-      />
-      <div className="container-site relative py-24 text-center">
-        <Link href="/" aria-label="Unique Labs home page" className="inline-block">
-          <LogoMark className="mx-auto h-12 w-12 text-ink-50" />
+    <main className="container-site flex min-h-svh flex-col">
+      <div className="flex h-[var(--header-height)] items-center">
+        <Link href="/" aria-label="Unique Labs home page">
+          <Wordmark />
         </Link>
-        <p className="text-eyebrow mt-12 text-signal-400">Error 404</p>
-        <h1 className="text-display-lg mx-auto mt-6 max-w-[16ch] text-ink-50">
-          This page doesn&apos;t exist<span className="text-signal-500">.</span>
+      </div>
+      <div className="flex flex-1 flex-col justify-center py-14">
+        <p className="sr-only">Error 404</p>
+        {/* 404, with the logo as the zero. */}
+        <div aria-hidden className="flex items-end font-display text-[clamp(8.5rem,min(33vw,46svh),26rem)] leading-[0.72] font-semibold tracking-[-0.05em] select-none">
+          4
+          <LogoMark tight className="mx-[0.06em] h-[0.79em]" />4
+        </div>
+        <h1 className="text-h2 mt-12 max-w-[20ch]">
+          <Headline text="This page doesn't exist." />
         </h1>
-        <p className="text-lede mx-auto mt-6 max-w-lg text-ink-300">
-          The link may be broken, or the page may have moved. Let&apos;s get you somewhere useful.
-        </p>
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href="/"
-            className="inline-flex h-12 items-center rounded-full bg-ink-50 px-6 text-[0.9375rem] font-medium text-ink-950 hover:bg-white"
-          >
+        <p className="text-lede mt-5 max-w-lg text-fg-2">The link may be broken, or the page may have moved. Let&apos;s get you somewhere useful.</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href="/" size="lg">
             Back to home
-          </Link>
-          <Link
-            href="/products"
-            className="inline-flex h-12 items-center rounded-full border border-white/12 px-6 text-[0.9375rem] font-medium text-ink-50 hover:border-white/25"
-          >
+          </ButtonLink>
+          <ButtonLink href="/products" size="lg" variant="secondary">
             Explore products
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </main>

@@ -4,10 +4,12 @@ import type { ReactNode } from "react";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
 
-// The font files hold only the weights the design uses (the `weight` ranges
-// below). Asking for another weight shows the nearest one that exists.
+// Two small files, both needed on every page. Headings use a single weight, so
+// Sora is a static 600 file. It also holds the regular "L", "a", "b" and "s" of
+// the wordmark (see .wordmark-light). Inter goes from 400 to 600. Asking for
+// another weight shows the nearest one that exists.
 const sora = localFont({
-  src: [{ path: "./fonts/sora-latin-wght.woff2", weight: "300 600", style: "normal" }],
+  src: [{ path: "./fonts/sora-latin-600.woff2", weight: "600", style: "normal" }],
   variable: "--font-sora",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
@@ -15,20 +17,11 @@ const sora = localFont({
 });
 
 const inter = localFont({
-  src: [{ path: "./fonts/inter-latin-wght.woff2", weight: "400 700", style: "normal" }],
+  src: [{ path: "./fonts/inter-latin-400-600.woff2", weight: "400 600", style: "normal" }],
   variable: "--font-inter",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
   adjustFontFallback: "Arial",
-});
-
-const mono = localFont({
-  src: [{ path: "./fonts/jetbrains-mono-latin-wght.woff2", weight: "400 500", style: "normal" }],
-  variable: "--font-mono-face",
-  display: "swap",
-  preload: false,
-  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-  adjustFontFallback: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,8 +41,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sora.variable} ${inter.variable} ${mono.variable}`}>
-      <body className="bg-ink-900 text-ink-100">{children}</body>
+    <html lang="en" className={`${sora.variable} ${inter.variable}`}>
+      <body className="tone-ink">{children}</body>
     </html>
   );
 }

@@ -13,7 +13,6 @@ import type {
   ReleaseStage,
   SocialPlatform,
 } from "@/lib/content/enums";
-import type { CapabilityIcon } from "@/lib/labels";
 
 export type {
   LinkKind,
@@ -24,7 +23,6 @@ export type {
   ProjectStatus,
   ReleaseStage,
   SocialPlatform,
-  CapabilityIcon,
 };
 
 /**
@@ -140,7 +138,6 @@ export interface CapabilityInput {
   title: string;
   summary: string;
   description?: string;
-  icon?: CapabilityIcon;
   featured?: boolean;
   /** Product slugs related to this focus area. */
   products?: string[];
@@ -164,7 +161,6 @@ export interface ServicePageInput {
   summary: string;
   /** 40 to 70 words under the heading: the direct answer to "what is it and what do you do?" */
   quickAnswer: string;
-  icon?: CapabilityIcon;
   /** Who the service is for (short items). */
   audience?: string[];
   /** The body, section by section (Markdown). */

@@ -47,21 +47,21 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     <>
       <PagePrefetch />
       <SmoothAnchors />
-      <div aria-hidden className="scroll-progress" />
       <a
         href="#main"
-        className="sr-only z-[100] rounded-full bg-ink-50 px-4 py-2 text-sm font-medium text-ink-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[100] rounded-full bg-signal px-5 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-4"
       >
         Skip to content
       </a>
-      <SiteHeader companyName={company.name} socials={socials.map((s) => ({ label: s.label, url: s.url }))} />
-      <main id="main" className="relative">
-        {children}
-      </main>
+      <SiteHeader
+        companyName={company.name}
+        email={company.contact.contactEmail ?? company.contact.generalEmail}
+        socials={socials.map((s) => ({ label: s.label, url: s.url }))}
+      />
+      <main id="main">{children}</main>
       <SiteFooter
         company={company}
         socials={socials}
-        siteUrl={siteUrl()}
         hiddenPaths={[
           ...(publishedProjects().length === 0 ? ["/projects"] : []),
           ...(publishedInsights().length === 0 ? ["/insights"] : []),

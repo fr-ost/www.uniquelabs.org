@@ -66,8 +66,8 @@ function FilterChip({
       onClick={onClick}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "inline-flex h-9 items-center rounded-full border px-4 text-sm transition-colors duration-200",
-        active ? "border-ink-50 bg-ink-50 text-ink-950" : "border-white/10 text-ink-300 hover:border-white/25 hover:text-ink-50",
+        "flex h-10 items-center rounded-full px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-200",
+        active ? "bg-fg text-surface print:text-fg print:underline" : "bg-raised text-fg-2 hover:bg-line hover:text-fg",
       )}
     >
       {children}
@@ -131,12 +131,12 @@ export function ProductDirectory(props: DirectoryProps) {
       <Suspense fallback={null}>
         <AddressQuery onChange={setQuery} />
       </Suspense>
-      <div className="flex flex-col gap-6 border-b border-white/[0.07] pb-8 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-4">
+      <div className="flex flex-col gap-x-12 gap-y-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-3">
           {groups.map((group) =>
             group.options.length > 1 ? (
               <div key={group.key} className="flex flex-wrap items-center gap-2" role="group" aria-label={group.name}>
-                <span className="text-eyebrow mr-2 w-20 text-ink-400">{group.label}</span>
+                <span className="w-full font-semibold sm:w-24">{group.label}</span>
                 <FilterChip href={hrefFor(filters, group.key, undefined)} active={!filters[group.key]} onSelect={select}>
                   All
                 </FilterChip>
@@ -154,16 +154,16 @@ export function ProductDirectory(props: DirectoryProps) {
             ) : null,
           )}
         </div>
-        <p className="text-eyebrow shrink-0 text-ink-400" aria-live="polite">
-          {pluralize(visible.length, "product")}
-          {filtered ? " · filtered" : ""}
+        <p className="shrink-0 text-fg-2" aria-live="polite">
+          {filtered ? `${visible.length} of ` : ""}
+          {pluralize(items.length, "product")}
         </p>
       </div>
 
       {visible.length === 0 ? (
         empty
       ) : (
-        <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">{visible.map((item) => item.node)}</ul>
+        <ul className="mt-12 grid gap-x-6 gap-y-14 md:mt-16 lg:grid-cols-2 lg:gap-y-20">{visible.map((item) => item.node)}</ul>
       )}
     </>
   );

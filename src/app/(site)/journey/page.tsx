@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
 import { JourneyTimeline } from "@/components/sections/journey-timeline";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
-import { PageHero } from "@/components/ui/section";
+import { Headline, PageHero } from "@/components/ui/section";
 import { getCompany, getMilestones } from "@/lib/content/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { yearOf } from "@/lib/utils";
@@ -30,12 +30,7 @@ export default async function JourneyPage() {
     <>
       <PageHero
         breadcrumbs={[{ name: "Journey", path: "/journey" }]}
-        eyebrow="Our journey"
-        title={
-          <>
-            The Unique Labs story<span className="text-signal-500">.</span>
-          </>
-        }
+        title={<Headline text="The Unique Labs story." />}
         description={`${company.name} started in 2019 as a group of friends hunting airdrops and doing pay-to-work jobs. We kept exploring, and this is where it led.`}
       >
         {years.length > 1 ? (
@@ -43,10 +38,7 @@ export default async function JourneyPage() {
             <ul className="flex flex-wrap gap-2">
               {years.map((year) => (
                 <li key={year}>
-                  <a
-                    href={`#year-${year}`}
-                    className="inline-flex h-9 items-center rounded-full border border-white/10 px-4 font-mono text-xs tracking-[0.1em] text-ink-300 transition-colors hover:border-white/25 hover:text-ink-50"
-                  >
+                  <a href={`#year-${year}`} className="btn btn-sm btn-secondary tabular">
                     {year}
                   </a>
                 </li>
@@ -56,18 +48,18 @@ export default async function JourneyPage() {
         ) : null}
       </PageHero>
 
-      <section className="container-site py-16 md:py-28" aria-label="Timeline">
-        {milestones.length === 0 ? (
-          <EmptyState
-            title="No milestones published yet"
-            body="Verified milestones, such as launches and collaborations, will appear here."
-            action={{ href: "/about", label: `About ${company.name}` }}
-          />
-        ) : (
-          <div className="mx-auto max-w-5xl">
+      <section className="tone-paper cup" aria-label="Timeline">
+        <div className="container-site py-section">
+          {milestones.length === 0 ? (
+            <EmptyState
+              title="No milestones published yet"
+              body="Verified milestones, such as launches and collaborations, will appear here."
+              action={{ href: "/about", label: `About ${company.name}` }}
+            />
+          ) : (
             <JourneyTimeline milestones={milestones} />
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />

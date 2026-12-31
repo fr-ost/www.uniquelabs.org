@@ -1,19 +1,21 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { MediaDTO } from "@/lib/content/types";
+import { Icon } from "@/components/ui/icons";
 
-interface Shot {
+export interface Shot {
   id: string;
   caption: string | null;
-  media: MediaDTO;
+  /** The picture in the row, and the one in the viewer. */
+  small: ReactNode;
+  large: ReactNode;
 }
 
-/** Scroll-snapping screenshot rail with an accessible lightbox (<dialog>). */
-export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; productName: string }) {
+const BUTTON = "flex h-11 w-11 items-center justify-center rounded-full transition-colors";
+
+/** Screenshots in a row to swipe through. A click opens one large, in a <dialog>. Pages use `Screenshots`. */
+export function ScreenshotGallery({ shots, name }: { shots: Shot[]; name: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState<number | null>(null);
@@ -63,32 +65,19 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
 
   return (
     <>
-      <ul className="-mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-4 overflow-x-auto px-[var(--gutter)] pb-4 [scrollbar-width:thin] md:gap-6">
+      <ul className="-mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-4 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pb-4 [scrollbar-width:thin] md:gap-6">
         {shots.map((shot, index) => (
           <li key={shot.id} className="w-[85%] shrink-0 snap-start sm:w-[70%] lg:w-[58%]">
             <figure>
               <button
                 type="button"
                 onClick={() => open(index)}
-                className="group relative block w-full overflow-hidden rounded-2xl border border-white/10 bg-ink-800 text-left"
+                className="group block w-full cursor-zoom-in overflow-hidden rounded-[var(--radius-tile)] bg-raised"
                 aria-label={`Enlarge screenshot ${index + 1}${shot.caption ? `: ${shot.caption}` : ""}`}
               >
-                <Image
-                  src={shot.media.url}
-                  alt={shot.media.alt || `${productName} screenshot ${index + 1}`}
-                  width={shot.media.width ?? 1600}
-                  height={shot.media.height ?? 1000}
-                  sizes="(min-width: 1024px) 58vw, 85vw"
-                  unoptimized={shot.media.mimeType === "image/svg+xml"}
-                  className="h-auto w-full transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.015]"
-                />
+                {shot.small}
               </button>
-              {shot.caption ? (
-                <figcaption className="mt-3 flex items-center gap-3 text-sm text-ink-400">
-                  <span aria-hidden className="font-mono text-xs text-ink-500">{String(index + 1).padStart(2, "0")}</span>
-                  {shot.caption}
-                </figcaption>
-              ) : null}
+              {shot.caption ? <figcaption className="mt-3 text-fg-2">{shot.caption}</figcaption> : null}
             </figure>
           </li>
         ))}
@@ -96,42 +85,34 @@ export function ScreenshotGallery({ shots, productName }: { shots: Shot[]; produ
 
       <dialog
         ref={dialogRef}
-        className="m-auto max-h-[92vh] w-[min(92vw,1400px)] overflow-visible bg-transparent p-0 backdrop:bg-ink-950/95"
-        aria-label={`${productName} screenshots`}
+        className="tone-ink m-auto max-h-[92vh] w-[min(92vw,1400px)] overflow-visible bg-transparent p-0 backdrop:bg-ink/95"
+        aria-label={`${name} screenshots`}
         onClick={(event) => {
           if (event.target === dialogRef.current) close();
         }}
       >
         {current ? (
           <figure className="relative">
-            <Image
-              src={current.media.url}
-              alt={current.media.alt || `${productName} screenshot`}
-              width={current.media.width ?? 1600}
-              height={current.media.height ?? 1000}
-              sizes="92vw"
-              unoptimized={current.media.mimeType === "image/svg+xml"}
-              className="mx-auto h-auto max-h-[82vh] w-auto rounded-xl border border-white/10"
-            />
-            <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm text-ink-300">
-              <span>{current.caption ?? `${productName} screenshot ${(active ?? 0) + 1}`}</span>
-              <span className="font-mono text-xs text-ink-400">
-                {(active ?? 0) + 1} / {shots.length}
+            {current.large}
+            <figcaption className="mt-4 flex items-center justify-between gap-4 text-fg-2">
+              <span>{current.caption ?? `${name} screenshot ${(active ?? 0) + 1}`}</span>
+              <span className="tabular shrink-0">
+                {(active ?? 0) + 1} of {shots.length}
               </span>
             </figcaption>
             <div className="absolute -top-14 right-0 flex gap-2">
               {shots.length > 1 ? (
                 <>
-                  <button type="button" onClick={() => step(-1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ink-900 text-ink-100 hover:bg-ink-800" aria-label="Previous screenshot">
-                    <ChevronLeft className="h-4 w-4" />
+                  <button type="button" onClick={() => step(-1)} className={`${BUTTON} bg-raised hover:bg-line`} aria-label="Previous screenshot">
+                    <Icon name="previous" className="h-5 w-5" />
                   </button>
-                  <button type="button" onClick={() => step(1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-ink-900 text-ink-100 hover:bg-ink-800" aria-label="Next screenshot">
-                    <ChevronRight className="h-4 w-4" />
+                  <button type="button" onClick={() => step(1)} className={`${BUTTON} bg-raised hover:bg-line`} aria-label="Next screenshot">
+                    <Icon name="next" className="h-5 w-5" />
                   </button>
                 </>
               ) : null}
-              <button ref={closeRef} type="button" onClick={close} className="flex h-10 w-10 items-center justify-center rounded-full bg-ink-50 text-ink-950 hover:bg-white" aria-label="Close">
-                <X className="h-4 w-4" />
+              <button ref={closeRef} type="button" onClick={close} className={`${BUTTON} bg-signal text-ink hover:bg-paper`} aria-label="Close">
+                <Icon name="close" className="h-5 w-5" />
               </button>
             </div>
           </figure>

@@ -57,7 +57,8 @@ describe("content validation", () => {
         { slug: "dup", name: "C", summary: "c", stage: "BETA", logo: { src: "images/x.png" }, accentColor: "orange" },
       ],
       projects: [{ slug: "p", title: "P", summary: "p", status: "COMPLETED", products: ["missing-product"], partners: ["ghost"] }],
-      partners: [],
+      partners: [{ slug: "plain", name: "Plain", website: "https://plain.example" }],
+      homeCoins: ["nobody-knows", "plain"],
       partnerships: [{ slug: "x", title: "X", summary: "x", category: "OTHER", partners: [] }],
       departments: [{ slug: "eng", name: "Engineering", lead: "nobody" }],
       team: [{ slug: "jo", name: "Jo", position: "Dev", department: "design" }],
@@ -73,6 +74,8 @@ describe("content validation", () => {
     expect(problems).toMatch(/accent colour "orange"/);
     expect(problems).toMatch(/unknown product "missing-product"/);
     expect(problems).toMatch(/unknown partner "ghost"/);
+    expect(problems).toMatch(/homeCoins: unknown partner "nobody-knows"/);
+    expect(problems).toMatch(/homeCoins: partner "plain" has no logo/);
     expect(problems).toMatch(/partnership "x": needs at least one partner/);
     expect(problems).toMatch(/unknown lead "nobody"/);
     expect(problems).toMatch(/unknown department "design"/);

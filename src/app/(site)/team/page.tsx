@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { PageJsonLd } from "@/components/seo/page-json-ld";
-import Link from "@/components/ui/link";
 import { TeamCard } from "@/components/cards/content-cards";
-import { Reveal } from "@/components/motion/reveal";
 import { ClosingCta, EmptyState } from "@/components/sections/shared-sections";
 import { StructureSection } from "@/components/sections/structure-section";
-import { Eyebrow, PageHero } from "@/components/ui/section";
+import { PageJsonLd } from "@/components/seo/page-json-ld";
+import { TextLink } from "@/components/ui/button";
+import { Headline, PageHero, SectionHeader } from "@/components/ui/section";
 import { getCompany, getCompanyFacts, getDepartments, getTeam } from "@/lib/content/public";
+import type { TeamMemberDTO } from "@/lib/content/types";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { pluralize } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 function pageSeo(name: string) {
   return {
@@ -25,6 +25,18 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+function People({ members, className }: { members: TeamMemberDTO[]; className?: string }) {
+  return (
+    <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 md:gap-x-6 lg:grid-cols-5", className)}>
+      {members.map((member) => (
+        <li key={member.id}>
+          <TeamCard member={member} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 60vw" links />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function TeamPage() {
   const [team, company, departments, facts] = await Promise.all([getTeam(), getCompany(), getDepartments(), getCompanyFacts()]);
   // Built only from facts already on the site.
@@ -36,103 +48,64 @@ export default async function TeamPage() {
   ]
     .filter(Boolean)
     .join(" ");
+  const hasLeaders = team.leadership.length > 0;
   const total = team.leadership.length + team.groups.reduce((sum, g) => sum + g.members.length, 0);
 
   return (
     <>
       <PageHero
         breadcrumbs={[{ name: "Team", path: "/team" }]}
-        eyebrow="Our team"
-        title={
-          <>
-            The people behind {company.name}
-            <span className="text-signal-500">.</span>
-          </>
-        }
+        title={<Headline text={`The people behind ${company.name}.`} />}
         description={teamIntro}
+        // The portraits hang from the dark into the light.
+        hang={hasLeaders}
       />
 
-      <StructureSection departments={departments} intro={company.structureIntro} />
+      <div className="tone-paper cup">
+        {hasLeaders ? (
+          <section className="container-site pb-[clamp(4.5rem,2.6rem+7vw,9rem)]" aria-labelledby="leadership-title">
+            <h2 id="leadership-title" className="sr-only">
+              Leadership
+            </h2>
+            <People members={team.leadership} className="-mt-[var(--hang)]" />
+          </section>
+        ) : null}
 
-      {total === 0 && team.former.length === 0 ? (
-        <section className="container-site py-16 md:py-24">
-          <EmptyState
-            title="Team profiles haven't been published yet"
-            body="Profiles of the people behind Unique Labs will appear here."
-            action={{ href: "/about", label: `About ${company.name}` }}
-          />
-        </section>
-      ) : (
-        <div className="container-site space-y-20 py-16 md:space-y-28 md:py-24">
-          {team.leadership.length > 0 ? (
-            <section aria-labelledby="leadership-title">
-              <div className="flex items-end justify-between gap-6 border-b border-white/[0.07] pb-6">
-                <div>
-                  <Eyebrow>Leadership</Eyebrow>
-                  <h2 id="leadership-title" className="text-display-sm mt-5 text-ink-50">
-                    Leadership
-                  </h2>
-                </div>
-                <p className="text-eyebrow text-ink-400">{pluralize(team.leadership.length, "person", "people")}</p>
-              </div>
-              <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-5">
-                {team.leadership.map((member, index) => (
-                  <Reveal as="li" key={member.id} delay={(index % 5) * 70}>
-                    <TeamCard member={member} />
-                  </Reveal>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+        <StructureSection departments={departments} intro={company.structureIntro} />
 
-          {team.groups.map((group) => (
-            <section key={group.slug} aria-labelledby={`group-${group.slug}`}>
-              <div className="flex items-end justify-between gap-6 border-b border-white/[0.07] pb-6">
-                <div>
-                  <Eyebrow>{group.name}</Eyebrow>
-                  <h2 id={`group-${group.slug}`} className="text-display-sm mt-5 text-ink-50">
-                    {group.name}
-                  </h2>
-                  {group.description ? <p className="mt-3 max-w-xl text-ink-400">{group.description}</p> : null}
-                </div>
-                <p className="text-eyebrow text-ink-400">{pluralize(group.members.length, "person", "people")}</p>
-              </div>
-              <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-5 lg:grid-cols-4">
-                {group.members.map((member, index) => (
-                  <Reveal as="li" key={member.id} delay={(index % 4) * 80}>
-                    <TeamCard member={member} />
-                  </Reveal>
-                ))}
-              </ul>
-            </section>
-          ))}
+        {total === 0 && team.former.length === 0 ? (
+          <section className="container-site py-section">
+            <EmptyState
+              title="Team profiles haven't been published yet"
+              body={`Profiles of the people behind ${company.name} will appear here.`}
+              action={{ href: "/about", label: `About ${company.name}` }}
+            />
+          </section>
+        ) : null}
 
-          {team.former.length > 0 ? (
-            <section aria-labelledby="former-title">
-              <div className="border-b border-white/[0.07] pb-6">
-                <Eyebrow>Alumni</Eyebrow>
-                <h2 id="former-title" className="text-display-sm mt-5 text-ink-50">
-                  Former team members
-                </h2>
-              </div>
-              <ul className="mt-6 divide-y divide-white/[0.07]">
-                {team.former.map((member) => (
-                  <li key={member.id} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-                    {member.hasProfilePage ? (
-                      <Link href={`/team/${member.slug}`} className="font-display text-lg tracking-[-0.02em] text-ink-100 hover:text-white">
-                        {member.name}
-                      </Link>
-                    ) : (
-                      <span className="font-display text-lg tracking-[-0.02em] text-ink-100">{member.name}</span>
-                    )}
-                    <span className="text-sm text-ink-400">{member.position}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-      )}
+        {team.groups.map((group) => (
+          <section key={group.slug} className="container-site py-section pt-0" aria-labelledby={`group-${group.slug}`}>
+            <SectionHeader id={`group-${group.slug}`} title={<Headline text={`${group.name}.`} />} description={group.description} />
+            <People members={group.members} className="mt-12 md:mt-16" />
+          </section>
+        ))}
+
+        {team.former.length > 0 ? (
+          <section className="container-site py-section pt-0" aria-labelledby="former-title">
+            <h2 id="former-title" className="text-h2">
+              <Headline text="Former team members." />
+            </h2>
+            <ul className="mt-10 divide-y divide-line border-y border-line">
+              {team.former.map((member) => (
+                <li key={member.id} className="flex flex-wrap items-baseline justify-between gap-2 py-4 text-lg">
+                  {member.hasProfilePage ? <TextLink href={`/team/${member.slug}`}>{member.name}</TextLink> : <span className="font-medium">{member.name}</span>}
+                  <span className="text-fg-2">{member.position}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
 
       <ClosingCta
         headline="Want to work with us?"

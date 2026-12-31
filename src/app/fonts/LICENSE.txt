@@ -2,7 +2,6 @@ Fonts bundled with this project are licensed under the SIL Open Font License 1.1
 
 - Sora — Copyright The Sora Project Authors
 - Inter — Copyright The Inter Project Authors
-- JetBrains Mono — Copyright The JetBrains Mono Project Authors
 
 Sourced from the Fontsource distribution (https://fontsource.org).
 Full license text follows.

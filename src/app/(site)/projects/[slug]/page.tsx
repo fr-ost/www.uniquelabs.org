@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
-import { PartnerMark } from "@/components/cards/content-cards";
+import { PartnerTile } from "@/components/cards/content-cards";
 import { ProjectStatus } from "@/components/cards/project-card";
-import { ScreenshotGallery } from "@/components/sections/screenshot-gallery";
+import { Screenshots } from "@/components/sections/screenshots";
 import { ClosingCta } from "@/components/sections/shared-sections";
 import { PageJsonLd } from "@/components/seo/page-json-ld";
-import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ButtonLink, TextLink } from "@/components/ui/button";
+import { FactList } from "@/components/ui/fact-list";
 import { LastUpdated } from "@/components/ui/last-updated";
 import { Markdown } from "@/components/ui/markdown";
-import { MediaImage } from "@/components/ui/media-image";
-import { Eyebrow } from "@/components/ui/section";
+import { LinkRows } from "@/components/ui/rows";
+import { PageHero } from "@/components/ui/section";
+import { Split, Splits } from "@/components/ui/split";
 import { getCompany, getProject, getProjects, projectSlugs } from "@/lib/content/public";
 import { articleJsonLd } from "@/lib/seo/json-ld";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
-import { displayHost, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 type Params = Promise<{ slug: string }>;
 
@@ -46,245 +45,154 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const [project, company] = await Promise.all([getProject(slug), getCompany()]);
   if (!project) notFound();
   const others = (await getProjects()).filter((p) => p.id !== project.id).slice(0, 3);
-  const accent = project.accentColor ?? "#ff6b35";
-  const [primaryLink, ...otherLinks] = project.links;
   const path = `/projects/${project.slug}`;
   const published = project.date?.date.slice(0, 10) ?? null;
-  const meta = [
-    ...(project.client ? [{ label: "Client", value: project.client }] : []),
-    ...(project.date ? [{ label: "Date", value: formatDate(project.date.date, project.date.precision) }] : []),
-    ...(project.services.length ? [{ label: "Services", value: project.services.join(", ") }] : []),
+  const crumbs = [
+    { name: "Projects", path: "/projects" },
+    { name: project.title, path },
   ];
 
   return (
     <>
       <article>
-        <header className="relative overflow-hidden border-b border-white/[0.07] pt-[calc(var(--header-height)+2.5rem)] pb-14 md:pb-20">
-          <div aria-hidden className="grid-lines mask-fade-radial pointer-events-none absolute inset-0 opacity-50" />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-48 right-[-15%] h-[44rem] w-[44rem] rounded-full"
-            style={{ background: `radial-gradient(circle, ${accent}2e, transparent 62%)` }}
-          />
-          <div className="container-site relative">
-            <Breadcrumbs
-              items={[
-                { name: "Projects", path: "/projects" },
-                { name: project.title, path: `/projects/${project.slug}` },
-              ]}
-            />
-            <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Eyebrow>Project</Eyebrow>
-                  <ProjectStatus status={project.status} />
-                </div>
-                <h1 className="text-display-lg mt-7 text-ink-50">{project.title}</h1>
-                <p className="text-lede mt-6 max-w-2xl text-ink-300">{project.summary}</p>
-                {primaryLink || otherLinks.length ? (
-                  <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                    {primaryLink ? (
-                      <ButtonLink href={primaryLink.url} external arrow>
-                        {primaryLink.label}
-                      </ButtonLink>
-                    ) : null}
-                    {otherLinks.map((link) => (
-                      <ButtonLink key={link.id} href={link.url} external variant="secondary" arrow>
-                        {link.label}
-                      </ButtonLink>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-              {meta.length > 0 ? (
-                <dl className="grid grid-cols-1 gap-4 self-end sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1">
-                  {meta.map((item) => (
-                    <div key={item.label} className="surface-card p-5">
-                      <dt className="text-eyebrow text-ink-400">{item.label}</dt>
-                      <dd className="mt-2 text-ink-100">{item.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
+        <PageHero breadcrumbs={crumbs} title={project.title} description={project.summary} media={project.cover}>
+          {project.links.length > 0 ? (
+            <div className="flex flex-wrap gap-3">
+              {project.links.map((link, index) => (
+                <ButtonLink key={link.id} href={link.url} external size="lg" variant={index === 0 ? "primary" : "secondary"}>
+                  {link.label}
+                </ButtonLink>
+              ))}
             </div>
-          </div>
-        </header>
+          ) : null}
+        </PageHero>
 
-        {project.cover ? (
-          <div className="container-site pt-12 md:pt-16">
-            <div className="overflow-hidden rounded-[var(--radius-panel)] border border-white/10">
-              <MediaImage media={project.cover} priority sizes="(min-width: 1408px) 1312px, 100vw" className="w-full" />
-            </div>
-          </div>
-        ) : null}
-
-        <div className="container-site grid grid-cols-1 gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-12 lg:col-span-7 lg:col-start-2">
+        <div className="tone-paper cup">
+          <Splits>
             {!project.published ? (
-              <p className="rounded-[var(--radius-card)] border border-signal-500/40 p-4 text-sm text-signal-400">
+              <p className="rounded-[var(--radius-tile)] bg-signal p-5 font-medium text-ink">
                 Draft: this case study is not published and is visible in development only.
               </p>
             ) : null}
-            <Markdown source={project.description ?? project.summary} className="text-lg" />
+
+            <Split id="overview" title="Overview">
+              <Markdown source={project.description ?? project.summary} className="max-w-3xl" />
+              <FactList
+                className="mt-10 border-t border-line pt-4"
+                facts={[
+                  { term: "Status", detail: <ProjectStatus status={project.status} /> },
+                  ...(project.client ? [{ term: "Client", detail: project.client }] : []),
+                  ...(project.date ? [{ term: "Date", detail: formatDate(project.date.date, project.date.precision) }] : []),
+                  ...(project.services.length > 0 ? [{ term: "Services", detail: project.services.join(", ") }] : []),
+                ]}
+              />
+            </Split>
+
             {project.problem ? (
-              <section aria-labelledby="problem-title">
-                <h2 id="problem-title" className="text-display-sm text-ink-50">
-                  The problem
-                </h2>
-                <Markdown source={project.problem} className="mt-5" />
-              </section>
+              <Split id="problem" title="The problem">
+                <Markdown source={project.problem} className="max-w-3xl" />
+              </Split>
             ) : null}
             {project.approach ? (
-              <section aria-labelledby="approach-title">
-                <h2 id="approach-title" className="text-display-sm text-ink-50">
-                  What we did
-                </h2>
-                <Markdown source={project.approach} className="mt-5" />
-              </section>
+              <Split id="approach" title="What we did">
+                <Markdown source={project.approach} className="max-w-3xl" />
+              </Split>
             ) : null}
             {project.results.length > 0 ? (
-              <section aria-labelledby="results-title" className="ring-gradient glass rounded-[var(--radius-panel)] p-6 md:p-8">
-                <h2 id="results-title" className="text-display-sm text-ink-50">
-                  Results
-                </h2>
-                <ul className="mt-5 space-y-3 text-ink-200">
+              <Split id="results" title="Results">
+                <ul className="max-w-3xl space-y-3.5 text-[clamp(1.1875rem,1.05rem+0.5vw,1.5rem)] leading-normal">
                   {project.results.map((result) => (
-                    <li key={result.text} className="flex gap-3">
-                      <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal-500" />
+                    <li key={result.text} className="flex gap-4">
+                      <span aria-hidden className="mt-[0.45em] h-3 w-3 shrink-0 rounded-full bg-signal" />
                       <span>
                         {result.text}
                         {result.sourceUrl ? (
                           <>
                             {" "}
-                            <a href={result.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-signal-400 underline-offset-4 hover:underline">
+                            <TextLink href={result.sourceUrl} external className="text-base">
                               Source
-                            </a>
+                            </TextLink>
                           </>
                         ) : null}
                       </span>
                     </li>
                   ))}
                 </ul>
-              </section>
+              </Split>
             ) : null}
             {project.outcome ? (
-              <section aria-labelledby="outcome-title" className="ring-gradient glass rounded-[var(--radius-panel)] p-6 md:p-8">
-                <h2 id="outcome-title" className="text-eyebrow text-signal-400">
-                  Outcome
+              <Split id="outcome" title="Outcome">
+                <Markdown source={project.outcome} className="max-w-3xl" />
+              </Split>
+            ) : null}
+
+            {project.images.length > 0 ? (
+              <section id="gallery" aria-labelledby="gallery-title" className="border-t-2 border-fg pt-6 lg:pt-8">
+                <h2 id="gallery-title" className="text-h3">
+                  Gallery
                 </h2>
-                <Markdown source={project.outcome} className="mt-4" />
+                <div className="mt-8">
+                  <Screenshots images={project.images} name={project.title} />
+                </div>
               </section>
             ) : null}
-            {project.servicePages.length > 0 ? (
-              <section aria-labelledby="services-used-title">
-                <h2 id="services-used-title" className="text-display-sm text-ink-50">
-                  Services used
-                </h2>
-                <ul className="mt-5 flex flex-wrap gap-3">
-                  {project.servicePages.map((service) => (
-                    <li key={service.slug}>
-                      <TextLink href={`/services/${service.slug}`}>{service.name}</TextLink>
+
+            {project.partners.length > 0 ? (
+              <Split id="partners" title={project.partners.length > 1 ? "Partners" : "Partner"}>
+                <ul className="pt-list pt-list-lg grid gap-x-8 gap-y-2 sm:grid-cols-2">
+                  {project.partners.map((partner) => (
+                    <li key={partner.slug}>
+                      <PartnerTile partner={partner} />
                     </li>
                   ))}
                 </ul>
-              </section>
+              </Split>
+            ) : null}
+
+            {project.servicePages.length > 0 || project.products.length > 0 ? (
+              <Split id="related" title={project.servicePages.length > 0 ? "Services used" : "Related products"}>
+                {project.servicePages.length > 0 ? (
+                  <LinkRows flush rows={project.servicePages.map((service) => ({ href: `/services/${service.slug}`, title: service.name }))} />
+                ) : null}
+                {project.products.length > 0 ? (
+                  <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-lg first:mt-0">
+                    {project.servicePages.length > 0 ? <span className="text-fg-2">Related products:</span> : null}
+                    {project.products.map((product) => (
+                      <TextLink key={product.slug} href={`/products/${product.slug}`}>
+                        {product.name}
+                      </TextLink>
+                    ))}
+                  </p>
+                ) : null}
+              </Split>
+            ) : null}
+
+            {others.length > 0 ? (
+              <Split id="more" title="More work">
+                <LinkRows
+                  flush
+                  rows={others.map((item) => ({
+                    href: `/projects/${item.slug}`,
+                    title: item.title,
+                    text: [item.client, item.services[0]].filter(Boolean).join(", "),
+                  }))}
+                />
+                <p className="mt-8">
+                  <TextLink href="/projects">All projects</TextLink>
+                </p>
+              </Split>
             ) : null}
             <LastUpdated date={project.updatedAt} />
-          </div>
-          {project.products.length > 0 || project.partners.length > 0 ? (
-            <aside className="space-y-4 lg:col-span-3 lg:col-start-10">
-              {project.products.length > 0 ? (
-                <div className="surface-card p-6">
-                  <p className="text-eyebrow text-ink-400">Related products</p>
-                  <ul className="mt-4 space-y-2 text-sm">
-                    {project.products.map((product) => (
-                      <li key={product.slug}>
-                        <Link href={`/products/${product.slug}`} className="text-ink-200 hover:text-ink-50">
-                          {product.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {project.partners.length > 0 ? (
-                <div className="surface-card p-6">
-                  <p className="text-eyebrow text-ink-400">{project.partners.length > 1 ? "Partners" : "Partner"}</p>
-                  <ul className="mt-4 space-y-4">
-                    {project.partners.map((partner) => (
-                      <li key={partner.slug}>
-                        {partner.logo ? (
-                          <div className="flex h-10 w-28 items-center">
-                            <PartnerMark partner={partner} />
-                          </div>
-                        ) : (
-                          <PartnerMark partner={partner} className="block" />
-                        )}
-                        {partner.websiteUrl ? (
-                          <a href={partner.websiteUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-ink-400 hover:text-ink-50">
-                            {displayHost(partner.websiteUrl)} <ArrowUpRight aria-hidden className="h-3 w-3" />
-                          </a>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </aside>
-          ) : null}
+          </Splits>
         </div>
-
-        {project.images.length > 0 ? (
-          <section className="border-t border-white/[0.07] py-14 md:py-20" aria-labelledby="gallery-title">
-            <div className="container-site">
-              <h2 id="gallery-title" className="text-display-sm text-ink-50">
-                Gallery
-              </h2>
-              <div className="mt-8">
-                <ScreenshotGallery shots={project.images} productName={project.title} />
-              </div>
-            </div>
-          </section>
-        ) : null}
       </article>
-
-      {others.length > 0 ? (
-        <section className="border-t border-white/[0.07] py-16 md:py-20" aria-labelledby="more-projects">
-          <div className="container-site">
-            <div className="flex items-end justify-between gap-6">
-              <h2 id="more-projects" className="text-display-sm text-ink-50">
-                More work
-              </h2>
-              <TextLink href="/projects">All projects</TextLink>
-            </div>
-            <ul className="mt-8 divide-y divide-white/[0.07] border-y border-white/[0.07]">
-              {others.map((item) => (
-                <li key={item.id}>
-                  <Link href={`/projects/${item.slug}`} className="group flex items-center justify-between gap-6 py-5">
-                    <span>
-                      <span className="block font-display text-lg font-medium tracking-[-0.02em] text-ink-100 group-hover:text-white">{item.title}</span>
-                      <span className="block text-sm text-ink-400">{[item.client, item.services[0]].filter(Boolean).join(" · ")}</span>
-                    </span>
-                    <span aria-hidden className="text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal-500">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
 
       <ClosingCta headline={company.closingHeadline} body={company.closingBody} />
       <PageJsonLd
         path={path}
         name={project.title}
         description={clampDescription(project.summary)}
-        breadcrumbs={[
-          { name: "Projects", path: "/projects" },
-          { name: project.title, path },
-        ]}
+        breadcrumbs={crumbs}
         datePublished={published}
         dateModified={project.updatedAt}
         nodes={[

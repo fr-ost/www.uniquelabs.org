@@ -5,7 +5,6 @@ import { displayHost, formatDate } from "@/lib/utils";
 
 export function LegalPage({
   title,
-  eyebrow,
   body,
   updatedAt,
   company,
@@ -13,7 +12,6 @@ export function LegalPage({
   breadcrumbs,
 }: {
   title: string;
-  eyebrow: string;
   body: string;
   updatedAt: string | null;
   company: CompanyDTO;
@@ -28,14 +26,11 @@ export function LegalPage({
   };
   return (
     <>
-      <PageHero
-        breadcrumbs={breadcrumbs}
-        eyebrow={eyebrow}
-        title={title}
-        description={updatedAt ? `Last updated ${formatDate(updatedAt, "DAY")}` : undefined}
-      />
-      <div className="container-narrow py-16 md:py-24">
-        <Markdown source={body} tokens={tokens} />
+      <PageHero breadcrumbs={breadcrumbs} title={title} description={updatedAt ? `Last updated ${formatDate(updatedAt, "DAY")}` : undefined} />
+      <div className="tone-paper cup">
+        <div className="container-site py-section">
+          <Markdown source={body} tokens={tokens} className="max-w-3xl" />
+        </div>
       </div>
     </>
   );

@@ -26,7 +26,6 @@ export default async function PrivacyPage() {
   return (
     <>
     <LegalPage
-      eyebrow="Legal"
       title="Privacy Policy"
       body={settings.privacyPolicy}
       updatedAt={settings.privacyUpdatedAt}

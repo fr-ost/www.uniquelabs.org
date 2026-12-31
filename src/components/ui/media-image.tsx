@@ -1,12 +1,18 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import type { MediaDTO } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
 /**
- * next/image wrapper for media-library assets. Raster images are optimised
- * (AVIF/WebP, responsive sizes, lazy-loaded); SVGs are served as-is.
- * Intrinsic dimensions are always provided to prevent layout shift, also in
- * `fill` mode when the media's size is known.
+ * A picture from the content files. Raster images are optimised (AVIF/WebP,
+ * responsive sizes, lazy-loaded); SVGs are served as they are. The dimensions
+ * are always written down, so nothing jumps while a picture loads.
+ *
+ * It writes the same <img> as the `Image` component of Next.js. That one also
+ * runs in the visitor's browser, for features this site does not use, and has
+ * to be downloaded for it. This one is finished on the server. Browser
+ * components should therefore receive a rendered <MediaImage> instead of
+ * importing it, as in `sections/screenshots.tsx`.
  */
 export function MediaImage({
   media,
@@ -16,44 +22,36 @@ export function MediaImage({
   fill = false,
   quality,
   alt,
-  eager = false,
 }: {
-  media: MediaDTO;
+  media: Omit<MediaDTO, "id">;
   className?: string;
   sizes?: string;
+  /** For the main picture of the first screen: loads at once and before other pictures. */
   priority?: boolean;
+  /** Covers the parent, which needs a size and `relative`. */
   fill?: boolean;
   quality?: 60 | 75 | 85;
   alt?: string;
-  /** Load straight away without preloading (use `priority` for above-the-fold images). */
-  eager?: boolean;
 }) {
-  const isSvg = media.mimeType === "image/svg+xml";
-  const altText = alt ?? media.alt;
-  const common = {
+  const {
+    // Next.js makes the alternative text transparent. If a picture is missing, that text is all there is.
+    props: { style: _transparent, ...props },
+  } = getImageProps({
     src: media.url,
-    className: cn(fill ? "object-cover" : "h-auto", className),
-    unoptimized: isSvg,
-    priority,
-    loading: eager && !priority ? ("eager" as const) : undefined,
+    alt: alt ?? media.alt,
+    width: media.width ?? 1200,
+    height: media.height ?? 800,
+    className: cn(fill ? "absolute inset-0 h-full w-full object-cover" : "h-auto", className),
+    unoptimized: media.mimeType === "image/svg+xml",
+    loading: priority ? "eager" : "lazy",
+    fetchPriority: priority ? "high" : undefined,
     quality: quality ?? 75,
     sizes: sizes ?? (fill ? "100vw" : undefined),
-  };
-  if (fill) {
-    // With known dimensions, render width/height attributes and fill the parent
-    // with CSS (same look as `fill`, but the browser knows the image's shape).
-    if (media.width && media.height) {
-      return (
-        <Image
-          {...common}
-          className={cn("absolute inset-0 h-full w-full object-cover", className)}
-          alt={altText}
-          width={media.width}
-          height={media.height}
-        />
-      );
-    }
-    return <Image {...common} alt={altText} fill />;
+  });
+  if (priority) {
+    // Also part of a page that is fetched ahead, so its main picture is on the way before the click.
+    preload(props.src, { as: "image", imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority: "high" });
   }
-  return <Image {...common} alt={altText} width={media.width ?? 1200} height={media.height ?? 800} />;
+  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- both come from getImageProps
+  return <img {...props} />;
 }

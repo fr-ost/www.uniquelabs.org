@@ -110,6 +110,12 @@ export function validateContent(c: ContentModule): string[] {
     if (p.x !== undefined && !/^[A-Za-z0-9_]{1,15}$/.test(p.x)) add(`partner "${p.slug}"`, `X handle "${p.x}" should be the username without "@"`);
   }
 
+  for (const slug of c.homeCoins) {
+    const partner = c.partners.find((p) => p.slug === slug);
+    if (!partner) add("homeCoins", `unknown partner "${slug}"`);
+    else if (!partner.logo) add("homeCoins", `partner "${slug}" has no logo`);
+  }
+
   for (const p of c.partnerships) {
     const where = `partnership "${p.slug}"`;
     if (p.partners.length === 0) add(where, "needs at least one partner");

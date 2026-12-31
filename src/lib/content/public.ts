@@ -178,7 +178,6 @@ const capabilityDtos: CapabilityDTO[] = content.capabilities.map((c) => {
     title: c.title,
     summary: c.summary,
     description: c.description ?? null,
-    icon: c.icon ?? "sparkles",
     featured: c.featured ?? false,
     products: productRefs(c.products),
     page: c.page ? { slug: c.page, name: content.servicePages.find((sp) => sp.slug === c.page)!.name } : null,
@@ -490,6 +489,11 @@ export async function getPartnerTiers(): Promise<{ tier1: PartnerDTO[]; tier2: P
   };
 }
 
+/** The partners whose logos fall into the "U" on the home page. */
+export async function getHomeCoins(): Promise<PartnerDTO[]> {
+  return content.homeCoins.map((slug) => partnerDtos.get(slug)!);
+}
+
 export function partnershipSlugs(): string[] {
   return content.partnerships.map((p) => p.slug);
 }
@@ -615,7 +619,6 @@ const servicePageDtos: ServicePageDTO[] = content.servicePages.map((page) => {
     title: page.title,
     summary: page.summary,
     quickAnswer: page.quickAnswer,
-    icon: page.icon ?? "sparkles",
     audience: page.audience ?? [],
     sections: page.sections.map((section) => ({ id: slugify(section.heading), heading: section.heading, body: section.body })),
     proof,
@@ -623,7 +626,7 @@ const servicePageDtos: ServicePageDTO[] = content.servicePages.map((page) => {
     faqs: page.faqs,
     related: (page.related ?? []).map((slug) => {
       const other = content.servicePages.find((sp) => sp.slug === slug)!;
-      return { slug, name: other.name, summary: other.summary, icon: other.icon ?? "sparkles" };
+      return { slug, name: other.name, summary: other.summary };
     }),
     seoTitle: page.seo.title,
     seoDescription: page.seo.description,

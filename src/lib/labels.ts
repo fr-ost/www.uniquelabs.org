@@ -101,25 +101,3 @@ export const SOCIAL_PLATFORM_LABELS: Record<SocialPlatform, string> = {
   CRUNCHBASE: "Crunchbase",
   OTHER: "Website",
 };
-
-/** Curated icon names usable for capabilities (rendered via lucide-react). */
-export const CAPABILITY_ICONS = [
-  "puzzle",
-  "globe",
-  "app-window",
-  "zap",
-  "code",
-  "flask",
-  "pen-tool",
-  "shield",
-  "layers",
-  "cpu",
-  "compass",
-  "sparkles",
-  "lock",
-  "gauge",
-  "boxes",
-  "workflow",
-] as const;
-
-export type CapabilityIcon = (typeof CAPABILITY_ICONS)[number];
