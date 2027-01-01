@@ -171,7 +171,7 @@ export default async function TeamMemberPage({ params }: { params: Params }) {
         {colleagues.length > 0 ? (
           <section className={developed.length > 0 ? "container-site py-section pt-0" : "container-site py-section"} aria-labelledby="colleagues-title">
             <SectionHeader id="colleagues-title" title={<Headline text="The rest of the team." />} action={<TextLink href="/team">Back to the team</TextLink>} />
-            <ul className="swipe mt-10 grid gap-x-5 gap-y-10 [--swipe:44vw] sm:grid-cols-4 md:mt-14">
+            <ul className="swipe mt-10 grid gap-x-5 gap-y-10 [--swipe:39vw] sm:grid-cols-4 md:mt-14">
               {colleagues.map((other) => (
                 <li key={other.id}>
                   <TeamCard member={other} sizes="(min-width: 640px) 25vw, 60vw" />

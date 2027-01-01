@@ -86,8 +86,8 @@ export default async function ServicesPage() {
               <Headline text="What you can ask us for." />
             </h2>
             <ul className="mt-12 grid gap-x-8 gap-y-12 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-16">
-              {capabilities.map((capability) => (
-                <li key={capability.id} id={capability.slug} className="flex flex-col items-start border-t-2 border-fg pt-6">
+              {capabilities.map((capability, i) => (
+                <li key={capability.id} id={capability.slug} className="ruled flex flex-col items-start pt-6" style={{ "--turn": i % 3 } as React.CSSProperties}>
                   <h3 className="text-h3">{capability.title}</h3>
                   <p className="mt-3 text-lg font-medium">{capability.summary}</p>
                   {capability.description ? <p className="mt-3 text-fg-2">{capability.description}</p> : null}

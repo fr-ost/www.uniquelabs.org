@@ -308,6 +308,12 @@
   .btn {
     @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-base font-semibold tracking-[-0.015em] whitespace-nowrap transition-[background-color,border-color,color,scale] duration-200 active:scale-[0.97];
   }
+  /* A button is a ball, too, only longer: pressed flat for a moment when somebody points at it. */
+  @media (hover: hover) {
+    .btn:hover {
+      animation: squash 0.45s ease-out;
+    }
+  }
   .btn-lg {
     @apply h-14 px-7 text-[1.0625rem];
   }
@@ -346,13 +352,21 @@
     height: 0.2em;
     border-radius: 50%;
     background-color: var(--color-signal);
+    /* It hops along the words (components/motion/headline-ball.ts) and stands on its lowest point. */
+    transform-origin: 50% 100%;
     print-color-adjust: exact;
   }
   .tone-signal .stop::before {
     background-color: var(--fg);
   }
 
-  /* The "i" of the large name in the footer: a dotless letter and the ball. */
+  /* The large name in the footer. Its letters jump (components/motion/letters.ts). */
+  [data-letter] {
+    display: inline-block;
+    transform-origin: 50% 78%;
+    pointer-events: auto;
+  }
+  /* A dotless "i" and the ball. */
   .giant-i {
     position: relative;
   }
@@ -365,6 +379,41 @@
     height: 0.19em;
     border-radius: 50%;
     background-color: var(--color-signal);
+    transform-origin: 50% 100%;
+  }
+
+  /* Digits that roll into place on top of a number (components/motion/numbers.ts). */
+  [data-roll] {
+    position: relative;
+    display: inline-block;
+  }
+  [data-rolling] {
+    color: transparent;
+  }
+  .reels > span {
+    position: absolute;
+    overflow: clip;
+    text-align: center;
+  }
+  .reels > span > span {
+    display: block;
+    white-space: pre;
+    will-change: transform;
+  }
+
+  /* The ball of the logo in the top bar jumps when somebody points at it, higher than the picture is. */
+  .wordmark svg {
+    overflow: visible;
+  }
+  @media (hover: hover) {
+    header a:hover > .wordmark circle {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: hop 0.6s cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+  }
+  details[open] > .answer {
+    animation: answer 0.45s var(--ease-out-expo);
   }
 
   /* "Labs" in the wordmark is set in the regular weight. */
@@ -386,7 +435,7 @@
     text-underline-offset: 0.18em;
   }
 
-  /* Things arrive with the scroll: they grow the last few percent into place
+  /* Things arrive with the scroll: lying back a little at first, they stand up
      while they enter the screen. The browser does this by itself, without a
      script, and nothing is ever hidden: where this is not supported, or motion
      is not wanted, everything is simply in place. */
@@ -395,45 +444,121 @@
       .rise {
         animation: rise linear both;
         animation-timeline: view();
-        animation-range: entry 0% cover 30%;
+        animation-range: entry 0% cover 36%;
       }
     }
   }
 
-  /* The moving parts of the pictures (components/visuals/pictograms.tsx) and
-     the ball of the large logo at the end of each page. They follow the picture
-     as a whole: `view()` on the parts themselves would look at the clipped frame
-     around them instead of the page. Each part gets a layer of its own, without
-     that the browser redraws the picture on every frame of the scroll. */
+  /* Things in columns, each under a line of its own. The line is drawn while
+     they come onto the screen, by a ball that rolls along it. `--turn` is the
+     column: from left to right, one after the other. */
+  .ruled {
+    position: relative;
+  }
+  .ruled::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background-color: var(--fg);
+    transform-origin: 0 50%;
+  }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .move-stage,
+      /* As wide as the line, with the ball at its right end. */
+      .ruled::after {
+        content: "";
+        position: absolute;
+        inset: -0.625rem 0 auto;
+        height: 0.625rem;
+        background: radial-gradient(circle at calc(100% - 0.3125rem) 50%, var(--color-signal) 0.28rem, transparent 0.3125rem);
+        pointer-events: none;
+      }
+      /* One timeline for both, so that the ball stays at the end of the line. In
+         `vh`: percentages would depend on how long the text under the line is. */
+      .ruled {
+        view-timeline: --ruled;
+      }
+      .ruled::before,
+      .ruled::after {
+        animation: draw linear both;
+        animation-timeline: --ruled;
+        animation-range: cover calc(6vh + var(--turn, 0) * 3vh) cover calc(34vh + var(--turn, 0) * 5vh);
+      }
+      .ruled::after {
+        animation-name: roll-along;
+      }
+    }
+  }
+
+  /* A statement lights up word by word, at the pace of the scroll (components/ui/spoken.tsx).
+     `--at` is the place of the word, from 0 to 1. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .spoken {
+        view-timeline: --spoken;
+      }
+      .spoken span span {
+        animation: light-up linear both;
+        animation-timeline: --spoken;
+        animation-range: cover calc(16% + var(--at) * 26%) cover calc(24% + var(--at) * 26%);
+      }
+    }
+  }
+
+  /* The ball of the large logo at the end of each page falls into place. It
+     follows the logo as a whole: `view()` on the ball itself would look at the
+     clipped frame around it instead of the page. It gets a layer of its own,
+     without that the browser redraws the logo on every frame of the scroll. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
       .move-mark {
         view-timeline: --picture;
       }
-      .move-brick,
-      .move-launch,
-      .move-ring,
       .move-mark circle {
-        animation-timing-function: linear;
-        animation-fill-mode: both;
+        animation: land linear both;
         animation-timeline: --picture;
         animation-range: cover 12% cover 46%;
         will-change: transform;
       }
-      .move-brick {
-        animation-name: brick;
-      }
-      .move-launch {
-        animation-name: launch;
-      }
-      .move-ring {
-        animation-name: ring;
-      }
-      .move-mark circle {
-        animation-name: land;
-      }
     }
+  }
+
+  /* ---- The three drawings (components/visuals/toys) ---- */
+  .toy {
+    position: relative;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .toy > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The moving picture lies on top of the finished one. */
+  .toy[data-live] svg {
+    visibility: hidden;
+  }
+  /* The ball that leaves its frame. Its size is that of the drawing: 54 of 200 units. */
+  .toy-ball {
+    position: absolute;
+    top: 0;
+    left: -13.5%;
+    z-index: 1;
+    width: 27%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--color-ink);
+    transform-origin: 50% 100%;
+    transition: background-color 0.25s;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .toy-ball[data-orange] {
+    background-color: var(--color-signal);
   }
 
   /* ---- The cup with the coins (components/visuals/cup) ---- */
@@ -523,6 +648,29 @@
       transform: translateX(1.625rem);
     }
   }
+  /* Without a mouse the ball goes along with the reader: it is in front of the name in the middle of the screen. */
+  @supports (animation-timeline: view()) {
+    @media (hover: none) and (prefers-reduced-motion: no-preference) {
+      .row {
+        view-timeline: --row;
+      }
+      .row::before {
+        top: 1.25rem;
+        margin-top: calc(0.56 * clamp(1.5rem, 1.3rem + 0.85vw, 2.125rem) - 0.4375rem);
+        animation: pass linear both;
+        animation-timeline: --row;
+        animation-range: cover 38% cover 66%;
+      }
+      .row-title {
+        animation: make-room linear both;
+        animation-timeline: --row;
+        animation-range: cover 38% cover 66%;
+      }
+      .rows-flush > li:first-child > .row::before {
+        top: 0;
+      }
+    }
+  }
 
   /* ---- Partners ---- */
   /* Named classes instead of utilities: the tile is on /partnerships 243 times,
@@ -543,12 +691,9 @@
     @apply relative flex h-full items-center gap-2.5 py-2 sm:gap-3.5 sm:py-2.5;
   }
   .pt-logo {
-    @apply h-10 w-10 shrink-0 rounded-full bg-raised object-cover transition-transform duration-300 ease-out-expo sm:h-12 sm:w-12;
+    @apply h-10 w-10 shrink-0 rounded-full bg-raised object-cover sm:h-12 sm:w-12;
     outline: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
     outline-offset: -1px;
-  }
-  .pt:hover .pt-logo {
-    transform: scale(1.1) rotate(-8deg);
   }
   .pt-initials {
     @apply flex items-center justify-center font-display text-sm font-semibold text-fg-2;
@@ -585,46 +730,114 @@
     @apply inline-flex items-center gap-[0.36em] transition-colors duration-200 hover:text-signal;
   }
   .pw img {
-    @apply h-[1.22em] w-[1.22em] shrink-0 rounded-full transition-transform duration-300 ease-out-expo;
+    @apply h-[1.22em] w-[1.22em] shrink-0 rounded-full;
     outline: 1px solid rgb(255 255 255 / 0.18);
     outline-offset: -1px;
-  }
-  .pw a:hover img {
-    transform: scale(1.18) rotate(-10deg);
   }
 
   /* ---- Portraits ---- */
   .portrait {
-    @apply u-shape relative overflow-hidden;
+    @apply u-shape relative overflow-clip;
     --u: 1.2;
-    /* Light on every tone: see the blending below. */
-    background-color: #e8e8ed;
+    background-color: var(--raised);
+  }
+  /* A touch darker, so that photos on a white background have a shape, too. The
+     same as multiplying with a light grey, without the cost of blending. */
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 12 / 0.085);
   }
   .portrait img {
-    @apply transition-[filter,scale] duration-500 ease-out-expo;
-    filter: grayscale(1) contrast(1.04);
-    /* Photos on a white background take on the colour of the shape. */
-    mix-blend-mode: multiply;
+    @apply transition-[scale] duration-500 ease-out-expo;
+    /* A little larger than the shape: no thin line of its background shows at the edge. */
+    scale: 1.01;
   }
-  a:hover > .portrait img,
-  a:focus-visible > .portrait img {
-    filter: none;
-    scale: 1.04;
+  .person {
+    position: relative;
+    display: block;
   }
-
-  /* ---- Journey: the line fills as the list scrolls by ---- */
-  .timeline-progress {
-    transform-origin: 50% 0;
+  /* With the ball at its corner the portrait is the logo: a "U" and a ball. It drops in when somebody points at a person. */
+  .person::before {
+    content: "";
+    position: absolute;
+    top: -0.75rem;
+    right: 4%;
+    z-index: 1;
+    width: 19%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--color-signal);
+    scale: 0;
+    transition: scale 0.25s;
   }
+  .person:is(:hover, :focus-visible)::before {
+    scale: 1;
+    animation: ball 0.6s;
+  }
+  .person:is(:hover, :focus-visible) > .portrait img {
+    scale: 1.06;
+  }
+  /* People arrive in black and white and take on colour on the way up. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .timeline-progress {
-        transform: scaleY(0);
-        animation: timeline-grow linear both;
-        animation-timeline: view();
-        animation-range: cover 30vh cover calc(100% - 60vh);
+      .portrait {
+        view-timeline: --portrait;
+      }
+      .portrait img {
+        animation: colour linear both;
+        animation-timeline: --portrait;
+        animation-range: cover 22% cover 48%;
+      }
+      /* In a row to swipe through they do both: with the page as above, and one after the other with the row. */
+      @media (width < 40rem) {
+        .swipe {
+          view-timeline: --swipe-row;
+        }
+        .swipe .portrait {
+          view-timeline-axis: inline;
+        }
+        .swipe .portrait img {
+          animation:
+            colour linear both,
+            colour linear both;
+          animation-timeline: --swipe-row, --portrait;
+          animation-range:
+            cover 22% cover 48%,
+            cover 6% cover 30%;
+          animation-composition: add;
+        }
       }
     }
+  }
+
+  /* ---- Journey: a line, and a ball that stays at the height the visitor reads
+     at. So it runs down the line with the scroll, and colours what is behind it.
+     Nothing but `position: sticky`. ---- */
+  .track {
+    width: 1.25rem;
+    clip-path: inset(0);
+    background: linear-gradient(var(--line), var(--line)) 50% 0.625rem / 3px calc(100% - 1.25rem) no-repeat;
+  }
+  .track::before,
+  .track::after {
+    content: "";
+    position: sticky;
+    display: block;
+    background-color: var(--color-signal);
+  }
+  .track::before {
+    top: 60vh;
+    z-index: 1;
+    height: 1.25rem;
+    border-radius: 50%;
+  }
+  .track::after {
+    top: calc(60vh - 100vh + 0.625rem);
+    width: 3px;
+    height: 100vh;
+    margin: calc(-100vh - 0.625rem) auto 0;
   }
 
   /* ---- Long texts written in Markdown ---- */
@@ -719,30 +932,90 @@
 }
 
 /* --------------------------------------------------------------------------
-   Movements: `transform` and `opacity` only (see docs/ARCHITECTURE.md)
+   Movements: `transform`, `opacity`, and a plain `grayscale` on portraits.
+   Nothing else is cheap enough (see docs/ARCHITECTURE.md).
    -------------------------------------------------------------------------- */
 
+/* Lying back a little and further away, then upright. */
 @keyframes rise {
   from {
-    transform: translateY(3.5rem) scale(0.95);
+    transform: perspective(60rem) translateY(5rem) rotateX(30deg) scale(0.9);
   }
   to {
     transform: none;
   }
 }
-@keyframes brick {
-  from {
-    transform: translateY(-76px) rotate(-16deg);
+@keyframes squash {
+  35% {
+    transform: scale(1.05, 0.9);
+  }
+  70% {
+    transform: scale(0.985, 1.035);
   }
 }
-@keyframes launch {
-  from {
-    transform: translateY(var(--from));
+/* The ball of the logo jumps once. */
+@keyframes hop {
+  40% {
+    transform: translateY(-120%);
+    animation-timing-function: ease-in;
+  }
+  78% {
+    transform: scale(1.2, 0.75);
   }
 }
-@keyframes ring {
+/* A row of a list passes the middle of the screen: the ball appears in front of its name, and the name makes room. */
+@keyframes pass {
+  0%,
+  100% {
+    scale: 0;
+  }
+  22%,
+  78% {
+    scale: 1;
+  }
+}
+@keyframes make-room {
+  22%,
+  78% {
+    transform: translateX(1.625rem);
+  }
+}
+@keyframes light-up {
   from {
-    transform: scale(var(--from));
+    opacity: 0.25;
+  }
+}
+@keyframes answer {
+  from {
+    transform: translateY(-0.75rem);
+  }
+}
+/* The line, and the ball that draws it: both are there at 85%. Then the ball rolls on and is gone. */
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  85%,
+  to {
+    transform: none;
+  }
+}
+@keyframes roll-along {
+  from {
+    transform: translateX(-100%);
+  }
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(1rem);
+    opacity: 0;
+  }
+}
+@keyframes colour {
+  from {
+    filter: grayscale(1);
   }
 }
 @keyframes land {
@@ -771,11 +1044,6 @@
     transform: translateY(-10px);
   }
 }
-@keyframes timeline-grow {
-  to {
-    transform: scaleY(1);
-  }
-}
 
 /* --------------------------------------------------------------------------
    Print and "Save as PDF"
@@ -801,11 +1069,21 @@
   .btn-primary {
     border: 1.5px solid;
   }
-  .rise,
-  [class*="move-"],
-  .timeline-progress {
-    transform: none !important;
+  /* Everything in its finished place. */
+  *,
+  *::before,
+  *::after {
     animation: none !important;
+  }
+  .ruled::after {
+    display: none;
+  }
+  /* The finished drawings instead of the moving ones. */
+  .toy > :is(canvas, .toy-ball) {
+    display: none;
+  }
+  .toy[data-live] svg {
+    visibility: visible;
   }
   /* A fixed bar repeats on every sheet, on top of the text. */
   body > header {
@@ -829,7 +1107,11 @@
     background-color: ButtonText;
   }
   .stop::before,
-  .giant-i::before {
+  .giant-i::before,
+  .track::before,
+  .track::after,
+  .ruled::before,
+  [data-ball] {
     background-color: CanvasText;
   }
 }

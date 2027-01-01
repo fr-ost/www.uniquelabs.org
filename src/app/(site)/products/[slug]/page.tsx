@@ -143,7 +143,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           ) : null}
 
           {product.images.length > 0 ? (
-            <section id="screenshots" aria-labelledby="screens-title" className="border-t-2 border-fg pt-6 lg:pt-8">
+            <section id="screenshots" aria-labelledby="screens-title" className="ruled pt-6 lg:pt-8">
               <h2 id="screens-title" className="text-h3">
                 Screenshots
               </h2>

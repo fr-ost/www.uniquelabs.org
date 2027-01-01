@@ -58,7 +58,7 @@ export const team: TeamMemberInput[] = [
     name: "Nazrul Islam Jibon",
     position: "Head of Growth & Strategy",
     leadership: true,
-    photo: { src: "/images/team/nazrul-islam-jibon-portrait.webp", alt: "Nazrul Islam Jibon, Head of Growth & Strategy at Unique Labs", width: 512, height: 512 },
+    photo: { src: "/images/team/nazrul-islam-jibon-portrait-2.webp", alt: "Nazrul Islam Jibon, Head of Growth & Strategy at Unique Labs", width: 800, height: 800 },
     links: { x: "https://x.com/Just_Jibon", telegram: "https://t.me/JustJibon" },
   },
   {

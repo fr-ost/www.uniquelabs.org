@@ -35,7 +35,7 @@ export function LogoMark({
 export function Wordmark({ className, name = "Unique Labs" }: { className?: string; name?: string }) {
   const [first, ...rest] = name.split(" ");
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("wordmark inline-flex items-center gap-2.5", className)}>
       <LogoMark className="h-7 w-7" />
       <span className="font-display text-[1.1875rem] leading-none font-semibold tracking-[-0.04em]">
         {first}

@@ -9,6 +9,7 @@ import { BigFacts } from "@/components/ui/fact-list";
 import { Markdown } from "@/components/ui/markdown";
 import { Headline, PageHero, SectionHeader } from "@/components/ui/section";
 import { Split, Splits } from "@/components/ui/split";
+import { Spoken } from "@/components/ui/spoken";
 import { StatNumber } from "@/components/ui/stat-number";
 import { getCompany, getCompanyFacts, getDepartments, getMilestones, getPrinciples, getTeamPreview } from "@/lib/content/public";
 import { clampDescription, pageMetadata } from "@/lib/seo/metadata";
@@ -46,7 +47,7 @@ export default async function AboutPage() {
   // Numbers come from the content files, never typed in.
   const firstYear = milestones.length > 0 ? Math.min(...milestones.map((m) => Number(yearOf(m.date)))) : null;
   const figures = [
-    ...(firstYear ? [{ term: "started", detail: firstYear }] : []),
+    ...(firstYear ? [{ term: "started", detail: <span data-roll>{firstYear}</span> }] : []),
     ...[
       { term: "partners", value: facts.counts.partners },
       { term: "products", value: facts.counts.products },
@@ -99,9 +100,10 @@ export default async function AboutPage() {
                     <span aria-hidden className="h-3 w-3 rounded-full bg-signal" />
                     {statement.label}
                   </h2>
-                  <p className="font-display text-[clamp(1.625rem,1.2rem+1.9vw,3rem)] leading-[1.12] font-semibold tracking-[-0.042em] text-balance lg:col-span-8">
-                    {statement.text}
-                  </p>
+                  <Spoken
+                    text={statement.text}
+                    className="font-display text-[clamp(1.625rem,1.2rem+1.9vw,3rem)] leading-[1.12] font-semibold tracking-[-0.042em] text-balance lg:col-span-8"
+                  />
                 </div>
               ) : null,
             )}
@@ -147,7 +149,7 @@ export default async function AboutPage() {
               }
               action={<TextLink href="/team">Meet the team</TextLink>}
             />
-            <ul className="swipe mt-12 grid gap-x-5 gap-y-10 [--swipe:44vw] sm:grid-cols-3 md:mt-16 lg:grid-cols-5">
+            <ul className="swipe mt-12 grid gap-x-5 gap-y-10 [--swipe:39vw] sm:grid-cols-3 md:mt-16 lg:grid-cols-5">
               {team.map((member) => (
                 <li key={member.id}>
                   <TeamCard member={member} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 60vw" />

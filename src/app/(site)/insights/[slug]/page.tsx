@@ -109,7 +109,7 @@ export default async function InsightPage({ params }: { params: Params }) {
               <Markdown source={post.body} headingIds />
 
               {post.servicePages.length > 0 || post.products.length > 0 ? (
-                <section aria-labelledby="related-title" className="mt-16 border-t-2 border-fg pt-6">
+                <section aria-labelledby="related-title" className="ruled mt-16 pt-6">
                   <h2 id="related-title" className="text-h3">
                     Related from {company.name}
                   </h2>

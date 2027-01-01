@@ -57,6 +57,7 @@ export function SectionHeader({
 export function HeroMedia({ media, color }: { media: MediaDTO; color?: string | null }) {
   return (
     <div
+      data-tilt
       className="mt-[clamp(2.5rem,1.5rem+4vw,4.5rem)] overflow-hidden rounded-[var(--radius-tile)]"
       style={{ backgroundColor: color ?? undefined }}
     >

@@ -6,8 +6,8 @@ import { formatDate, yearOf } from "@/lib/utils";
 
 /**
  * The story year by year. The year stays in sight while its milestones scroll
- * by, and the ball travels down the line with the reader (pure CSS, see
- * `.timeline-progress` in globals.css).
+ * by, and the ball travels down the line with the reader (`.track` in
+ * globals.css).
  */
 export function JourneyTimeline({ milestones }: { milestones: MilestoneDTO[] }) {
   const years = [...new Set(milestones.map((milestone) => yearOf(milestone.date)))].map((year) => ({
@@ -16,12 +16,13 @@ export function JourneyTimeline({ milestones }: { milestones: MilestoneDTO[] }) 
   }));
   return (
     <ol className="relative">
-      <div aria-hidden className="absolute inset-y-0 left-0 w-[3px] rounded-full bg-line lg:left-[calc(33.333%-1.5rem)]">
-        <div className="timeline-progress h-full rounded-full bg-signal" />
-      </div>
-      {years.map(({ year, items }) => (
+      <li role="presentation" aria-hidden className="track absolute inset-y-0 -left-1 lg:left-[calc(33.333%-2.0625rem)]" />
+      {years.map(({ year, items }, i) => (
         <li key={year} id={`year-${year}`} className="grid gap-x-12 gap-y-5 pb-16 pl-7 last:pb-0 md:pb-24 md:pl-10 lg:grid-cols-12 lg:pl-0">
-          <p className="text-h1 tabular lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-4 lg:self-start">{year}</p>
+          <p className="text-h1 tabular lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-4 lg:self-start">
+            {/* Turns over from the year before when the ball passes (components/motion/numbers.ts). */}
+            <span data-roll={years[i - 1]?.year}>{year}</span>
+          </p>
           <ol className="space-y-14 lg:col-span-8 lg:space-y-20 lg:pt-3">
             {items.map((milestone) => (
               <li key={milestone.id}>

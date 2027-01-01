@@ -3,24 +3,29 @@ import { Icon } from "@/components/ui/icons";
 import Link from "@/components/ui/link";
 import type { CompanyDTO, SocialLinkDTO } from "@/lib/content/types";
 
-/** The company name as wide as the page, with the ball of the logo as the dot of the "i". */
+/**
+ * The company name as wide as the page, with the ball of the logo as the dot
+ * of the "i". The letters jump under the mouse (components/motion/letters.ts).
+ */
 function GiantName({ name }: { name: string }) {
   const at = name.indexOf("i");
   return (
     <p
       aria-hidden
+      data-letters
       // The font size makes "Unique Labs" exactly as wide as the text above it. The
-      // "U" keeps some room on its left, which the negative margin takes away.
-      className="mt-5 -mb-[0.16em] -ml-[0.07em] overflow-y-clip pt-[0.1em] font-display text-[calc(100cqw/5.72)] leading-none font-semibold tracking-[-0.055em] whitespace-nowrap select-none"
+      // "U" keeps some room on its left, which the negative margin takes away. The
+      // room above the letters is for their jumps.
+      className="pointer-events-none mt-[calc(1.25rem-0.25em)] -mb-[0.16em] -ml-[0.07em] overflow-y-clip pt-[0.35em] font-display text-[calc(100cqw/5.72)] leading-none font-semibold tracking-[-0.055em] whitespace-nowrap select-none"
     >
-      {at < 0 ? (
-        name
-      ) : (
-        <>
-          {name.slice(0, at)}
-          <span className="giant-i">ı</span>
-          {name.slice(at + 1)}
-        </>
+      {[...name].map((letter, i) =>
+        letter === " " ? (
+          " "
+        ) : (
+          <span key={i} data-letter className={i === at ? "giant-i" : undefined}>
+            {i === at ? "ı" : letter}
+          </span>
+        ),
       )}
     </p>
   );

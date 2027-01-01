@@ -77,7 +77,7 @@ export function TeamCard({ member, sizes = "(min-width: 1024px) 20vw, 50vw", lin
   return (
     <div>
       {member.hasProfilePage ? (
-        <Link href={`/team/${member.slug}`} className="block">
+        <Link href={`/team/${member.slug}`} className="person">
           {content}
         </Link>
       ) : (

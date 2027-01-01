@@ -1,9 +1,9 @@
-import { RATE, speed, step, VIEW, type Coin } from "./physics";
+import { RATE, step, VIEW, type Coin } from "./physics";
 
 /**
  * Lets visitors play with the coins: the mouse pushes them around, a click or
  * tap throws them up. Loaded by cup-stage.tsx on the first contact, and only
- * running while something moves.
+ * running while something moves and the cup is on the screen.
  */
 export function play(stage: HTMLElement, firstTap?: MouseEvent): () => void {
   const elements = [...stage.querySelectorAll<HTMLElement>(".coin")];
@@ -26,8 +26,13 @@ export function play(stage: HTMLElement, firstTap?: MouseEvent): () => void {
   let request = 0;
   let last = 0;
   let owed = 0;
-  let still = 0;
   let released = false;
+  let visible = true;
+  /** Seconds since somebody last touched the coins. */
+  let quiet = 0;
+  /** Where the coins were the last time it was checked whether they still move. */
+  let places: Array<{ x: number; y: number }> = [];
+  let checked = 0;
 
   const draw = () => {
     coins.forEach((coin, i) => {
@@ -39,16 +44,36 @@ export function play(stage: HTMLElement, firstTap?: MouseEvent): () => void {
 
   const tick = (now: number) => {
     // After a pause (another tab, a slow frame) the time that was lost stays lost.
-    owed += Math.min(now - last, 40) / 1000;
+    owed += Math.max(0, Math.min(now - last, 40)) / 1000;
     last = now;
-    for (; owed > 1 / RATE; owed -= 1 / RATE) step(coins);
+    for (; owed > 1 / RATE; owed -= 1 / RATE) {
+      for (const coin of coins) coin.touched = false;
+      step(coins);
+      // A heap of round things would creep on for a long time. The longer
+      // nobody touches it, the more the coins stick to each other.
+      quiet += 1 / RATE;
+      const hold = 1 - Math.min(0.08, Math.max(0, quiet - 0.5) * 0.05);
+      for (const coin of coins) {
+        if (!coin.touched) continue;
+        coin.vx *= hold;
+        coin.vy *= hold;
+        coin.va *= hold;
+      }
+    }
     for (const coin of coins) {
       // Coins thrown over the rim come back from above.
       if (coin.y > VIEW.y + VIEW.h + 14) Object.assign(coin, { x: 16 + Math.random() * 8, y: -12, vx: 0, vy: 20 });
     }
     draw();
-    still = speed(coins) < 0.4 ? still + 1 : 0;
-    request = still < 20 ? requestAnimationFrame(tick) : 0;
+    request = visible && moving(now) ? requestAnimationFrame(tick) : 0;
+  };
+  /** Speeds say little: coins at rest still tremble. So this looks at how far they came in a third of a second. */
+  const moving = (now: number) => {
+    if (now - checked < 333) return true;
+    checked = now;
+    const far = coins.some((coin, i) => !places[i] || Math.hypot(coin.x - places[i].x, coin.y - places[i].y) > 0.15);
+    places = coins.map(({ x, y }) => ({ x, y }));
+    return far;
   };
 
   const wake = () => {
@@ -57,11 +82,21 @@ export function play(stage: HTMLElement, firstTap?: MouseEvent): () => void {
       for (const element of elements) element.style.animation = "none";
       released = true;
     }
-    still = 0;
-    if (request) return;
-    last = performance.now();
+    quiet = 0;
+    resume();
+  };
+  const resume = () => {
+    if (request || !visible) return;
+    last = checked = performance.now();
+    places = [];
     request = requestAnimationFrame(tick);
   };
+  const onScreen = new IntersectionObserver(([entry]) => {
+    visible = entry!.isIntersecting;
+    // What was still moving when the cup left the screen goes on.
+    if (visible && released) resume();
+  });
+  onScreen.observe(stage);
 
   /** While the recorded fall is still playing, the coins cannot be touched. */
   const ready = () => released || elements.every((element) => element.getAnimations().every((animation) => animation.playState === "finished"));
@@ -97,9 +132,9 @@ export function play(stage: HTMLElement, firstTap?: MouseEvent): () => void {
       const distance = Math.hypot(coin.x - x, coin.y - y);
       if (distance > 11) continue;
       const strength = 1 - distance / 14;
-      coin.vy -= (55 + Math.random() * 30) * strength;
-      coin.vx += (coin.x - x) * 4 * strength + (Math.random() - 0.5) * 16;
-      coin.va += (Math.random() - 0.5) * 14;
+      coin.vy -= (85 + Math.random() * 60) * strength;
+      coin.vx += (coin.x - x) * 4 * strength + (Math.random() - 0.5) * 22;
+      coin.va += (Math.random() - 0.5) * 22;
     }
     wake();
   };
@@ -109,6 +144,7 @@ export function play(stage: HTMLElement, firstTap?: MouseEvent): () => void {
   if (firstTap) toss(firstTap);
   return () => {
     cancelAnimationFrame(request);
+    onScreen.disconnect();
     stage.removeEventListener("pointermove", push);
     stage.removeEventListener("click", toss);
   };

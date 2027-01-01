@@ -127,7 +127,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
             ) : null}
 
             {project.images.length > 0 ? (
-              <section id="gallery" aria-labelledby="gallery-title" className="border-t-2 border-fg pt-6 lg:pt-8">
+              <section id="gallery" aria-labelledby="gallery-title" className="ruled pt-6 lg:pt-8">
                 <h2 id="gallery-title" className="text-h3">
                   Gallery
                 </h2>

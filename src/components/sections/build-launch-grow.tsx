@@ -34,7 +34,7 @@ export async function BuildLaunchGrow({ className }: { className?: string }) {
   const pages = await getServicePages();
   return (
     <ol className={className ?? "grid gap-x-6 gap-y-12 lg:grid-cols-3"}>
-      {/* No `rise` here: the pictograms move by themselves, and both together cost frames. */}
+      {/* No `rise` here: the drawings perform as soon as somebody gets to them, so they stand still themselves. */}
       {DIRECTION.map((step) => (
         <li key={step.kind} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-10 lg:block">
           <Pictogram kind={step.kind} className="self-start" />

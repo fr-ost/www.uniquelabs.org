@@ -228,7 +228,7 @@ export default async function HomePage() {
               title={<Headline text={`The people behind ${company.name}.`} />}
               action={<TextLink href="/team">Meet the team</TextLink>}
             />
-            <ul className="swipe mt-12 grid gap-x-5 gap-y-10 [--swipe:44vw] sm:grid-cols-3 md:mt-16 lg:grid-cols-5">
+            <ul className="swipe mt-12 grid gap-x-5 gap-y-10 [--swipe:39vw] sm:grid-cols-3 md:mt-16 lg:grid-cols-5">
               {team.map((member) => (
                 <li key={member.id}>
                   <TeamCard member={member} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 60vw" />

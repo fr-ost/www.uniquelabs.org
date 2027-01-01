@@ -81,7 +81,7 @@ export default async function ServicePage({ params }: { params: Params }) {
 
       <div className="tone-paper cup">
         <Splits>
-          <nav aria-label="On this page" className="grid gap-x-12 gap-y-4 border-t-2 border-fg pt-6 lg:grid-cols-12 lg:pt-8">
+          <nav aria-label="On this page" className="ruled grid gap-x-12 gap-y-4 pt-6 lg:grid-cols-12 lg:pt-8">
             <p className="text-h3 lg:col-span-4">On this page</p>
             <ul className="grid content-start gap-x-10 gap-y-1 sm:grid-cols-2 lg:col-span-8">
               {toc.map((item) => (

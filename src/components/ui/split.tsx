@@ -28,7 +28,7 @@ export function Split({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={cn("grid gap-x-12 gap-y-6 border-t-2 border-fg pt-6 lg:grid-cols-12 lg:pt-8", className)}
+      className={cn("ruled grid gap-x-12 gap-y-6 pt-6 lg:grid-cols-12 lg:pt-8", className)}
     >
       <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:col-span-4 lg:self-start">
         <h2 id={`${id}-title`} className="text-h3 max-w-[18ch]">

@@ -34,8 +34,10 @@ export function Poster({
   children: ReactNode;
 }) {
   return (
-    <article className={cn("group relative flex h-full flex-col", className)}>
+    <article data-tilt className={cn("group relative flex h-full flex-col", className)}>
       <div
+        // Leans towards the mouse (components/motion/tilt.ts).
+        data-tilt-part
         className="relative overflow-hidden rounded-[var(--radius-tile)] bg-raised"
         // The picture keeps its own proportions (store banners are 1400×560), so nothing is cut off.
         style={{ aspectRatio: cover?.width && cover.height ? `${cover.width} / ${cover.height}` : "5 / 2", backgroundColor: color ?? undefined }}

@@ -13,6 +13,27 @@ async function open(page: Page, path: string) {
 
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
 
+/** From now on the page counts how often a script asks for another frame. Before the page is opened. */
+const countFrames = (page: Page) =>
+  page.addInitScript(() => {
+    const counter = window as unknown as { frames: number };
+    counter.frames = 0;
+    const own = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      counter.frames++;
+      return own(callback);
+    };
+  });
+
+/** How many frames scripts ask for within a third of a second: 0 when every clock has stopped. */
+const frames = (page: Page) =>
+  page.evaluate(async () => {
+    const counter = window as unknown as { frames: number };
+    const before = counter.frames;
+    await new Promise((resolve) => setTimeout(resolve, 330));
+    return counter.frames - before;
+  });
+
 test.describe("menus", () => {
   test("turning a tablet sideways closes the phone menu and the page scrolls again", async ({ page, isMobile }) => {
     test.skip(!isMobile, "The phone menu only exists on small screens");
@@ -225,31 +246,194 @@ test.describe("nothing is hidden", () => {
   });
 });
 
-test("drawings and blocks move with the scroll, and end exactly in place", async ({ page, isMobile }) => {
-  for (const [path, ...parts] of [
-    ["/", ".move-brick", ".move-launch", ".move-ring", ".rise", ...(isMobile ? [] : [".move-mark circle"])],
-    // Without the first drawing: on phones it is on the first screen.
-    ["/services", ".move-launch", ".move-ring"],
-  ] as const) {
-    await open(page, path!);
-    for (const part of parts) {
-      // How far the movement is while the picture stands below, low on, and high on the screen.
-      const [below, low, high] = await page.locator(part).last().evaluate(async (el) => {
-        const picture = el.closest(".move-stage") ?? el.closest("svg") ?? el;
-        const progress: number[] = [];
-        for (const place of [1.05, 0.75, 0.15]) {
-          window.scrollBy({ top: picture.getBoundingClientRect().top - innerHeight * place, behavior: "instant" });
-          for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
-          progress.push(el.getAnimations()[0]?.effect?.getComputedTiming().progress ?? -1);
-        }
-        return progress;
-      });
-      expect(below, `${path} ${part} waits below the screen`).toBeLessThan(0.2);
-      expect(low, `${path} ${part} is on its way`).toBeGreaterThan(below!);
-      expect(low, `${path} ${part} is on its way`).toBeLessThan(1);
-      expect(high, `${path} ${part} has arrived`).toBe(1);
+/**
+ * The page moves when the visitor does: see "Motion" in docs/ARCHITECTURE.md.
+ * Everything starts and ends in the place it has in the finished page, and
+ * then stands still.
+ */
+test.describe("motion", () => {
+  /** What goes on by itself right now: clocks of scripts, and animations that do not belong to the scroll. */
+  const busy = async (page: Page) =>
+    (await frames(page)) +
+    (await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running" && animation.timeline === document.timeline).length));
+
+  /** Walks down the page like a reader, and lets the browser draw every stop. */
+  const walkDown = (page: Page) =>
+    page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight * 0.4) {
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+    });
+
+  test("things that follow the scroll end exactly in place", async ({ page, isMobile }) => {
+    for (const [path, ...parts] of [
+      ["/", ".rise", ".ruled", ...(isMobile ? [] : [".move-mark circle"])],
+      ["/team", ".portrait img"],
+      ["/about", ".spoken span span"],
+    ] as const) {
+      await open(page, path!);
+      for (const part of parts) {
+        // From below the screen up to its top, in small steps.
+        const progress = await page
+          .locator(part)
+          .last()
+          .evaluate(async (el) => {
+            const picture = el.closest(".portrait, .spoken, svg") ?? el;
+            const steps: number[] = [];
+            // Things that lie back at first look lower than they are, so this starts well below the screen.
+            for (let place = 1.3; place > 0.1; place -= 0.05) {
+              window.scrollBy({ top: picture.getBoundingClientRect().top - innerHeight * place, behavior: "instant" });
+              for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+              const own = el.getAnimations({ subtree: true }).find((animation) => animation.timeline !== document.timeline);
+              steps.push(own?.effect?.getComputedTiming().progress ?? -1);
+            }
+            return steps;
+          });
+        const what = `${path} ${part}: ${progress.map((step) => step.toFixed(2)).join(" ")}`;
+        expect(progress[0], what).toBe(0);
+        expect(progress.at(-1), what).toBe(1);
+        expect(progress, what).toEqual([...progress].sort((a, b) => a - b));
+        // Seen on the way, too: it does not jump.
+        expect(new Set(progress).size, what).toBeGreaterThan(2);
+      }
     }
-  }
+  });
+
+  test("on phones the portraits take on colour while somebody swipes", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "The row is a grid on wide screens");
+    await open(page, "/");
+    const row = page.locator(".swipe", { has: page.locator(".portrait") });
+    await row.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - window.innerHeight * 0.2, behavior: "instant" }));
+    /** How grey the last person of the row is, from 0 to 1. */
+    const grey = () =>
+      row
+        .locator(".portrait img")
+        .last()
+        .evaluate((img) => Math.max(0, ...[...getComputedStyle(img).filter.matchAll(/grayscale\(([\d.]+)\)/g)].map(([, part]) => Number(part))));
+    expect(await grey()).toBe(1);
+    await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: "instant" }));
+    await expect.poll(grey).toBeLessThan(0.01);
+  });
+
+  test("nothing stands between moving things and the scroll of the page", async ({ page }) => {
+    // `overflow: hidden` somewhere around them would stop the movement, and the ball of a timeline with it.
+    for (const path of ["/", "/about", "/services", "/journey", "/team"]) {
+      await open(page, path);
+      const stuck = await page.locator(".rise, .ruled, .spoken, .row, .track, .move-mark").evaluateAll((all) =>
+        all.flatMap((el) => {
+          const around: string[] = [];
+          for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+            const { overflowX, overflowY } = getComputedStyle(box);
+            if (/hidden|auto|scroll/.test(overflowX + overflowY)) around.push(`${el.className} in ${box.className}`);
+          }
+          return around;
+        }),
+      );
+      expect(stuck, path).toEqual([]);
+    }
+  });
+
+  test("the three drawings play when somebody gets to them", async ({ page }) => {
+    await open(page, "/");
+    // Next to each other they set each other off, so all of them are watched all the time.
+    const pictures = await page.evaluate(async () => {
+      const drawings = [...document.querySelectorAll<HTMLElement>("[data-toy]")];
+      const seen = drawings.map(() => new Set<string>());
+      for (const drawing of drawings) {
+        window.scrollBy({ top: drawing.getBoundingClientRect().top - window.innerHeight * 0.3, behavior: "instant" });
+        for (let i = 0; i < 40; i++) {
+          drawings.forEach((one, j) => seen[j]!.add(one.querySelector("canvas")?.toDataURL() ?? ""));
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+      }
+      return seen.map((different) => different.size);
+    });
+    expect(pictures).toHaveLength(3);
+    for (const different of pictures) expect(different, `different pictures: ${pictures.join(", ")}`).toBeGreaterThan(5);
+  });
+
+  test("every page comes to rest: standing still costs nothing", async ({ page }) => {
+    await countFrames(page);
+    for (const path of ["/", "/about", "/services", "/partnerships", "/journey", "/team"]) {
+      await open(page, path);
+      await walkDown(page);
+      await expect.poll(() => busy(page), { message: path, timeout: 15_000 }).toBe(0);
+    }
+  });
+
+  test("the numbers stay in the page while their digits roll", async ({ page }) => {
+    await open(page, "/");
+    const number = page.locator('[data-roll="true"]').last();
+    // What screen readers and crawlers get: the text, without the digits that lie on top of it.
+    const text = () => number.evaluate((el) => [...el.childNodes].map((node) => (node instanceof Element && node.getAttribute("aria-hidden") ? "" : node.textContent)).join(""));
+    await number.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(number).toHaveAttribute("data-rolling");
+    const meanwhile = await text();
+    expect(meanwhile).toMatch(/^[1-9]/);
+    await expect(number).not.toHaveAttribute("data-rolling");
+    await expect(number).toHaveText(meanwhile);
+  });
+
+  test("the ball of the timeline goes to the year somebody points at", async ({ page, isMobile }) => {
+    test.skip(isMobile, "On phones it runs down a line with the reader");
+    await open(page, "/");
+    const journey = page.locator("[data-journey]");
+    await journey.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const years = await journey.locator("[data-year]").count();
+    /** Where it is, in years. */
+    const at = () =>
+      journey.evaluate((root, count) => {
+        const ball = root.querySelector("[data-ball]")!.getBoundingClientRect();
+        return Number(((ball.left - root.getBoundingClientRect().left) / (root.clientWidth / count)).toFixed(1));
+      }, years);
+    // It starts at today, runs through the years once, and is back at today.
+    await expect.poll(at).toBeLessThan(1);
+    await expect.poll(at, { timeout: 10_000 }).toBe(years - 1);
+    await journey.locator("[data-year]").nth(1).hover();
+    await expect.poll(at).toBe(1);
+    await page.mouse.move(5, 5);
+    await expect.poll(at).toBe(years - 1);
+  });
+
+  test("the full stop of a headline is a ball that hops over the words, back to its place", async ({ page, isMobile }) => {
+    await open(page, "/services");
+    const headline = page.locator("main h2", { has: page.locator(".stop") }).first();
+    await headline.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const hops = () => headline.evaluate((el) => el.getAnimations({ subtree: true }).length);
+    await expect.poll(hops).toBeGreaterThan(0);
+    await expect.poll(hops, { timeout: 10_000 }).toBe(0);
+    // And again when somebody points at it or taps it.
+    await (isMobile ? headline.tap() : headline.hover());
+    await expect.poll(hops).toBeGreaterThan(0);
+  });
+
+  test("people who prefer no motion get the finished page", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await countFrames(page);
+    for (const path of ["/", "/services", "/about", "/journey"]) {
+      await open(page, path);
+      await walkDown(page);
+      expect(await page.locator("canvas, .toy-ball, .reels").count(), path).toBe(0);
+      expect(await busy(page), path).toBe(0);
+    }
+  });
+
+  test("on paper everything is finished, also what was moving", async ({ page }) => {
+    await open(page, "/about");
+    await page.locator("[data-rolling]").first().waitFor();
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    expect(await page.locator("[data-rolling], .reels").count()).toBe(0);
+    expect(await page.locator("h1").evaluate((h1) => h1.getAnimations({ subtree: true }).length)).toBe(0);
+
+    await open(page, "/");
+    const drawing = page.locator('[data-toy="build"]');
+    await drawing.scrollIntoViewIfNeeded();
+    await expect(drawing.locator("canvas")).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    await expect(drawing.locator("canvas")).toBeHidden();
+    await expect(drawing.locator("svg")).toBeVisible();
+  });
 });
 
 test("everything in a sideways row can be reached with the keyboard", async ({ page, isMobile }) => {
@@ -300,6 +484,32 @@ test.describe("the cup of coins", () => {
     expect(total).toBeGreaterThan(8);
     await page.locator(".coins").scrollIntoViewIfNeeded();
     await expect.poll(() => inside(page), { timeout: 10_000 }).toBe(total);
+  });
+
+  test("comes to rest after somebody has played with it, and stops off the screen", async ({ page }) => {
+    await countFrames(page);
+    await open(page, "/");
+    const total = await page.locator(".coins .coin").count();
+    const goTo = (place: string) => page.locator(place).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await goTo(".coins");
+    await expect.poll(() => inside(page), { timeout: 10_000 }).toBe(total);
+    const { x, y, width, height } = (await page.locator(".coins").boundingBox())!;
+    const click = () => page.mouse.click(x + width * 0.45, y + height * 0.7);
+    // The recorded fall has to be over before the coins can be touched.
+    const clickAndCount = async () => {
+      await click();
+      return frames(page);
+    };
+    await expect.poll(clickAndCount, { timeout: 10_000 }).toBeGreaterThan(5);
+    await expect.poll(() => frames(page), { timeout: 10_000 }).toBe(0);
+
+    // Left alone while they are in the air, the coins wait until somebody is back.
+    await click();
+    await goTo("footer");
+    await page.waitForTimeout(400);
+    expect(await frames(page)).toBe(0);
+    await goTo(".coins");
+    expect(await frames(page)).toBeGreaterThan(5);
   });
 
   test("is full from the start for people who prefer no motion", async ({ page }) => {

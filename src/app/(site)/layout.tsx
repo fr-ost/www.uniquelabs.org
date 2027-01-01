@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Alive } from "@/components/site/alive";
 import { PagePrefetch } from "@/components/site/page-prefetch";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -47,6 +48,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     <>
       <PagePrefetch />
       <SmoothAnchors />
+      <Alive />
       <a
         href="#main"
         className="sr-only z-[100] rounded-full bg-signal px-5 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-4"

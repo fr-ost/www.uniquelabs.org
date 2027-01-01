@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { cn, pluralize } from "@/lib/utils";
 
@@ -101,14 +101,52 @@ function readFilters(query: string, { categories, platforms, stages }: Directory
   return { category: pick("category", categories), platform: pick("platform", platforms), status: pick("status", stages) };
 }
 
+/**
+ * Cards that stay glide to their new places, new ones grow into theirs.
+ * `remember` has to be called before the list changes.
+ */
+function useGlide(change: string) {
+  const list = useRef<HTMLUListElement>(null);
+  const places = useRef<Map<Element, DOMRect> | null>(null);
+  const remember = useCallback(() => {
+    places.current = new Map([...(list.current?.children ?? [])].map((card) => [card, card.getBoundingClientRect()]));
+  }, []);
+  useLayoutEffect(() => {
+    const before = places.current;
+    places.current = null;
+    if (!before || !list.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Nothing comes from further away than this: the screen would be empty until it is there.
+    const most = window.innerHeight * 0.3;
+    for (const card of list.current.children) {
+      const from = before.get(card);
+      const to = card.getBoundingClientRect();
+      if (from && from.top === to.top && from.left === to.left) continue;
+      const down = from ? Math.max(-most, Math.min(most, from.top - to.top)) : 0;
+      card.animate([{ transform: from ? `translate(${from.left - to.left}px,${down}px)` : "translateY(2rem) scale(0.88)" }, { transform: "none" }], {
+        duration: 600,
+        easing: "cubic-bezier(0.3, 1.25, 0.5, 1)",
+      });
+    }
+  }, [change]);
+  return { list, remember };
+}
+
 export function ProductDirectory(props: DirectoryProps) {
   const { items, categories, platforms, stages, empty } = props;
   const [query, setQuery] = useState("");
+  const { list, remember } = useGlide(query);
   const filters = readFilters(query, props);
 
+  const change = useCallback(
+    (next: string) => {
+      remember();
+      setQuery(next);
+    },
+    [remember],
+  );
   const select = (href: string) => {
     // Show the result straight away, then update the address.
-    setQuery(href.split("?")[1] ?? "");
+    change(href.split("?")[1] ?? "");
     window.history.pushState(null, "", href);
   };
 
@@ -129,7 +167,7 @@ export function ProductDirectory(props: DirectoryProps) {
     <>
       {/* The pre-built page shows every product; filters from the address apply once the page is live. */}
       <Suspense fallback={null}>
-        <AddressQuery onChange={setQuery} />
+        <AddressQuery onChange={change} />
       </Suspense>
       <div className="flex flex-col gap-x-12 gap-y-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">
@@ -163,7 +201,7 @@ export function ProductDirectory(props: DirectoryProps) {
       {visible.length === 0 ? (
         empty
       ) : (
-        <ul className="mt-12 grid gap-x-6 gap-y-14 md:mt-16 lg:grid-cols-2 lg:gap-y-20">{visible.map((item) => item.node)}</ul>
+        <ul ref={list} className="mt-12 grid gap-x-6 gap-y-14 md:mt-16 lg:grid-cols-2 lg:gap-y-20">{visible.map((item) => item.node)}</ul>
       )}
     </>
   );

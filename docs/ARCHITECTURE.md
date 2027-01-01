@@ -67,7 +67,8 @@ pages in the same family.
   into the "U" of the logo. `record.ts` runs the fall once, at build time, and
   writes it down as CSS keyframes, so it starts with the first paint and needs
   no script. When somebody touches the coins, `engine.ts` is loaded and takes
-  over. Which partners are in it: `homeCoins` in `src/content/partnerships.ts`.
+  over, until they have come to rest again. Which partners are in it:
+  `homeCoins` in `src/content/partnerships.ts`.
 - **Pictures** go through `MediaImage` or `PartnerLogo`, never through the
   `Image` component of `next/image`: that one runs in the browser again for
   every picture. The finished `<img>` comes from the server. A part that needs
@@ -78,18 +79,48 @@ pages in the same family.
   phone that has shown the card already has the picture of the page.
 - **Icons** are in `ui/icons.tsx`, as plain SVG. Icon packages render each icon
   in the browser again.
-- **Motion**: the coins on the home page are the one big moment. Apart from
-  that, `.rise` lets blocks grow the last few percent into place while they
-  enter the screen, and the pictograms and the journey line move with the
-  scroll. All of it is CSS (`animation-timeline: view()`), and nothing is ever
-  hidden: browsers without it, and people who prefer no motion, see everything
-  in place. There is no page-transition fade and no count-up: numbers
-  (`StatNumber`) are real text, counted from the content files.
+- **Motion: the page moves when you do.** It is one idea everywhere: the ball of
+  the logo on its way through the page. Everything rests in the place it has in
+  the finished page, plays when somebody gets to it, answers to the mouse and to
+  taps, and rests again. Nothing waits hidden for its entrance, so
+  without scripts, on paper, and for people who prefer no motion the page is
+  simply finished.
+
+  | What happens | Where | In `src/components` |
+  | --- | --- | --- |
+  | Coins fall into the cup, can be pushed and thrown | Home | `visuals/cup/` |
+  | Build, Launch, Grow set each other off, and can be played with | Home, `/services` | `visuals/toys/` |
+  | The full stop hops over the words (`Headline`) | every headline | `motion/headline-ball.ts` |
+  | Logos spin like coins | Home, `/partnerships` | `motion/coins.ts` |
+  | Pictures lean towards the mouse (`data-tilt`) | products, large pictures | `motion/tilt.ts` |
+  | The ball bounces through the years, and to the one somebody points at | Home | `motion/journey.ts` |
+  | Digits roll into place (`data-roll`) | `StatNumber`, years | `motion/numbers.ts` |
+  | The letters of the large name jump, and the ball of the large logo | end of every page | `motion/letters.ts`, `motion/closing-ball.ts` |
+  | Filtered products glide to their new places | `/products` | `sections/product-directory.tsx` |
+  | The ball runs down the line with the reader (`.track`) | `/journey`, Home on phones | `globals.css` |
+  | A rolling ball draws the line above a block (`.ruled`) | principles, services, text pages | `globals.css` |
+  | Product cards stand up (`.rise`), statements light up word by word (`Spoken`) | Home, About | `globals.css` |
+  | Portraits take on colour, on phones also while somebody swipes | Home, Team, About | `globals.css` |
+
+  What follows the scroll is CSS (`animation-timeline: view()` or
+  `position: sticky`). What plays or answers is a script: `site/alive.tsx`
+  fetches `motion/conductor.ts` once the page has loaded, and the conductor sets
+  up everything it finds on the page, again after every change of page. New
+  effects belong there. Each one is a small file that returns how to stop it.
+  Before printing, the conductor finishes whatever is moving.
+- **Numbers** (`StatNumber`) are real text, counted from the content files. The
+  digits that roll only lie on top of them for a moment.
 - **Motion performance rules** (keep these when adding effects):
   - Scrolling is the browser's own: no scroll library and no `scroll`
     listeners. Use `IntersectionObserver` or CSS scroll-driven animations.
+  - Standing still costs nothing. A clock (`requestAnimationFrame`) runs only
+    while something moves and is on the screen, and stops by itself.
+  - What starts by itself is over within five seconds. It plays again only when
+    the visitor does something.
   - Animate only `transform` and `opacity`. No animated `filter: blur`,
-    `box-shadow`, `background-position` or layout properties.
+    `box-shadow`, `background-position` or layout properties. The one exception
+    is `grayscale` on portraits, which is cheap as long as nothing is blended
+    with them.
   - No `backdrop-filter`, no `filter: blur` and no `mix-blend-mode` over moving
     content.
   - Nothing large moves without end. While anything moves, the browser blends
@@ -106,14 +137,23 @@ pages in the same family.
     element instead.
   - `view()` follows the nearest scroll area, and `overflow: hidden` makes an
     element one, although nobody can scroll it: movements inside it stand still.
-    Use `overflow: clip`, or name the timeline on the frame (`.move-stage`).
-  - Moving parts of a drawing get `will-change: transform`, and the block around
-    them does not move as well. Otherwise the drawing is drawn again on every
-    frame of the scroll.
+    Use `overflow: clip`, or name the timeline on the frame (`.move-mark`). A
+    ball with `position: sticky` stops in the same way.
+  - Two things that belong together, like a line and the ball that draws it, need
+    one named timeline. In `animation-range`, a percentage depends on the height
+    of the block: use `vh` if blocks of different heights shall move at the same
+    place of the screen (`.ruled`).
+  - A part of an SVG that moves gets `will-change: transform`. Otherwise the
+    whole drawing is drawn again on every frame of the scroll. Drawings with many
+    moving parts are a canvas on top of the finished SVG (`visuals/toys`).
+  - Blocks with `content-visibility: auto` (the partner list) cut off whatever
+    leaves them: movements have to stay inside.
+  - The time of a frame can be earlier than `performance.now()` in the event that
+    started the clock: never let the time that has passed be less than zero.
   - No animation libraries: there is no `motion` or `lenis` dependency.
-  - Do not start content at `opacity: 0` and do not replace real numbers with
-    animated counters: both delay the largest paint and hide facts from
-    crawlers and AI assistants, and quick scrolling shows an empty page.
+  - Do not start content at `opacity: 0` and do not count real numbers up from
+    zero: both delay the largest paint and hide facts from crawlers and AI
+    assistants, and quick scrolling shows an empty page.
   - No `inert` on `#main` while the menu is open: it restyles the whole page
     and the menu opens late. `aria-hidden` and a focus loop do the same job.
   - `tests/e2e/interaction.spec.ts` checks these rules.

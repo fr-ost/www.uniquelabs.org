@@ -15,7 +15,7 @@ export function FaqList({ faqs }: { faqs: Array<{ question: string; answer: stri
               <Icon name="plus" className="h-4 w-4" />
             </span>
           </summary>
-          <p className="max-w-2xl pb-7 text-lg text-fg-2">{faq.answer}</p>
+          <p className="answer max-w-2xl pb-7 text-lg text-fg-2">{faq.answer}</p>
         </details>
       ))}
     </div>

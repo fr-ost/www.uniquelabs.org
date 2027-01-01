@@ -21,8 +21,8 @@ export function PrinciplesSection({
     <section className={cn("container-site py-section", className)} aria-labelledby="principles-title">
       <SectionHeader id="principles-title" title={<Headline text={title} />} description={intro} />
       <ul className="mt-10 grid gap-x-6 gap-y-7 sm:grid-cols-2 sm:gap-y-10 md:mt-16 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12">
-        {principles.map((principle) => (
-          <li key={principle.id} className="border-t-2 border-fg pt-4 sm:pt-5">
+        {principles.map((principle, i) => (
+          <li key={principle.id} className="ruled pt-4 sm:pt-5" style={{ "--turn": i % 4 } as React.CSSProperties}>
             <h3 className="text-xl">{principle.title}</h3>
             <p className="mt-2 text-fg-2">{principle.description}</p>
           </li>
@@ -46,7 +46,7 @@ export function ClosingCta({
 }) {
   return (
     // `clip`, not `hidden`: the ball of the logo follows the scroll of the page, and `hidden` would stand in between.
-    <section className="tone-signal cup overflow-clip" aria-labelledby="closing-title">
+    <section data-closing className="tone-signal cup overflow-clip" aria-labelledby="closing-title">
       <div className="container-site relative py-section">
         <LogoMark
           tight
